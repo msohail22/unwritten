@@ -1,0 +1,22 @@
+[package]
+name = "unwritten"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+avian2d = "0.8.0"
+bevy = "0.20.1"
+
+# Our own code stays unoptimised so debugging works, but the dependencies get
+# full optimisation. Without this a Bevy debug build is unplayably slow and any
+# frame-time number measured from it is meaningless.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Release builds must be honest about the 8 ms budget.
+[profile.release]
+lto = "thin"
+codegen-units = 1
