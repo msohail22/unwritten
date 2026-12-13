@@ -1,5 +1,5 @@
-# Rust build output. Large and fully regenerable.
-/target
+# Build output. Large and fully regenerable.
+build/
 
 # Local machine configuration, not part of the game.
 .mcp.json
@@ -18,3 +18,7 @@
 
 # Scratch renders. Real art lives under assets/.
 /*.png
+
+# clangd index and the symlinked compile database.
+/compile_commands.json
+/.cache/
