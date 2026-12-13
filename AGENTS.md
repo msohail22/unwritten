@@ -54,8 +54,9 @@ one frame, 16.6 ms
 The spare 9.5 ms is what keeps a weaker machine at 60 fps. When measured headroom drops
 below 6 ms, content work stops until it is back.
 
-**Scope: 4 to 6 hours of play.** 25-35 rooms, ~12 abilities, 1 ending. Scope grows only by
-an explicit dated decision.
+**Scope: 4 to 6 hours of play.** 25-35 rooms, **the `vimtutor` syllabus** (Lessons 1-7) as
+the exact spell list, 1 ending. Do not add Vim features beyond `vimtutor` without an
+explicit dated decision in `docs/requirements.md`.
 
 ### Rules that follow from the budget
 
@@ -162,11 +163,10 @@ This is decision one of the code.
 **Fixed timestep.** Physics steps at a fixed 60 Hz, decoupled from render rate, or the game
 plays differently on a fast machine.
 
-**Flat 2D, not isometric.** Decided 2026-12-13. The camera looks straight on. World
-coordinates map to screen coordinates one to one, with no projection step. The reason is
-the input model: `hjkl` must mean left, down, up, right on the screen exactly as the player
-sees it. An isometric projection breaks that, because "down" on the keyboard would no
-longer be "down" on the screen.
+**3/4 Top-Down.** Decided 2026-12-13 after testing isometric in the greybox. The floor
+grid is straight (`h` = left, `j` = down, `k` = up, `l` = right) so Vim motions have zero
+directional friction, while wall front-faces, shadows, and 3/4-angle characters give the
+dark-fantasy depth.
 
 ## Rules for this repository
 

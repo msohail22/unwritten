@@ -33,3 +33,27 @@ Row contents were read off the rendered sheet by eye, not from the source page. 
 row before you wire it to an animation.
 
 `preview.png` is rows 0-4 at 3x on a dark field. It is for looking at, not for loading.
+
+---
+
+## Isometric hero (`iso_hero_sheet.png`)
+
+**Temporary placeholder** for isometric movement prototyping.
+
+| | |
+|---|---|
+| Name | Isometric Hero and Heroine (FLARE) |
+| Author | Clint Bellanger |
+| Source | https://opengameart.org/content/isometric-hero-and-heroine |
+| File downloaded | `isometric_hero.zip`, 2026-12-13 |
+| Layers composited | `steel_armor.png` + `male_head1.png` + `longsword.png` (8-bit RGBA PNG32) |
+| Licence | CC-BY 3.0 / CC-BY-SA 3.0 (attribution required: Clint Bellanger) |
+
+### Sheet layout
+
+Frames are **128 x 128**, in a **32-wide x 8-tall** grid (`4096 x 1024`).
+
+- 8 rows = 8 isometric directions (W, NW, N, NE, E, SE, S, SW)
+- Columns 0–3: stance / idle
+- Columns 4–11: run / walk
+- Columns 12–15: melee swing
