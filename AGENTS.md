@@ -5,9 +5,9 @@ This file provides guidance to coding agents when working with code in this repo
 ## Status
 
 The project builds and runs, but it is still only `Hello, world!`. `CMakeLists.txt` and
-`src/main.cpp` exist; no game code and no third-party libraries do. Everything below under
+`src/main.cpp` exist, and all four dependencies build and link; no game code does. Everything below under
 "What the game is" is the agreed design, not code that exists. When you add the first
-library, update the stack table and the commands here.
+game system, update this file with the real layout.
 
 **`docs/requirements.md` is the source of truth for platforms, budgets and scope.** Read it
 before proposing any feature. The headlines are repeated here because they constrain every
@@ -24,8 +24,9 @@ abstractions that hedge against a touchscreen.
 
 **Order: Linux first**, Windows second, macOS third. Build order, not a cut. Two Linux
 facts that bite early, both measured 2026-12-13 on the dev machine: the session is
-**Wayland/Hyprland**, so the windowing library must be built with Wayland support and
-verified (getting it wrong silently falls back to XWayland and still "works"); and the dev
+**Wayland/Hyprland**, so SDL must be built with Wayland support and verified (getting it
+wrong silently falls back to XWayland and still "works"; `SDL_WAYLAND (Wanted: ON): ON`
+in the configure output is the proof, measured 2026-12-13); and the dev
 machine's **glibc is 2.44**, which is newer than any mainstream
 distro, so release builds must be produced in an older-glibc container or they will not
 start on users' machines.
@@ -88,7 +89,29 @@ world), Vim (the input model itself).
 | Language | C++20 (`-std=c++20`, no compiler extensions) |
 | Compiler | Clang (23.1.5 on this machine, measured 2026-12-13) |
 | Build | CMake 4.5.1 + Ninja 1.13.2, out-of-tree in `build/` |
-| Engine | None. Hand-written on top of a windowing library. |
+| Engine | None. Hand-written on top of SDL3. |
+| Window, input, audio, GPU | SDL3 `release-3.4.22`, static |
+| Physics | Box2D `v3.2.0` |
+| Debug UI | Dear ImGui `v1.93.1` (debug panels only, never game UI) |
+| Profiler | Tracy `v0.15.0`, off unless `-DUNWRITTEN_PROFILE=ON` |
+
+Every dependency is pinned to a release tag in `CMakeLists.txt` and fetched with
+`FetchContent`. Never track a branch. Everything links statically, so the release is one
+file. Verified 2026-12-13: `ldd build/unwritten` names none of these libraries.
+
+Four things about that build file that it no longer explains itself, because comments are
+banned:
+
+- The project enables C as well as C++ because Box2D and most of SDL are C.
+- `BOX2D_VALIDATE` is forced OFF. Upstream defaults it ON, and it runs heavy per-step
+  checks that would eat the 2 ms physics budget.
+- Dear ImGui ships no `CMakeLists.txt`, so its target is written out by hand: four core
+  sources plus the `sdl3` and `sdlrenderer3` backends.
+- `TracyClient` compiles to nothing unless `TRACY_ENABLE` is on, so a normal build pays
+  nothing for having the profiler linked.
+
+`SDL_WAYLAND` and `SDL_X11` are both ON. X11 stays as the fallback for anyone still on an
+X session.
 
 C++20 only. `std::println` and `std::print` are C++23 and will not compile — use
 `<iostream>` or `<cstdio>`. Check a library's real version in `CMakeLists.txt` before you
@@ -99,9 +122,11 @@ use its API; never write library code from memory.
 Out-of-tree CMake. No project-specific runner exists yet.
 
 ```bash
-# Configure once per build directory. Debug is the default.
-cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++
-cmake -S . -B build-release -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release
+# Configure once per build directory. Debug is the default. The first configure
+# clones and builds SDL3, Box2D, ImGui and Tracy, so it takes a few minutes.
+cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang
+cmake -S . -B build-release -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build-prof -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release -DUNWRITTEN_PROFILE=ON
 
 cmake --build build            # build
 ./build/unwritten              # run
@@ -149,3 +174,84 @@ longer be "down" on the screen.
   commit, pull request or issue.
 - Do not run git or `gh` commands that write. Print them in one copy-ready block instead.
   Read-only inspection is fine.
+
+### Write no code comments
+
+No comments in any source file. Not in `.cpp`, not in `.hpp`, not in `CMakeLists.txt`.
+`tokei` reports zero comment lines, and that is the check.
+
+The reason is not style. It is that a comment cannot be enforced. It goes stale, nobody
+reads it, and it has no way to stop the next change. Worse, a comment that explains a
+workaround makes the workaround look intentional, so the next one copies it.
+
+So a comment is never the fix. If the thing is important, it belongs somewhere that fails
+when it is broken.
+
+So when something needs explaining, do one of these instead, in this order:
+
+1. **Change the code** so the explanation is unnecessary. A better name, a smaller
+   function, a type that makes the wrong call impossible.
+2. **Make it fail.** A `static_assert`, a compiler warning promoted to an error, a CMake
+   `message(FATAL_ERROR)`, a test. A rule that fails the build cannot be ignored.
+3. **Write it here.** Design decisions, version pins and anything that explains *why*
+   belong in this file or in `docs/requirements.md`, where they are read on purpose.
+
+The only exception is a licence header, if a dependency's licence demands one.
+
+### Write less code
+
+Less code is the goal, not more. Every line is a line to maintain, read, compile and
+debug, and every line is another example the next person copies.
+
+- Prefer deleting over adding. A change that removes code and keeps the behaviour is a good
+  change on its own.
+- Use the library. SDL3 and Box2D already solve windowing, input, audio and physics. Do not
+  rewrite what they do.
+- No abstraction before the third use. No interfaces, wrappers or layers added for a future
+  that is not here. The platform list is fixed and the scope is fixed, so most flexibility
+  is waste.
+- No feature that `docs/requirements.md` does not call for.
+- Delete dead code the moment it is dead. Leaving it teaches the wrong pattern.
+
+If a task seems to need a lot of code, say so and propose a smaller shape before writing
+it. Do not write it and ask after.
+
+### Fix the cause, not the instance
+
+When the same mistake happens twice, do not fix it twice. Either change the API so it
+cannot be written, or add a check that fails the build. A rule enforced by the compiler
+costs nothing to remember.
+
+Make architecture mechanical, not conventional. If two parts of the code must not know
+about each other, the build should refuse the include.
+
+### Prove it ran
+
+A change to anything visible is not done until it has been run and shown. A screenshot or a
+short recording goes with the change. Reading the diff is not evidence, and one successful
+run only proves one path.
+
+## Sources
+
+Ideas above that come from outside this project, so they can be checked:
+
+- Lauren Tan, *All Code Is Slop (Except Mine)*, AI Engineer, 2026.
+  <https://www.youtube.com/watch?v=O_zcc6Xl12g>
+  Official transcript: <https://ai.engineer/api/code/reading-download/transcripts/lauren-tan.md>
+
+  Her words, from that transcript: *"the worst part about comments though is that they're
+  not enforcable"*; *"we decided to just ban 99% of comments uh because they go stale
+  easily"*; *"whenever you're correcting your agent, think about how you can make that a
+  deterministic check"*; *"if your inner coding loop uh produces slop, then automating that
+  loop just produces more"*.
+
+  Taken from her: the no-comments rule, every correction becoming a check, architecture
+  enforced by the build, and fixing the inner loop before automating anything.
+
+  **Not from her:** "write less code". The talk never discusses code size, deleting code or
+  pruning. That rule is Mohammed Sohail's, decided 2026-12-13, and the reason is this
+  project's own 4-to-6-hour scope and one-person maintenance.
+
+  Numbers quoted elsewhere for this talk, such as 65,824 comments falling to 1,227, come
+  from third-party write-ups of her slides and are not in the transcript. Do not repeat them
+  as measured facts.
