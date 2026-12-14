@@ -111,21 +111,125 @@ budget above is a claim with no evidence until something prints the real numbers
 | Thing | Target |
 |---|---|
 | Rooms / screens | 25 to 35 |
-| Abilities (inscriptions) | ~12 — the core motions plus 2 or 3 operators |
+| Abilities (inscriptions) | **The `vimtutor` syllabus** (Lessons 1–7: core motions, counts, operators `d`/`c`/`y`/`p`, `u`, visual mode `v`, search/jumps) |
 | Endings | 1 |
 | Installed size | 150 MB |
 
 Decided 2026-12-13 — every room can be hand-tuned at this scale, and the project
 can actually finish. Scope grows only by an explicit dated decision.
 
+## 3a. Core gameplay pillars
+
+Decided 2026-12-13:
+
+| Pillar | Choice | Reason |
+|---|---|---|
+| Camera view | **3/4 Top-Down** | Tested isometric in greybox on 2026-12-13; tilted `hjkl` added friction. Straight floor grid keeps `hjkl` exact while wall height and 3/4 sprites keep the dark-fantasy depth. |
+| Movement | **Grid / tile-based** | 1 press of `l` = 1 tile, `3l` = 3 tiles; crisp and exact for Vim counts. |
+| Pacing | **Real-time with slow-mo on pending command** | Enemies move live at 60 Hz; time slows while a count or operator is pending so typing `3dw` feels tactical, not frantic. |
+| Rooms | **Data-driven tile grids** | Rooms (walls, floor, pillars, inscriptions, spawns) are defined as data, never hardcoded bounds, so building 25–35 rooms is adding data, not code. |
+
+## 3b. Art direction
+
+Decided 2026-12-14. This closes Open Decision A.
+
+| Choice | Value | Reason |
+|---|---|---|
+| Style | **Pixel art**, hand-drawn | Pre-rendered means doing the 3D work *and* the 2D work. 2D wins at low resolution with few animation frames, which is exactly this project's shape. |
+| Base resolution | **640x360** | The only common 16:9 base that scales by a whole number to every desktop size: 720p x2, 1080p x3, 1440p x4, 4K x6. A fractional scale makes some pixels 2 wide and some 3 wide, which looks blurry and wobbly. |
+| Tile size | **32x26 px** | 32 wide keeps the floor grid square in plan; 26 high is the 3/4 foreshortening. 20x11 tiles fit on screen at 640x360. |
+| Palette | **Nyx8**, 8 colours | Decided 2026-12-14. Fixed palette keeps the look consistent and the art decisions small. Eight is enough because the floor is one hue; the warm tones are reserved for what the player must see. |
+| Animation cap | **4 frames x 4 animations** per character (idle, walk, cast, hit) | The cost of pixel art is frames, not sprites. This is a budget like the 8 ms, not a hope. |
+
+### The palette
+
+**Nyx8**, by Javier Guerrero. Source: <https://lospec.com/palette-list/nyx8>,
+fetched 2026-12-14. Public list, free to use.
+
+| Hex | Value | Band | Used for |
+|---|---|---|---|
+| `#08141e` | 18 | dark | the void outside the room, shadows |
+| `#0f2a3f` | 36 | dark | floor |
+| `#20394f` | 54 | dark | wall tops, floor variation |
+| `#4e495f` | 75 | mid | pillar bodies |
+| `#816271` | 104 | mid | pillar lit edges |
+| `#997577` | 124 | mid | damage, embers |
+| `#c3a38a` | 166 | bright | reserved for the hero |
+| `#f6d6bd` | 216 | bright | The First Script, inscriptions |
+
+Value is the greyscale brightness, 0-255. The bands are the brightness rule
+below. The cold blues are the dead kingdom; the warm creams are the only living
+things, which is why they are reserved for the player, enemies and the Script.
+
+### The brightness rule
+
+Value (light vs dark), not hue, tells the player what matters. A player
+glancing quickly, or a colourblind player, reads brightness first.
+
+| Palette band | Used for |
+|---|---|
+| dark, 0-25% | floor, walls, anything static |
+| mid, 30-60% | scenery you can interact with (pillars, doors) |
+| bright, 75-100% | hero, enemies, inscriptions — **only these** |
+
+Nothing in the background may enter the bright band.
+
+**Enforced, not remembered:** `F1` in the running game redraws the frame in
+greyscale. If an enemy cannot be found instantly in greyscale, the art is wrong.
+Added to `src/main.cpp` 2026-12-14.
+
+### Light, not flat fill
+
+Decided 2026-12-14, after the first greybox looked flat and lifeless. Three
+rules, all cheap, all in `src/main.cpp`:
+
+1. **Vignette.** Every tile is multiplied by a light factor that falls off with
+   distance from the room centre. A uniformly lit room reads as a spreadsheet;
+   falloff reads as a room with a light in it.
+2. **One light direction.** Pillars are lit on their left edge and cast a
+   shadow down-right. Every object obeys the same direction or the scene
+   stops reading as a space.
+3. **Seams, not outlines.** The tile grid is drawn as a 1 px dark seam on the
+   top and left of each tile, never as a lighter outline around it. The grid
+   must stay countable — `3l` depends on it — but it is floor stonework, not
+   debug UI.
+
+### Silhouette, not colour
+
+Two things the player must tell apart never differ by colour alone. They differ
+by **shape**. Shape survives greyscale, distance and colourblindness; colour
+survives none of them. The patrol enemy is a triangle and the inscription is a
+rectangle outline, measured against the F1 greyscale view on 2026-12-14.
+
+### VRAM is not the constraint
+
+One 2048x2048 RGBA8 atlas = 2048 x 2048 x 4 bytes = **16 MB**. Four atlases =
+64 MB, a quarter of the 256 MB cap, and at 32x26 tiles one atlas holds over
+4000 sprites. No mipmaps (they blur pixel art) and no GPU texture compression
+(it adds artefacts to flat colour for a saving not needed). The real risk to the
+150 MB disk cap is audio, not art.
+
 ## 4. Open decisions
 
 | # | Question | Needed by | Status |
 |---|---|---|---|
-| A | Art direction (pixel art / pre-rendered sprites / hand-painted) | before any art asset is made; after the input layer and the vertical slice greybox | OPEN as of 2026-12-13 |
+| A | Art direction (pixel art / pre-rendered sprites / hand-painted) | before any art asset is made | **CLOSED 2026-12-14** — see 3b |
 
-Until A is answered, the 150 MB disk cap and 256 MB VRAM cap stand whatever the
-style. Greybox everything. Do not buy or commission art.
+No open decisions. The 150 MB disk cap and 256 MB VRAM cap stand whatever is
+drawn. Do not buy or commission art until the beauty room below passes.
+
+### The beauty room test
+
+One room, the first room, is the proof. It passes only when all four are true:
+
+1. 640x360 at a whole-number scale, and a 1-pixel line is exactly N screen
+   pixels wide everywhere, never N-1 or N+1.
+2. Desaturated with `F1`, the hero and the enemy are still the first things seen.
+3. Telemetry still reports CPU work under the 8 ms budget.
+4. Someone who has not seen the game can say which tiles are floor and which are
+   wall, without being told.
+
+No second room is drawn until the first one passes.
 
 ## 5. Known problems to solve before they bite
 

@@ -22,3 +22,6 @@ build/
 # clangd index and the symlinked compile database.
 /compile_commands.json
 /.cache/
+
+# Dear ImGui writes its window layout here at exit. Regenerable, per-machine.
+imgui.ini
