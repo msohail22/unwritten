@@ -1,0 +1,13 @@
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-slicing,
+  misc-unused-parameters,
+  readability-misleading-indentation,
+  -bugprone-signed-bitwise,
+  -bugprone-easily-swappable-parameters,
+  -performance-enum-size
+WarningsAsErrors: '*'
+HeaderFilterRegex: '^.*/src/.*'

@@ -5,11 +5,7 @@
 
 namespace vim {
 
-enum class Mode : std::uint8_t {
-    Normal,
-    Insert,
-    Visual
-};
+enum class Mode : std::uint8_t { Normal, Insert, Visual };
 
 enum class Key : std::uint8_t {
     None,
@@ -31,18 +27,9 @@ enum class Key : std::uint8_t {
     Digit9
 };
 
-enum class Operator : std::uint8_t {
-    None,
-    Delete
-};
+enum class Operator : std::uint8_t { None, Delete };
 
-enum class Motion : std::uint8_t {
-    None,
-    Left,
-    Down,
-    Up,
-    Right
-};
+enum class Motion : std::uint8_t { None, Left, Down, Up, Right };
 
 enum Ability : std::uint32_t {
     kAbilityMove = 1u << 0,
@@ -55,9 +42,7 @@ struct Command {
     Operator op = Operator::None;
     Motion motion = Motion::None;
 
-    bool valid() const {
-        return motion != Motion::None;
-    }
+    bool valid() const { return motion != Motion::None; }
 };
 
 struct FeedResult {
@@ -67,7 +52,7 @@ struct FeedResult {
 };
 
 class Parser {
-public:
+  public:
     explicit Parser(std::uint32_t unlocked_abilities);
 
     FeedResult feed(Key key);
@@ -80,11 +65,11 @@ public:
 
     std::size_t format_pending(char* out, std::size_t capacity) const;
 
-private:
+  private:
     Mode mode_ = Mode::Normal;
     std::uint32_t unlocked_ = 0;
     int count_ = 0;
     Operator op_ = Operator::None;
 };
 
-}
+} // namespace vim

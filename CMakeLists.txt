@@ -11,6 +11,8 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "" FORCE)
 endif()
 
+set(UNWRITTEN_WARNINGS -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+
 option(UNWRITTEN_PROFILE "Build with the Tracy profiler switched on" OFF)
 set(TRACY_ENABLE ${UNWRITTEN_PROFILE} CACHE BOOL "" FORCE)
 
@@ -42,12 +44,15 @@ target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
 
 add_library(vim_parser STATIC src/vim_parser.cpp)
 target_include_directories(vim_parser PUBLIC src)
-target_compile_options(vim_parser PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+target_compile_options(vim_parser PRIVATE ${UNWRITTEN_WARNINGS})
 
 add_executable(unwritten src/main.cpp)
-target_compile_options(unwritten PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+target_compile_options(unwritten PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(unwritten PRIVATE vim_parser SDL3::SDL3-static box2d imgui Tracy::TracyClient)
 
 add_executable(vim_parser_tests tests/vim_parser_test.cpp)
-target_compile_options(vim_parser_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+target_compile_options(vim_parser_tests PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(vim_parser_tests PRIVATE vim_parser)
+
+enable_testing()
+add_test(NAME vim_parser COMMAND vim_parser_tests)
