@@ -9,8 +9,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstdio>
 #include <cstdint>
+#include <cstdio>
 #include <string_view>
 
 namespace {
@@ -45,25 +45,21 @@ constexpr int kDirN = 2;
 constexpr int kDirE = 4;
 constexpr int kDirS = 6;
 
-enum class TileKind : std::uint8_t {
-    Floor,
-    Wall,
-    Pillar,
-    Inscription
-};
+enum class TileKind : std::uint8_t { Floor, Wall, Pillar, Inscription };
 
 struct Room {
     int cols = 0;
     int rows = 0;
     int spawn_x = 1;
     int spawn_y = 1;
-    std::array<TileKind, kMaxCols * kMaxRows> tiles{};
+    std::array<TileKind, static_cast<std::size_t>(kMaxCols) * kMaxRows> tiles{};
 
     TileKind at(int x, int y) const {
         if (x < 0 || x >= cols || y < 0 || y >= rows) {
             return TileKind::Wall;
         }
-        return tiles[static_cast<std::size_t>(y * cols + x)];
+        return tiles[static_cast<std::size_t>(y) * static_cast<std::size_t>(cols) +
+                     static_cast<std::size_t>(x)];
     }
 
     bool is_walkable(int x, int y) const {
@@ -72,22 +68,12 @@ struct Room {
     }
 };
 
-constexpr std::array<std::string_view, 11> kFirstRoomMap = {{
-    "################",
-    "#..............#",
-    "#..O........O..#",
-    "#..............#",
-    "#......I.......#",
-    "#..............#",
-    "#..O........O..#",
-    "#......@.......#",
-    "#..............#",
-    "#..............#",
-    "################"
-}};
+constexpr std::array<std::string_view, 11> kFirstRoomMap = {
+    {"################", "#..............#", "#..O........O..#", "#..............#",
+     "#......I.......#", "#..............#", "#..O........O..#", "#......@.......#",
+     "#..............#", "#..............#", "################"}};
 
-template <std::size_t N>
-Room load_room_from_ascii(const std::array<std::string_view, N>& layout) {
+template <std::size_t N> Room load_room_from_ascii(const std::array<std::string_view, N>& layout) {
     Room room{};
     room.rows = static_cast<int>(N);
     room.cols = layout.empty() ? 0 : static_cast<int>(layout[0].size());
@@ -106,7 +92,8 @@ Room load_room_from_ascii(const std::array<std::string_view, N>& layout) {
                 room.spawn_x = x;
                 room.spawn_y = y;
             }
-            room.tiles[static_cast<std::size_t>(y * room.cols + x)] = kind;
+            room.tiles[static_cast<std::size_t>(y) * static_cast<std::size_t>(room.cols) +
+                       static_cast<std::size_t>(x)] = kind;
         }
     }
     return room;
@@ -114,23 +101,40 @@ Room load_room_from_ascii(const std::array<std::string_view, N>& layout) {
 
 vim::Key scancode_to_vim_key(SDL_Scancode scancode) {
     switch (scancode) {
-        case SDL_SCANCODE_ESCAPE: return vim::Key::Escape;
-        case SDL_SCANCODE_H: return vim::Key::H;
-        case SDL_SCANCODE_J: return vim::Key::J;
-        case SDL_SCANCODE_K: return vim::Key::K;
-        case SDL_SCANCODE_L: return vim::Key::L;
-        case SDL_SCANCODE_D: return vim::Key::D;
-        case SDL_SCANCODE_0: return vim::Key::Digit0;
-        case SDL_SCANCODE_1: return vim::Key::Digit1;
-        case SDL_SCANCODE_2: return vim::Key::Digit2;
-        case SDL_SCANCODE_3: return vim::Key::Digit3;
-        case SDL_SCANCODE_4: return vim::Key::Digit4;
-        case SDL_SCANCODE_5: return vim::Key::Digit5;
-        case SDL_SCANCODE_6: return vim::Key::Digit6;
-        case SDL_SCANCODE_7: return vim::Key::Digit7;
-        case SDL_SCANCODE_8: return vim::Key::Digit8;
-        case SDL_SCANCODE_9: return vim::Key::Digit9;
-        default: return vim::Key::None;
+    case SDL_SCANCODE_ESCAPE:
+        return vim::Key::Escape;
+    case SDL_SCANCODE_H:
+        return vim::Key::H;
+    case SDL_SCANCODE_J:
+        return vim::Key::J;
+    case SDL_SCANCODE_K:
+        return vim::Key::K;
+    case SDL_SCANCODE_L:
+        return vim::Key::L;
+    case SDL_SCANCODE_D:
+        return vim::Key::D;
+    case SDL_SCANCODE_0:
+        return vim::Key::Digit0;
+    case SDL_SCANCODE_1:
+        return vim::Key::Digit1;
+    case SDL_SCANCODE_2:
+        return vim::Key::Digit2;
+    case SDL_SCANCODE_3:
+        return vim::Key::Digit3;
+    case SDL_SCANCODE_4:
+        return vim::Key::Digit4;
+    case SDL_SCANCODE_5:
+        return vim::Key::Digit5;
+    case SDL_SCANCODE_6:
+        return vim::Key::Digit6;
+    case SDL_SCANCODE_7:
+        return vim::Key::Digit7;
+    case SDL_SCANCODE_8:
+        return vim::Key::Digit8;
+    case SDL_SCANCODE_9:
+        return vim::Key::Digit9;
+    default:
+        return vim::Key::None;
     }
 }
 
@@ -172,9 +176,7 @@ struct PatrolEnemy {
         }
     }
 
-    int tile_x() const {
-        return static_cast<int>(std::lround(x));
-    }
+    int tile_x() const { return static_cast<int>(std::lround(x)); }
 };
 
 struct Hero {
@@ -220,11 +222,24 @@ struct Hero {
         int dx = 0;
         int dy = 0;
         switch (cmd.motion) {
-            case vim::Motion::Left:  dx = -1; facing_row = kDirW; break;
-            case vim::Motion::Down:  dy = 1;  facing_row = kDirS; break;
-            case vim::Motion::Up:    dy = -1; facing_row = kDirN; break;
-            case vim::Motion::Right: dx = 1;  facing_row = kDirE; break;
-            case vim::Motion::None:  return;
+        case vim::Motion::Left:
+            dx = -1;
+            facing_row = kDirW;
+            break;
+        case vim::Motion::Down:
+            dy = 1;
+            facing_row = kDirS;
+            break;
+        case vim::Motion::Up:
+            dy = -1;
+            facing_row = kDirN;
+            break;
+        case vim::Motion::Right:
+            dx = 1;
+            facing_row = kDirE;
+            break;
+        case vim::Motion::None:
+            return;
         }
 
         if (cmd.op == vim::Operator::Delete) {
@@ -340,33 +355,24 @@ void set_draw_color(SDL_Renderer* renderer, int r, int g, int b, int a) {
         g = v;
         b = v;
     }
-    SDL_SetRenderDrawColor(
-        renderer,
-        static_cast<Uint8>(r),
-        static_cast<Uint8>(g),
-        static_cast<Uint8>(b),
-        static_cast<Uint8>(a));
+    SDL_SetRenderDrawColor(renderer, static_cast<Uint8>(r), static_cast<Uint8>(g),
+                           static_cast<Uint8>(b), static_cast<Uint8>(a));
 }
 
 void set_shaded(SDL_Renderer* renderer, Rgb c, float light) {
-    set_draw_color(
-        renderer,
-        static_cast<int>(static_cast<float>(c.r) * light),
-        static_cast<int>(static_cast<float>(c.g) * light),
-        static_cast<int>(static_cast<float>(c.b) * light),
-        255);
+    set_draw_color(renderer, static_cast<int>(static_cast<float>(c.r) * light),
+                   static_cast<int>(static_cast<float>(c.g) * light),
+                   static_cast<int>(static_cast<float>(c.b) * light), 255);
 }
 
-void draw_floor_layer(SDL_Renderer* renderer, const Room& room, const Hero& hero, float origin_x, float origin_y) {
+void draw_floor_layer(SDL_Renderer* renderer, const Room& room, const Hero& hero, float origin_x,
+                      float origin_y) {
     for (int y = 0; y < room.rows; ++y) {
         for (int x = 0; x < room.cols; ++x) {
             const TileKind kind = room.at(x, y);
-            const SDL_FRect tile{
-                origin_x + static_cast<float>(x) * kTileWidth,
-                origin_y + static_cast<float>(y) * kTileHeight,
-                kTileWidth,
-                kTileHeight
-            };
+            const SDL_FRect tile{origin_x + static_cast<float>(x) * kTileWidth,
+                                 origin_y + static_cast<float>(y) * kTileHeight, kTileWidth,
+                                 kTileHeight};
 
             const float light = tile_light(room, x, y);
 
@@ -417,7 +423,8 @@ void draw_floor_layer(SDL_Renderer* renderer, const Room& room, const Hero& hero
     }
 }
 
-void draw_pillar(SDL_Renderer* renderer, const Room& room, int x, int y, float origin_x, float origin_y) {
+void draw_pillar(SDL_Renderer* renderer, const Room& room, int x, int y, float origin_x,
+                 float origin_y) {
     const float light = tile_light(room, x, y);
     const float tx = origin_x + static_cast<float>(x) * kTileWidth;
     const float ty = origin_y + static_cast<float>(y) * kTileHeight;
@@ -437,7 +444,8 @@ void draw_pillar(SDL_Renderer* renderer, const Room& room, int x, int y, float o
     SDL_RenderFillRect(renderer, &cap);
 }
 
-void draw_enemy(SDL_Renderer* renderer, SDL_Texture* enemy_texture, const PatrolEnemy& enemy, float origin_x, float origin_y) {
+void draw_enemy(SDL_Renderer* renderer, SDL_Texture* enemy_texture, const PatrolEnemy& enemy,
+                float origin_x, float origin_y) {
     const float ex = origin_x + enemy.x * kTileWidth;
     const float ey = origin_y + static_cast<float>(enemy.y) * kTileHeight;
     const SDL_FRect shadow{ex + 5.0f, ey + 11.0f, kTileWidth - 10.0f, kTileHeight - 15.0f};
@@ -458,16 +466,10 @@ void draw_enemy(SDL_Renderer* renderer, SDL_Texture* enemy_texture, const Patrol
     SDL_RenderTexture(renderer, enemy_texture, &src, &dst);
 }
 
-void draw_entities_sorted(
-    SDL_Renderer* renderer,
-    SDL_Texture* hero_texture,
-    SDL_Texture* enemy_texture,
-    const Room& room,
-    const Hero& hero,
-    const PatrolEnemy& enemy,
-    float origin_x,
-    float origin_y) {
-    const int hero_sort_row = static_cast<int>(hero.render_y() + 0.5f);
+void draw_entities_sorted(SDL_Renderer* renderer, SDL_Texture* hero_texture,
+                          SDL_Texture* enemy_texture, const Room& room, const Hero& hero,
+                          const PatrolEnemy& enemy, float origin_x, float origin_y) {
+    const int hero_sort_row = static_cast<int>(std::lround(hero.render_y()));
     bool hero_drawn = false;
 
     for (int y = 0; y < room.rows; ++y) {
@@ -489,25 +491,16 @@ void draw_entities_sorted(
             SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 
             const SDL_FRect src_rect{0.0f, 0.0f, kHeroCellW, kHeroCellH};
-            const SDL_FRect dst_rect{
-                hero_cx - kHeroDrawW * 0.5f,
-                hero_cy + 6.0f - kHeroDrawH,
-                kHeroDrawW,
-                kHeroDrawH
-            };
+            const SDL_FRect dst_rect{hero_cx - kHeroDrawW * 0.5f, hero_cy + 6.0f - kHeroDrawH,
+                                     kHeroDrawW, kHeroDrawH};
             SDL_RenderTexture(renderer, hero_texture, &src_rect, &dst_rect);
             hero_drawn = true;
         }
     }
 }
 
-void draw_telemetry_panel(
-    const FrameTelemetry& telemetry,
-    const Room& room,
-    const Hero& hero,
-    const vim::Parser& parser,
-    float time_scale,
-    const char* video_driver) {
+void draw_telemetry_panel(const FrameTelemetry& telemetry, const Room& room, const Hero& hero,
+                          const vim::Parser& parser, float time_scale, const char* video_driver) {
     ImGui::SetNextWindowPos(ImVec2(12.0f, 12.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(360.0f, 0.0f), ImGuiCond_FirstUseEver);
     if (ImGui::Begin("Telemetry")) {
@@ -518,35 +511,31 @@ void draw_telemetry_panel(
         ImGui::Text("CPU work: %.2f ms / %.1f ms budget", telemetry.last_work_ms, kBudgetMs);
         ImGui::Text("Headroom: %.2f ms  |  Time: %.0f%%", headroom_ms, time_scale * 100.0f);
         ImGui::Text("Tile: (%d, %d)  |  3l, 4j, dl, Esc", hero.tile_x, hero.tile_y);
-        ImGui::Text("Logical: %dx%d  |  F1 greyscale: %s", kLogicalWidth, kLogicalHeight, g_greyscale ? "ON" : "off");
+        ImGui::Text("Logical: %dx%d  |  F1 greyscale: %s", kLogicalWidth, kLogicalHeight,
+                    g_greyscale ? "ON" : "off");
 
         char pending_buf[32]{};
         parser.format_pending(pending_buf, sizeof(pending_buf));
         if (parser.has_pending()) {
-            ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "NORMAL  |  pending: %s  (SLOW-MO)", pending_buf);
+            ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "NORMAL  |  pending: %s  (SLOW-MO)",
+                               pending_buf);
         } else {
             ImGui::Text("NORMAL  |  pending: -");
         }
 
         if (room.at(hero.tile_x, hero.tile_y) == TileKind::Inscription) {
-            ImGui::TextColored(ImVec4(0.55f, 0.82f, 1.0f, 1.0f), "Inscription: [The First Script glimmers]");
+            ImGui::TextColored(ImVec4(0.55f, 0.82f, 1.0f, 1.0f),
+                               "Inscription: [The First Script glimmers]");
         }
 
-        ImGui::PlotLines(
-            "##work_ms",
-            telemetry.work_ms_history.data(),
-            static_cast<int>(kHistorySize),
-            static_cast<int>(telemetry.cursor),
-            "CPU work (ms)",
-            0.0f,
-            16.67f,
-            ImVec2(0.0f, 60.0f)
-        );
+        ImGui::PlotLines("##work_ms", telemetry.work_ms_history.data(),
+                         static_cast<int>(kHistorySize), static_cast<int>(telemetry.cursor),
+                         "CPU work (ms)", 0.0f, 16.67f, ImVec2(0.0f, 60.0f));
     }
     ImGui::End();
 }
 
-}
+} // namespace
 
 int main() {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -556,13 +545,8 @@ int main() {
 
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
-    if (!SDL_CreateWindowAndRenderer(
-            "Unwritten",
-            kWindowWidth,
-            kWindowHeight,
-            SDL_WINDOW_RESIZABLE,
-            &window,
-            &renderer)) {
+    if (!SDL_CreateWindowAndRenderer("Unwritten", kWindowWidth, kWindowHeight, SDL_WINDOW_RESIZABLE,
+                                     &window, &renderer)) {
         std::fprintf(stderr, "SDL_CreateWindowAndRenderer failed: %s\n", SDL_GetError());
         SDL_Quit();
         return 1;
@@ -583,7 +567,8 @@ int main() {
     SDL_DestroySurface(hero_surface);
 
     SDL_Surface* enemy_surface = SDL_LoadPNG("assets/art/placeholder/PLACEHOLDER_enemy_wraith.png");
-    SDL_Texture* enemy_texture = enemy_surface ? SDL_CreateTextureFromSurface(renderer, enemy_surface) : nullptr;
+    SDL_Texture* enemy_texture =
+        enemy_surface ? SDL_CreateTextureFromSurface(renderer, enemy_surface) : nullptr;
     if (enemy_surface) {
         SDL_DestroySurface(enemy_surface);
     }
@@ -661,7 +646,8 @@ int main() {
         const float room_w = static_cast<float>(room.cols) * kTileWidth;
         const float room_h = static_cast<float>(room.rows) * kTileHeight;
         const float origin_x = (static_cast<float>(kLogicalWidth) - room_w) * 0.5f;
-        const float origin_y = (static_cast<float>(kLogicalHeight) - room_h) * 0.5f + kWallHeight * 0.5f;
+        const float origin_y =
+            (static_cast<float>(kLogicalHeight) - room_h) * 0.5f + kWallHeight * 0.5f;
 
         ImGui_ImplSDLRenderer3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
@@ -670,13 +656,14 @@ int main() {
         draw_telemetry_panel(telemetry, room, hero, parser, time_scale, video_driver);
 
         ImGui::Render();
-        SDL_SetRenderLogicalPresentation(
-            renderer, kLogicalWidth, kLogicalHeight, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+        SDL_SetRenderLogicalPresentation(renderer, kLogicalWidth, kLogicalHeight,
+                                         SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
         set_draw_color(renderer, kVoid.r, kVoid.g, kVoid.b, 255);
         SDL_RenderClear(renderer);
 
         draw_floor_layer(renderer, room, hero, origin_x, origin_y);
-        draw_entities_sorted(renderer, hero_texture, enemy_texture, room, hero, enemy, origin_x, origin_y);
+        draw_entities_sorted(renderer, hero_texture, enemy_texture, room, hero, enemy, origin_x,
+                             origin_y);
 
         SDL_SetRenderLogicalPresentation(renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
         ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
