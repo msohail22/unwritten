@@ -11,33 +11,50 @@ constexpr int kMaxCount = 99;
 
 int key_to_digit(Key key) {
     switch (key) {
-        case Key::Digit0: return 0;
-        case Key::Digit1: return 1;
-        case Key::Digit2: return 2;
-        case Key::Digit3: return 3;
-        case Key::Digit4: return 4;
-        case Key::Digit5: return 5;
-        case Key::Digit6: return 6;
-        case Key::Digit7: return 7;
-        case Key::Digit8: return 8;
-        case Key::Digit9: return 9;
-        default: return -1;
+    case Key::Digit0:
+        return 0;
+    case Key::Digit1:
+        return 1;
+    case Key::Digit2:
+        return 2;
+    case Key::Digit3:
+        return 3;
+    case Key::Digit4:
+        return 4;
+    case Key::Digit5:
+        return 5;
+    case Key::Digit6:
+        return 6;
+    case Key::Digit7:
+        return 7;
+    case Key::Digit8:
+        return 8;
+    case Key::Digit9:
+        return 9;
+    default:
+        return -1;
     }
 }
 
 Motion key_to_motion(Key key) {
     switch (key) {
-        case Key::H: return Motion::Left;
-        case Key::J: return Motion::Down;
-        case Key::K: return Motion::Up;
-        case Key::L: return Motion::Right;
-        default: return Motion::None;
+    case Key::H:
+        return Motion::Left;
+    case Key::J:
+        return Motion::Down;
+    case Key::K:
+        return Motion::Up;
+    case Key::L:
+        return Motion::Right;
+    default:
+        return Motion::None;
     }
 }
 
-}
+} // namespace
 
-Parser::Parser(std::uint32_t unlocked_abilities) : unlocked_(unlocked_abilities) {}
+Parser::Parser(std::uint32_t unlocked_abilities) : unlocked_(unlocked_abilities) {
+}
 
 void Parser::reset() {
     count_ = 0;
@@ -117,4 +134,4 @@ std::size_t Parser::format_pending(char* out, std::size_t capacity) const {
     return std::min(static_cast<std::size_t>(written), capacity - 1);
 }
 
-}
+} // namespace vim
