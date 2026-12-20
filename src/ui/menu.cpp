@@ -19,19 +19,20 @@ void draw_menu_row(SDL_Renderer* renderer, const Atlas& atlas, float cx, float y
         constexpr int kSteps = 20;
         const float half_w = 210.0f;
         const float seg = half_w / static_cast<float>(kSteps);
-        for (int i = 0; i < kSteps; ++i) {
-            const float t = 1.0f - static_cast<float>(i) / static_cast<float>(kSteps);
-            const Uint8 a = static_cast<Uint8>(38.0f * pulse * t * t);
+        for (int step = 0; step < kSteps; ++step) {
+            const float fade = 1.0f - static_cast<float>(step) / static_cast<float>(kSteps);
+            const Uint8 a = static_cast<Uint8>(38.0f * pulse * fade * fade);
             SDL_SetRenderDrawColor(renderer, 214, 178, 132, a);
-            const SDL_FRect l{cx - static_cast<float>(i + 1) * seg, y - 4.0f, seg + 1.0f, 44.0f};
-            const SDL_FRect r{cx + static_cast<float>(i) * seg, y - 4.0f, seg + 1.0f, 44.0f};
-            SDL_RenderFillRect(renderer, &l);
+            const SDL_FRect band{cx - static_cast<float>(step + 1) * seg, y - 4.0f, seg + 1.0f,
+                                 44.0f};
+            const SDL_FRect r{cx + static_cast<float>(step) * seg, y - 4.0f, seg + 1.0f, 44.0f};
+            SDL_RenderFillRect(renderer, &band);
             SDL_RenderFillRect(renderer, &r);
         }
-        const float w = serif_width(atlas, label, scale, 3.0f);
-        draw_diamond(renderer, cx - w * 0.5f - 24.0f, y + 17.0f, 5.0f, 246, 214, 189,
+        const float width = serif_width(atlas, label, scale, 3.0f);
+        draw_diamond(renderer, cx - width * 0.5f - 24.0f, y + 17.0f, 5.0f, 246, 214, 189,
                      static_cast<Uint8>(235.0f * pulse));
-        draw_diamond(renderer, cx + w * 0.5f + 24.0f, y + 17.0f, 5.0f, 246, 214, 189,
+        draw_diamond(renderer, cx + width * 0.5f + 24.0f, y + 17.0f, 5.0f, 246, 214, 189,
                      static_cast<Uint8>(235.0f * pulse));
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
         draw_serif_centered(renderer, atlas, cx, y, label, scale, 246, 214, 189, 255, 3.0f);
@@ -43,9 +44,9 @@ void draw_menu_row(SDL_Renderer* renderer, const Atlas& atlas, float cx, float y
 void draw_volume_bar(SDL_Renderer* renderer, float x, float y, int pct, bool selected) {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     const int filled = std::clamp(pct / 10, 0, 10);
-    for (int i = 0; i < 10; ++i) {
-        const SDL_FRect seg{x + static_cast<float>(i) * 18.0f, y + 6.0f, 13.0f, 18.0f};
-        if (i < filled) {
+    for (int cell = 0; cell < 10; ++cell) {
+        const SDL_FRect seg{x + static_cast<float>(cell) * 18.0f, y + 6.0f, 13.0f, 18.0f};
+        if (cell < filled) {
             SDL_SetRenderDrawColor(renderer, selected ? 246 : 196, selected ? 214 : 172,
                                    selected ? 189 : 144, 240);
         } else {
@@ -71,22 +72,23 @@ const char* title_item_label(const std::array<SaveSlot, kSaveSlotCount>& slots, 
     return kLabels[static_cast<std::size_t>(std::clamp(index, 0, 2))];
 }
 
-SDL_FRect title_row_rect(int count, int i) {
+SDL_FRect title_row_rect(int count, int row) {
     const float cx = static_cast<float>(kLogicalWidth) * 0.5f;
     const float start_y = count == 4 ? 302.0f : 326.0f;
-    return SDL_FRect{cx - 210.0f, start_y + static_cast<float>(i) * 52.0f - 6.0f, 420.0f, 46.0f};
+    return SDL_FRect{cx - 210.0f, start_y + static_cast<float>(row) * 52.0f - 6.0f, 420.0f, 46.0f};
 }
 
-SDL_FRect slot_card_rect(int i) {
+SDL_FRect slot_card_rect(int slot) {
     const float pw = 800.0f;
     const float ph = 580.0f;
     const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
     const float py = (static_cast<float>(kLogicalHeight) - ph) * 0.5f;
-    return SDL_FRect{px + 54.0f, py + 124.0f + static_cast<float>(i) * 112.0f, pw - 108.0f, 94.0f};
+    return SDL_FRect{px + 54.0f, py + 124.0f + static_cast<float>(slot) * 112.0f, pw - 108.0f,
+                     94.0f};
 }
 
-SDL_FRect slot_erase_rect(int i) {
-    const SDL_FRect card = slot_card_rect(i);
+SDL_FRect slot_erase_rect(int slot) {
+    const SDL_FRect card = slot_card_rect(slot);
     return SDL_FRect{card.x + card.w - 114.0f, card.y + 26.0f, 96.0f, 42.0f};
 }
 
@@ -114,31 +116,31 @@ SDL_FRect slot_cancel_rect() {
     return SDL_FRect{px + pw * 0.5f + 14.0f, py + ph - 76.0f, 172.0f, 44.0f};
 }
 
-SDL_FRect settings_row_rect(int i) {
+SDL_FRect settings_row_rect(int row) {
     const float pw = 860.0f;
     const float ph = 568.0f;
     const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
     const float py = (static_cast<float>(kLogicalHeight) - ph) * 0.5f;
-    const float ry = py + 114.0f + static_cast<float>(i) * 50.0f + (i >= 3 ? 10.0f : 0.0f) +
-                     (i == 7 ? 14.0f : 0.0f);
+    const float ry = py + 114.0f + static_cast<float>(row) * 50.0f + (row >= 3 ? 10.0f : 0.0f) +
+                     (row == 7 ? 14.0f : 0.0f);
     return SDL_FRect{px + 48.0f, ry - 4.0f, pw - 96.0f, 40.0f};
 }
 
-SDL_FRect settings_bar_rect(int i) {
+SDL_FRect settings_bar_rect(int row_index) {
     const float pw = 860.0f;
     const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
     const float val_x = px + pw - 295.0f;
-    const SDL_FRect row = settings_row_rect(i);
+    const SDL_FRect row = settings_row_rect(row_index);
     return SDL_FRect{val_x - 36.0f, row.y, 180.0f, row.h};
 }
 
-SDL_FRect pause_row_rect(int i) {
+SDL_FRect pause_row_rect(int row) {
     const float pw = 540.0f;
     const float ph = 442.0f;
     const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
     const float py = (static_cast<float>(kLogicalHeight) - ph) * 0.5f;
     const float cx = px + pw * 0.5f;
-    return SDL_FRect{cx - 190.0f, py + 146.0f + static_cast<float>(i) * 50.0f - 4.0f, 380.0f,
+    return SDL_FRect{cx - 190.0f, py + 146.0f + static_cast<float>(row) * 50.0f - 4.0f, 380.0f,
                      44.0f};
 }
 
@@ -179,15 +181,15 @@ void draw_title_backdrop(SDL_Renderer* renderer, const Atlas& atlas, float clock
     SDL_Texture* motes = atlas[kSheetDecals];
     SDL_SetTextureBlendMode(motes, SDL_BLENDMODE_ADD);
     SDL_SetTextureColorMod(motes, 246, 214, 189);
-    for (int i = 0; i < 18; ++i) {
-        const float fi = static_cast<float>(i);
+    for (int mote = 0; mote < 18; ++mote) {
+        const float fi = static_cast<float>(mote);
         const float phase =
-            std::fmod(clock * (0.045f + 0.008f * static_cast<float>(i % 4)) + fi * 0.19f, 1.0f);
+            std::fmod(clock * (0.045f + 0.008f * static_cast<float>(mote % 4)) + fi * 0.19f, 1.0f);
         const float mx =
             520.0f + std::fmod(fi * 173.0f, 880.0f) + std::sin(clock * 0.9f + fi * 1.7f) * 26.0f;
         const float my = 860.0f - phase * 760.0f;
         const float fade = std::sin(phase * 3.1415926f);
-        const float sz = 10.0f + static_cast<float>(i % 3) * 4.0f;
+        const float sz = 10.0f + static_cast<float>(mote % 3) * 4.0f;
         SDL_SetTextureAlphaMod(motes, static_cast<Uint8>(fade * 115.0f));
         const SDL_FRect msrc{0.0f, 0.0f, 64.0f, 64.0f};
         const SDL_FRect mdst{mx, my, sz, sz};
@@ -257,9 +259,9 @@ void draw_title_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
 
     const int count = title_item_count(slots);
     const float start_y = count == 4 ? 302.0f : 326.0f;
-    for (int i = 0; i < count; ++i) {
-        draw_menu_row(renderer, atlas, cx, start_y + static_cast<float>(i) * 52.0f,
-                      title_item_label(slots, i), i == menu.title_sel, clock, 0.74f);
+    for (int row = 0; row < count; ++row) {
+        draw_menu_row(renderer, atlas, cx, start_y + static_cast<float>(row) * 52.0f,
+                      title_item_label(slots, row), row == menu.title_sel, clock, 0.74f);
     }
 
     draw_serif(renderer, atlas, static_cast<float>(kLogicalWidth) - 88.0f,

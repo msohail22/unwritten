@@ -157,19 +157,19 @@ void draw_status_hud(SDL_Renderer* renderer, const Atlas& atlas, const Progress&
     const float last_seal_cx = kFirstSealCx + static_cast<float>(kMaxLives - 1) * kSealStep;
     const float chain_cx = (kFirstSealCx + last_seal_cx) * 0.5f;
 
-    for (int i = 0; i < kMaxLives - 1; ++i) {
-        const float link_cx = kFirstSealCx + (static_cast<float>(i) + 0.5f) * kSealStep;
+    for (int link = 0; link < kMaxLives - 1; ++link) {
+        const float link_cx = kFirstSealCx + (static_cast<float>(link) + 0.5f) * kSealStep;
         draw_hud_sprite(renderer, sheet, kHudChainConnector, link_cx, kChainCy, 0.64f);
     }
 
     draw_hud_sprite(renderer, sheet, kHudChainCapLeft, kLeftX + kHudChainCapLeft.core_cx, kChainCy);
     draw_hud_sprite(renderer, sheet, kHudChainCapRight, last_seal_cx + 47.0f, kChainCy);
 
-    for (int i = 0; i < kMaxLives; ++i) {
-        const float sx = kFirstSealCx + static_cast<float>(i) * kSealStep;
-        const bool intact = i < progress.lives;
+    for (int seal = 0; seal < kMaxLives; ++seal) {
+        const float sx = kFirstSealCx + static_cast<float>(seal) * kSealStep;
+        const bool intact = seal < progress.lives;
         const bool cracking =
-            !intact && progress.seal_crack_t > 0.0f && i == progress.seal_crack_idx;
+            !intact && progress.seal_crack_t > 0.0f && seal == progress.seal_crack_idx;
         const HudSprite& sp =
             intact ? kHudSealIntact : (cracking ? kHudSealCracked : kHudSealShattered);
         draw_hud_sprite(renderer, sheet, sp, sx, kChainCy);

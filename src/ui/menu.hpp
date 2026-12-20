@@ -24,11 +24,11 @@ int title_item_count(const std::array<SaveSlot, kSaveSlotCount>& slots);
 
 const char* title_item_label(const std::array<SaveSlot, kSaveSlotCount>& slots, int index);
 
-SDL_FRect title_row_rect(int count, int i);
+SDL_FRect title_row_rect(int count, int row);
 
-SDL_FRect slot_card_rect(int i);
+SDL_FRect slot_card_rect(int slot);
 
-SDL_FRect slot_erase_rect(int i);
+SDL_FRect slot_erase_rect(int slot);
 
 SDL_FRect slot_back_rect();
 
@@ -36,11 +36,11 @@ SDL_FRect slot_confirm_rect();
 
 SDL_FRect slot_cancel_rect();
 
-SDL_FRect settings_row_rect(int i);
+SDL_FRect settings_row_rect(int row);
 
-SDL_FRect settings_bar_rect(int i);
+SDL_FRect settings_bar_rect(int row_index);
 
-SDL_FRect pause_row_rect(int i);
+SDL_FRect pause_row_rect(int row);
 
 void draw_title_backdrop(SDL_Renderer* renderer, const Atlas& atlas, float clock);
 

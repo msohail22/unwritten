@@ -188,9 +188,9 @@ void draw_hjkl_guide(SDL_Renderer* renderer, const Atlas& atlas, const Progress&
     const float start_x = cx - (card_w * 4.0f + gap * 3.0f) * 0.5f;
     const float row_y = py + 54.0f;
 
-    for (int i = 0; i < 4; ++i) {
-        const bool done = (progress.step_mask & (1U << static_cast<unsigned>(i))) != 0U;
-        const float x = start_x + static_cast<float>(i) * (card_w + gap);
+    for (int card_index = 0; card_index < 4; ++card_index) {
+        const bool done = (progress.step_mask & (1U << static_cast<unsigned>(card_index))) != 0U;
+        const float x = start_x + static_cast<float>(card_index) * (card_w + gap);
         const SDL_FRect card{x, row_y, card_w, card_h};
         const SDL_FRect cap{x + 10.0f, row_y + 10.0f, 36.0f, 36.0f};
 
@@ -216,16 +216,16 @@ void draw_hjkl_guide(SDL_Renderer* renderer, const Atlas& atlas, const Progress&
         }
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 
-        const char* kname = SDL_GetKeyName(
-            SDL_GetKeyFromScancode(kCodes[static_cast<std::size_t>(i)], SDL_KMOD_NONE, false));
+        const char* kname = SDL_GetKeyName(SDL_GetKeyFromScancode(
+            kCodes[static_cast<std::size_t>(card_index)], SDL_KMOD_NONE, false));
         draw_serif_centered(renderer, atlas, cap.x + cap.w * 0.5f, cap.y + 1.0f, kname, 0.62f,
                             done ? static_cast<Uint8>(252) : static_cast<Uint8>(232),
                             done ? static_cast<Uint8>(224) : static_cast<Uint8>(210),
                             done ? static_cast<Uint8>(182) : static_cast<Uint8>(186), ua, 0.0f);
 
         char lbl[24]{};
-        SDL_snprintf(lbl, sizeof(lbl), "%s %s", kArrows[static_cast<std::size_t>(i)],
-                     kDirs[static_cast<std::size_t>(i)]);
+        SDL_snprintf(lbl, sizeof(lbl), "%s %s", kArrows[static_cast<std::size_t>(card_index)],
+                     kDirs[static_cast<std::size_t>(card_index)]);
         draw_serif(renderer, atlas, x + 56.0f, row_y + 15.0f, lbl, 0.50f,
                    done ? static_cast<Uint8>(246) : static_cast<Uint8>(178),
                    done ? static_cast<Uint8>(214) : static_cast<Uint8>(188),

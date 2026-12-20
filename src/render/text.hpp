@@ -26,7 +26,7 @@ void draw_diamond(SDL_Renderer* renderer, float cx, float cy, float radius, Uint
 void draw_rule(SDL_Renderer* renderer, float cx, float y, float half_w, Uint8 r, Uint8 g, Uint8 b,
                Uint8 a);
 
-void draw_modal_panel(SDL_Renderer* renderer, float x, float y, float w, float h);
+void draw_modal_panel(SDL_Renderer* renderer, float x, float y, float width, float height);
 
 void draw_action_button(SDL_Renderer* renderer, const Atlas& atlas, const SDL_FRect& r,
                         const char* label, bool hovered, bool danger);

@@ -36,30 +36,30 @@ bool App::handle_mouse(const SDL_Event& event) {
         if (window_to_logical(window, event.motion.x, event.motion.y, mouse_x, mouse_y)) {
             if (menu.screen == Screen::Title) {
                 const int count = title_item_count(slots);
-                for (int i = 0; i < count; ++i) {
-                    if (point_in_rect(mouse_x, mouse_y, title_row_rect(count, i))) {
-                        menu.title_sel = i;
+                for (int row = 0; row < count; ++row) {
+                    if (point_in_rect(mouse_x, mouse_y, title_row_rect(count, row))) {
+                        menu.title_sel = row;
                         break;
                     }
                 }
             } else if (menu.screen == Screen::SaveSlots && !menu.confirm_delete) {
-                for (int i = 0; i < kSaveSlotCount; ++i) {
-                    if (point_in_rect(mouse_x, mouse_y, slot_card_rect(i))) {
-                        menu.slot_sel = i;
+                for (int slot = 0; slot < kSaveSlotCount; ++slot) {
+                    if (point_in_rect(mouse_x, mouse_y, slot_card_rect(slot))) {
+                        menu.slot_sel = slot;
                         break;
                     }
                 }
             } else if (menu.screen == Screen::Settings) {
-                for (int i = 0; i < 8; ++i) {
-                    if (point_in_rect(mouse_x, mouse_y, settings_row_rect(i))) {
-                        menu.settings_sel = i;
+                for (int row = 0; row < 8; ++row) {
+                    if (point_in_rect(mouse_x, mouse_y, settings_row_rect(row))) {
+                        menu.settings_sel = row;
                         break;
                     }
                 }
             } else if (menu.screen == Screen::Pause) {
-                for (int i = 0; i < 5; ++i) {
-                    if (point_in_rect(mouse_x, mouse_y, pause_row_rect(i))) {
-                        menu.pause_sel = i;
+                for (int row = 0; row < 5; ++row) {
+                    if (point_in_rect(mouse_x, mouse_y, pause_row_rect(row))) {
+                        menu.pause_sel = row;
                         break;
                     }
                 }
@@ -93,9 +93,9 @@ bool App::handle_mouse(const SDL_Event& event) {
             }
         } else if (menu.screen == Screen::Title) {
             const int count = title_item_count(slots);
-            for (int i = 0; i < count; ++i) {
-                if (point_in_rect(mouse_x, mouse_y, title_row_rect(count, i))) {
-                    menu.title_sel = i;
+            for (int row = 0; row < count; ++row) {
+                if (point_in_rect(mouse_x, mouse_y, title_row_rect(count, row))) {
+                    menu.title_sel = row;
                     activate_title_item(floor, save_dir, slots, settings, hero, thralls, progress,
                                         parser, menu, running);
                     break;
@@ -117,31 +117,32 @@ bool App::handle_mouse(const SDL_Event& event) {
             } else if (point_in_rect(mouse_x, mouse_y, slot_back_rect())) {
                 menu.screen = Screen::Title;
             } else {
-                for (int i = 0; i < kSaveSlotCount; ++i) {
-                    if (slots[static_cast<std::size_t>(i)].occupied &&
-                        point_in_rect(mouse_x, mouse_y, slot_erase_rect(i))) {
-                        menu.slot_sel = i;
+                for (int slot = 0; slot < kSaveSlotCount; ++slot) {
+                    if (slots[static_cast<std::size_t>(slot)].occupied &&
+                        point_in_rect(mouse_x, mouse_y, slot_erase_rect(slot))) {
+                        menu.slot_sel = slot;
                         menu.confirm_delete = true;
                         break;
                     }
-                    if (point_in_rect(mouse_x, mouse_y, slot_card_rect(i))) {
-                        menu.slot_sel = i;
-                        start_or_load_slot(i, floor, save_dir, slots, settings, hero, thralls,
+                    if (point_in_rect(mouse_x, mouse_y, slot_card_rect(slot))) {
+                        menu.slot_sel = slot;
+                        start_or_load_slot(slot, floor, save_dir, slots, settings, hero, thralls,
                                            progress, parser, menu);
                         break;
                     }
                 }
             }
         } else if (menu.screen == Screen::Settings) {
-            for (int i = 0; i < 8; ++i) {
-                if (!point_in_rect(mouse_x, mouse_y, settings_row_rect(i))) {
+            for (int row = 0; row < 8; ++row) {
+                if (!point_in_rect(mouse_x, mouse_y, settings_row_rect(row))) {
                     return true;
                 }
-                menu.settings_sel = i;
-                if (i <= 2) {
-                    const SDL_FRect bar = settings_bar_rect(i);
-                    int& target = i == 0 ? settings.master_volume
-                                         : (i == 1 ? settings.sfx_volume : settings.music_volume);
+                menu.settings_sel = row;
+                if (row <= 2) {
+                    const SDL_FRect bar = settings_bar_rect(row);
+                    int& target = row == 0
+                                      ? settings.master_volume
+                                      : (row == 1 ? settings.sfx_volume : settings.music_volume);
                     if (mouse_x >= bar.x - 16.0f && mouse_x <= bar.x + bar.w + 12.0f) {
                         const float frac = std::clamp((mouse_x - bar.x) / bar.w, 0.0f, 1.0f);
                         target =
@@ -151,30 +152,30 @@ bool App::handle_mouse(const SDL_Event& event) {
                     }
                     apply_settings(window, renderer, audio, settings);
                     save_settings(save_dir, settings);
-                } else if (i == 3) {
+                } else if (row == 3) {
                     settings.fullscreen = !settings.fullscreen;
                     apply_settings(window, renderer, audio, settings);
                     save_settings(save_dir, settings);
-                } else if (i == 4) {
+                } else if (row == 4) {
                     settings.vsync = !settings.vsync;
                     apply_settings(window, renderer, audio, settings);
                     save_settings(save_dir, settings);
-                } else if (i == 5) {
+                } else if (row == 5) {
                     settings.key_hints = !settings.key_hints;
                     save_settings(save_dir, settings);
-                } else if (i == 6) {
+                } else if (row == 6) {
                     settings.auto_save = !settings.auto_save;
                     save_settings(save_dir, settings);
-                } else if (i == 7) {
+                } else if (row == 7) {
                     save_settings(save_dir, settings);
                     menu.screen = menu.settings_return;
                 }
                 break;
             }
         } else if (menu.screen == Screen::Pause) {
-            for (int i = 0; i < 5; ++i) {
-                if (point_in_rect(mouse_x, mouse_y, pause_row_rect(i))) {
-                    menu.pause_sel = i;
+            for (int row = 0; row < 5; ++row) {
+                if (point_in_rect(mouse_x, mouse_y, pause_row_rect(row))) {
+                    menu.pause_sel = row;
                     activate_pause_item(floor, save_dir, slots, hero, thralls, progress, parser,
                                         menu, running);
                     break;

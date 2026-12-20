@@ -39,7 +39,7 @@ enum class Prop : std::uint8_t {
     Arch
 };
 
-bool prop_blocks(Prop p);
+bool prop_blocks(Prop prop);
 
 struct SpawnPoint {
     int x = 0;

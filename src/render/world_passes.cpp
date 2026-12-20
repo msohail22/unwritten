@@ -29,40 +29,40 @@ void draw_floor_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& fl
                 continue;
             }
             const SDL_FRect dst = tile_rect(x, y, cam_x, oy);
-            const float l =
+            const float tile_light =
                 cutaway_floor ? light.at(floor, x, y - 1) * 0.68f : light.at(floor, x, y);
-            const float w =
+            const float tile_warmth =
                 cutaway_floor ? light.warm_at(floor, x, y - 1) * 0.55f : light.warm_at(floor, x, y);
 
             if (kind == Tile::Void) {
                 SDL_Texture* ground = atlas[kSheetFloor];
-                shade(ground, l, w);
+                shade(ground, tile_light, tile_warmth);
                 blit(renderer, ground, 0, kTileW, kTileH, dst);
-                SDL_Texture* t = atlas[kSheetPit];
+                SDL_Texture* tex = atlas[kSheetPit];
                 const bool void_n = floor.at(x, y - 1) == Tile::Void;
                 const bool void_s = floor.at(x, y + 1) == Tile::Void;
                 const bool void_w = floor.at(x - 1, y) == Tile::Void;
                 const bool void_e = floor.at(x + 1, y) == Tile::Void;
                 const int row = !void_n ? 0 : (!void_s ? 2 : 1);
                 const int col = !void_w ? 0 : (!void_e ? 2 : 1);
-                shade(t, l, w);
-                blit(renderer, t, row * 3 + col, kTileW, kTileH, dst);
+                shade(tex, tile_light, tile_warmth);
+                blit(renderer, tex, row * 3 + col, kTileW, kTileH, dst);
                 continue;
             }
 
             if (kind == Tile::Water) {
                 SDL_Texture* ground = atlas[kSheetFloor];
-                shade(ground, l, w);
+                shade(ground, tile_light, tile_warmth);
                 blit(renderer, ground, 0, kTileW, kTileH, dst);
-                SDL_Texture* t = atlas[kSheetWater];
+                SDL_Texture* tex = atlas[kSheetWater];
                 const bool water_n = floor.at(x, y - 1) == Tile::Water;
                 const bool water_s = floor.at(x, y + 1) == Tile::Water;
                 const bool water_w = floor.at(x - 1, y) == Tile::Water;
                 const bool water_e = floor.at(x + 1, y) == Tile::Water;
                 const int row = !water_n ? 0 : (!water_s ? 2 : 1);
                 const int col = !water_w ? 0 : (!water_e ? 2 : 1);
-                shade(t, std::max(l * 1.04f, 0.56f), w * 0.22f);
-                blit(renderer, t, row * 3 + col, kTileW, kTileH, dst);
+                shade(tex, std::max(tile_light * 1.04f, 0.56f), tile_warmth * 0.22f);
+                blit(renderer, tex, row * 3 + col, kTileW, kTileH, dst);
                 const float phase = std::sin(time * 2.1f + static_cast<float>(x) * 1.7f +
                                              static_cast<float>(y) * 1.3f);
                 const float drift = std::cos(time * 1.3f + static_cast<float>(y) * 2.0f) * 6.0f;
@@ -85,25 +85,25 @@ void draw_floor_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& fl
             }
 
             SDL_Texture* ground = atlas[kSheetFloor];
-            shade(ground, l, w);
+            shade(ground, tile_light, tile_warmth);
             const bool near_wall =
                 floor.at(x, y - 1) == Tile::Wall || floor.at(x, y + 1) == Tile::Wall ||
                 floor.at(x - 1, y) == Tile::Wall || floor.at(x + 1, y) == Tile::Wall;
             const bool near_water =
                 floor.at(x - 1, y) == Tile::Water || floor.at(x + 1, y) == Tile::Water;
-            const int h = tile_hash(x, y, 20);
+            const int hash = tile_hash(x, y, 20);
             int gcell = 0;
-            if ((near_wall || near_water) && h < 5) {
+            if ((near_wall || near_water) && hash < 5) {
                 gcell = 3;
-            } else if (h < 7) {
+            } else if (hash < 7) {
                 gcell = 0;
-            } else if (h < 11) {
+            } else if (hash < 11) {
                 gcell = 1;
-            } else if (h < 15) {
+            } else if (hash < 15) {
                 gcell = 2;
-            } else if (h < 17) {
+            } else if (hash < 17) {
                 gcell = 4;
-            } else if (h < 19) {
+            } else if (hash < 19) {
                 gcell = 6;
             } else {
                 gcell = near_wall ? 6 : 5;
@@ -117,17 +117,17 @@ void draw_floor_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& fl
                 SDL_Texture* st = atlas[kSheetStairs];
                 const bool cracked = kind == Tile::StairsBroken || tile_hash(x, y, 5) == 0;
                 const SDL_FRect ssrc{cracked ? 384.0f : 128.0f, 12.0f, 128.0f, 108.0f};
-                shade(st, l, w);
+                shade(st, tile_light, tile_warmth);
                 SDL_RenderTexture(renderer, st, &ssrc, &dst);
             } else if (kind == Tile::Inscription) {
-                SDL_Texture* t = atlas[kSheetInscription];
+                SDL_Texture* tex = atlas[kSheetInscription];
                 const int cell = 2 + (static_cast<int>(time * 2.2f) % 2);
-                shade(t, 1.18f, 0.30f);
-                blit(renderer, t, cell, kTileW, kTileH, dst);
+                shade(tex, 1.18f, 0.30f);
+                blit(renderer, tex, cell, kTileW, kTileH, dst);
             } else if (kind == Tile::Plate) {
-                SDL_Texture* t = atlas[kSheetPlateGate];
-                shade(t, std::max(l, 0.66f), w);
-                blit(renderer, t, progress.gate_timer > 0.0f ? 1 : 0, kTileW, kTileH, dst);
+                SDL_Texture* tex = atlas[kSheetPlateGate];
+                shade(tex, std::max(tile_light, 0.66f), tile_warmth);
+                blit(renderer, tex, progress.gate_timer > 0.0f ? 1 : 0, kTileW, kTileH, dst);
             }
             if (is_task_sigil(floor, progress, x, y)) {
                 SDL_Texture* ov = atlas[kSheetOverlays];
@@ -246,20 +246,20 @@ void draw_decal_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& fl
                 continue;
             }
             const int pick = tile_hash(x, y, 7);
-            const float l = light.at(floor, x, y);
-            const float w = light.warm_at(floor, x, y);
+            const float tile_light = light.at(floor, x, y);
+            const float tile_warmth = light.warm_at(floor, x, y);
             const SDL_FlipMode flip =
                 tile_hash(x + 3, y, 2) == 0 ? SDL_FLIP_NONE : SDL_FLIP_HORIZONTAL;
             if (pick == 0 || (near_water && pick == 1)) {
                 const SDL_FRect dst{static_cast<float>(x) * kTileW - cam_x + 11.0f,
                                     oy + static_cast<float>(y) * kTileH + 14.0f, 42.0f, 32.0f};
-                shade(moss, l * 0.90f, w);
+                shade(moss, tile_light * 0.90f, tile_warmth);
                 SDL_SetTextureAlphaMod(moss, 200);
                 blit(renderer, moss, tile_hash(x + 7, y + 3, 4), 42.0f, 32.0f, dst, flip);
             } else if (pick == 2 && near_wall) {
                 const SDL_FRect dst{static_cast<float>(x) * kTileW - cam_x + 8.0f,
                                     oy + static_cast<float>(y) * kTileH + 10.0f, 48.0f, 36.0f};
-                shade(rubble, l * 0.88f, w);
+                shade(rubble, tile_light * 0.88f, tile_warmth);
                 SDL_SetTextureAlphaMod(rubble, 220);
                 blit(renderer, rubble, tile_hash(x + 11, y + 5, 3), 48.0f, 36.0f, dst, flip);
             }
@@ -301,19 +301,19 @@ void draw_overlay_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& 
     }
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 
-    SDL_Texture* t = atlas[kSheetOverlays];
-    SDL_SetTextureBlendMode(t, SDL_BLENDMODE_ADD);
+    SDL_Texture* tex = atlas[kSheetOverlays];
+    SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_ADD);
     const Uint8 ring_a = static_cast<Uint8>(145.0f + 35.0f * std::sin(time * 3.0f));
     if (g_greyscale) {
-        SDL_SetTextureColorMod(t, 235, 235, 235);
+        SDL_SetTextureColorMod(tex, 235, 235, 235);
     } else {
-        SDL_SetTextureColorMod(t, 250, 224, 178);
+        SDL_SetTextureColorMod(tex, 250, 224, 178);
     }
-    SDL_SetTextureAlphaMod(t, ring_a);
+    SDL_SetTextureAlphaMod(tex, ring_a);
     const SDL_FRect hero_tile{rx * kTileW - cam_x, oy + ry * kTileH, kTileW, kTileH};
-    blit(renderer, t, 4, kTileW, kTileH, hero_tile);
-    SDL_SetTextureColorMod(t, 255, 255, 255);
-    SDL_SetTextureAlphaMod(t, 255);
+    blit(renderer, tex, 4, kTileW, kTileH, hero_tile);
+    SDL_SetTextureColorMod(tex, 255, 255, 255);
+    SDL_SetTextureAlphaMod(tex, 255);
 
     if (floor.at(cx_tile, cy_tile) == Tile::Water) {
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
@@ -332,9 +332,9 @@ void draw_overlay_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& 
             } else {
                 SDL_SetRenderDrawColor(renderer, 165, 236, 248, a);
             }
-            for (int i = 0; i <= kSegs; ++i) {
-                const float ang = static_cast<float>(i) * 6.2831853f / static_cast<float>(kSegs);
-                pts[static_cast<std::size_t>(i)] =
+            for (int seg = 0; seg <= kSegs; ++seg) {
+                const float ang = static_cast<float>(seg) * 6.2831853f / static_cast<float>(kSegs);
+                pts[static_cast<std::size_t>(seg)] =
                     SDL_FPoint{cx + std::cos(ang) * r_x, cy + std::sin(ang) * r_y};
             }
             SDL_RenderLines(renderer, pts.data(), static_cast<int>(pts.size()));

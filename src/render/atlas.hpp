@@ -135,22 +135,22 @@ struct Atlas {
 
     bool load(SDL_Renderer* renderer) {
         serif_widths.fill(22.0f);
-        for (int i = 0; i < kSheetCount; ++i) {
-            const std::string resolved = asset_path(kSheetFiles[static_cast<std::size_t>(i)]);
+        for (int sheet = 0; sheet < kSheetCount; ++sheet) {
+            const std::string resolved = asset_path(kSheetFiles[static_cast<std::size_t>(sheet)]);
             SDL_Surface* surface = SDL_LoadPNG(resolved.c_str());
             if (surface == nullptr) {
-                std::fprintf(stderr, "SDL_LoadPNG failed for %s: %s\n",
-                             kSheetFiles[static_cast<std::size_t>(i)], SDL_GetError());
+                std::fprintf(stderr, "SDL_LoadPNG failed for %sheet: %sheet\n",
+                             kSheetFiles[static_cast<std::size_t>(sheet)], SDL_GetError());
                 return false;
             }
-            tex[static_cast<std::size_t>(i)] = SDL_CreateTextureFromSurface(renderer, surface);
+            tex[static_cast<std::size_t>(sheet)] = SDL_CreateTextureFromSurface(renderer, surface);
             SDL_DestroySurface(surface);
-            if (tex[static_cast<std::size_t>(i)] == nullptr) {
+            if (tex[static_cast<std::size_t>(sheet)] == nullptr) {
                 return false;
             }
             const SDL_ScaleMode mode =
-                i >= kSheetTitleBackdrop ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST;
-            SDL_SetTextureScaleMode(tex[static_cast<std::size_t>(i)], mode);
+                sheet >= kSheetTitleBackdrop ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST;
+            SDL_SetTextureScaleMode(tex[static_cast<std::size_t>(sheet)], mode);
         }
         std::size_t wsize = 0;
         const std::string wpath = asset_path("assets/art/ui/serif_font_widths.txt");
@@ -159,7 +159,7 @@ struct Atlas {
             const std::string wtxt(static_cast<const char*>(wraw), wsize);
             SDL_free(wraw);
             std::size_t pos = 0;
-            for (int i = 0; i < kSerifGlyphCount && pos < wtxt.size(); ++i) {
+            for (int glyph = 0; glyph < kSerifGlyphCount && pos < wtxt.size(); ++glyph) {
                 while (pos < wtxt.size() &&
                        (wtxt[pos] == ' ' || wtxt[pos] == '\n' || wtxt[pos] == '\r')) {
                     ++pos;
@@ -173,7 +173,7 @@ struct Atlas {
                     ++pos;
                 }
                 if (val > 0) {
-                    serif_widths[static_cast<std::size_t>(i)] = static_cast<float>(val);
+                    serif_widths[static_cast<std::size_t>(glyph)] = static_cast<float>(val);
                 }
             }
         }
@@ -181,19 +181,19 @@ struct Atlas {
     }
 
     void destroy() {
-        for (SDL_Texture* t : tex) {
-            if (t != nullptr) {
-                SDL_DestroyTexture(t);
+        for (SDL_Texture* texture : tex) {
+            if (texture != nullptr) {
+                SDL_DestroyTexture(texture);
             }
         }
     }
 
-    SDL_Texture* operator[](Sheet s) const { return tex[static_cast<std::size_t>(s)]; }
+    SDL_Texture* operator[](Sheet sheet) const { return tex[static_cast<std::size_t>(sheet)]; }
 };
 
-void shade(SDL_Texture* t, float light, float warm);
+void shade(SDL_Texture* tex, float light, float warm);
 
-void blit(SDL_Renderer* renderer, SDL_Texture* t, int cell, float cw, float ch,
+void blit(SDL_Renderer* renderer, SDL_Texture* tex, int cell, float cw, float ch,
           const SDL_FRect& dst, SDL_FlipMode flip = SDL_FLIP_NONE);
 
 } // namespace uw

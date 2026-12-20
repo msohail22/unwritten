@@ -28,11 +28,11 @@ struct Lighting {
     std::vector<LightPoint> sources;
 
     void build(const Floor& floor, const Hero& hero, float cam_x, float cam_y, float pulse) {
-        const std::size_t n =
+        const std::size_t count =
             static_cast<std::size_t>(floor.cols) * static_cast<std::size_t>(floor.rows);
-        if (value.size() != n) {
-            value.assign(n, 0.42f);
-            warm.assign(n, 0.0f);
+        if (value.size() != count) {
+            value.assign(count, 0.42f);
+            warm.assign(count, 0.0f);
         }
         const int src_min_x = std::max(0, static_cast<int>(std::floor(cam_x / kTileW)) - 12);
         const int src_max_x = std::min(
@@ -74,7 +74,7 @@ struct Lighting {
             static_cast<int>(std::ceil((cam_y + static_cast<float>(kLogicalHeight)) / kTileH)) + 6);
         for (int y = min_y; y <= max_y; ++y) {
             for (int x = min_x; x <= max_x; ++x) {
-                float w = 0.0f;
+                float warmth = 0.0f;
                 for (const LightPoint& src : sources) {
                     const float dx = static_cast<float>(x) - src.x;
                     if (std::abs(dx) > src.reach) {
@@ -84,22 +84,22 @@ struct Lighting {
                     if (std::abs(dy) > src.reach) {
                         continue;
                     }
-                    w += point_light(dx, dy, src.reach) * src.power;
+                    warmth += point_light(dx, dy, src.reach) * src.power;
                 }
-                const float l =
-                    std::clamp(0.42f + 0.22f * lantern(hero, x, y) + 0.24f * w, 0.40f, 0.88f);
-                value[floor.index(x, y)] = l;
-                warm[floor.index(x, y)] = std::min(0.88f, w * 0.65f);
+                const float light =
+                    std::clamp(0.42f + 0.22f * lantern(hero, x, y) + 0.24f * warmth, 0.40f, 0.88f);
+                value[floor.index(x, y)] = light;
+                warm[floor.index(x, y)] = std::min(0.88f, warmth * 0.65f);
             }
         }
     }
 
-    float at(const Floor& f, int x, int y) const {
-        return f.inside(x, y) ? value[f.index(x, y)] : 0.12f;
+    float at(const Floor& floor_ref, int x, int y) const {
+        return floor_ref.inside(x, y) ? value[floor_ref.index(x, y)] : 0.12f;
     }
 
-    float warm_at(const Floor& f, int x, int y) const {
-        return f.inside(x, y) ? warm[f.index(x, y)] : 0.0f;
+    float warm_at(const Floor& floor_ref, int x, int y) const {
+        return floor_ref.inside(x, y) ? warm[floor_ref.index(x, y)] : 0.0f;
     }
 };
 

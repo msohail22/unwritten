@@ -16,8 +16,8 @@ void draw_text(SDL_Renderer* renderer, SDL_Texture* font, float x, float y, cons
     SDL_SetTextureColorMod(font, r, g, b);
     SDL_SetTextureAlphaMod(font, a);
     float cx = x;
-    for (const char* p = text; *p != '\0'; ++p) {
-        const std::size_t idx = kGlyphs.find(*p);
+    for (const char* cursor = text; *cursor != '\0'; ++cursor) {
+        const std::size_t idx = kGlyphs.find(*cursor);
         if (idx != std::string_view::npos) {
             const SDL_FRect src{static_cast<float>(idx) * kGlyphSize, 0.0f, kGlyphSize, kGlyphSize};
             const SDL_FRect dst{std::round(cx), std::round(y), kGlyphSize, kGlyphSize};
@@ -30,16 +30,16 @@ void draw_text(SDL_Renderer* renderer, SDL_Texture* font, float x, float y, cons
 }
 
 float serif_width(const Atlas& atlas, const char* text, float scale, float tracking) {
-    float w = 0.0f;
-    for (const char* p = text; *p != '\0'; ++p) {
-        const unsigned char uc = static_cast<unsigned char>(*p);
+    float width = 0.0f;
+    for (const char* cursor = text; *cursor != '\0'; ++cursor) {
+        const unsigned char uc = static_cast<unsigned char>(*cursor);
         const int idx = (uc >= 32 && uc <= 126) ? static_cast<int>(uc - 32) : 0;
-        w += atlas.serif_widths[static_cast<std::size_t>(idx)] * scale;
-        if (*(p + 1) != '\0') {
-            w += tracking;
+        width += atlas.serif_widths[static_cast<std::size_t>(idx)] * scale;
+        if (*(cursor + 1) != '\0') {
+            width += tracking;
         }
     }
-    return w;
+    return width;
 }
 
 void draw_serif(SDL_Renderer* renderer, const Atlas& atlas, float x, float y, const char* text,
@@ -51,8 +51,8 @@ void draw_serif(SDL_Renderer* renderer, const Atlas& atlas, float x, float y, co
         SDL_SetTextureColorMod(font, cr, cg, cb);
         SDL_SetTextureAlphaMod(font, ca);
         float cx = x + ox;
-        for (const char* p = text; *p != '\0'; ++p) {
-            const unsigned char uc = static_cast<unsigned char>(*p);
+        for (const char* cursor = text; *cursor != '\0'; ++cursor) {
+            const unsigned char uc = static_cast<unsigned char>(*cursor);
             const int idx = (uc >= 32 && uc <= 126) ? static_cast<int>(uc - 32) : 0;
             if (uc > 32 && uc <= 126) {
                 const int gx = idx % kSerifCols;
@@ -77,8 +77,8 @@ void draw_serif(SDL_Renderer* renderer, const Atlas& atlas, float x, float y, co
 void draw_serif_centered(SDL_Renderer* renderer, const Atlas& atlas, float cx, float y,
                          const char* text, float scale, Uint8 r, Uint8 g, Uint8 b, Uint8 a,
                          float tracking) {
-    const float w = serif_width(atlas, text, scale, tracking);
-    draw_serif(renderer, atlas, cx - w * 0.5f, y, text, scale, r, g, b, a, tracking);
+    const float width = serif_width(atlas, text, scale, tracking);
+    draw_serif(renderer, atlas, cx - width * 0.5f, y, text, scale, r, g, b, a, tracking);
 }
 
 void draw_diamond(SDL_Renderer* renderer, float cx, float cy, float radius, Uint8 r, Uint8 g,
@@ -99,12 +99,12 @@ void draw_rule(SDL_Renderer* renderer, float cx, float y, float half_w, Uint8 r,
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     constexpr int kSteps = 24;
     const float seg = half_w / static_cast<float>(kSteps);
-    for (int i = 0; i < kSteps; ++i) {
-        const float t = 1.0f - static_cast<float>(i) / static_cast<float>(kSteps);
-        const Uint8 sa = static_cast<Uint8>(static_cast<float>(a) * t * t);
+    for (int step = 0; step < kSteps; ++step) {
+        const float fade = 1.0f - static_cast<float>(step) / static_cast<float>(kSteps);
+        const Uint8 sa = static_cast<Uint8>(static_cast<float>(a) * fade * fade);
         SDL_SetRenderDrawColor(renderer, r, g, b, sa);
-        const SDL_FRect left{cx - static_cast<float>(i + 1) * seg, y, seg + 1.0f, 1.5f};
-        const SDL_FRect right{cx + static_cast<float>(i) * seg, y, seg + 1.0f, 1.5f};
+        const SDL_FRect left{cx - static_cast<float>(step + 1) * seg, y, seg + 1.0f, 1.5f};
+        const SDL_FRect right{cx + static_cast<float>(step) * seg, y, seg + 1.0f, 1.5f};
         SDL_RenderFillRect(renderer, &left);
         SDL_RenderFillRect(renderer, &right);
     }
@@ -112,23 +112,23 @@ void draw_rule(SDL_Renderer* renderer, float cx, float y, float half_w, Uint8 r,
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }
 
-void draw_modal_panel(SDL_Renderer* renderer, float x, float y, float w, float h) {
+void draw_modal_panel(SDL_Renderer* renderer, float x, float y, float width, float height) {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, 9, 13, 19, 236);
-    const SDL_FRect fill{x, y, w, h};
+    const SDL_FRect fill{x, y, width, height};
     SDL_RenderFillRect(renderer, &fill);
 
     SDL_SetRenderDrawColor(renderer, 152, 132, 98, 210);
     SDL_RenderRect(renderer, &fill);
 
     SDL_SetRenderDrawColor(renderer, 58, 70, 84, 170);
-    const SDL_FRect inner{x + 6.0f, y + 6.0f, w - 12.0f, h - 12.0f};
+    const SDL_FRect inner{x + 6.0f, y + 6.0f, width - 12.0f, height - 12.0f};
     SDL_RenderRect(renderer, &inner);
 
     draw_diamond(renderer, x + 6.0f, y + 6.0f, 4.0f, 212, 182, 138, 220);
-    draw_diamond(renderer, x + w - 6.0f, y + 6.0f, 4.0f, 212, 182, 138, 220);
-    draw_diamond(renderer, x + 6.0f, y + h - 6.0f, 4.0f, 212, 182, 138, 220);
-    draw_diamond(renderer, x + w - 6.0f, y + h - 6.0f, 4.0f, 212, 182, 138, 220);
+    draw_diamond(renderer, x + width - 6.0f, y + 6.0f, 4.0f, 212, 182, 138, 220);
+    draw_diamond(renderer, x + 6.0f, y + height - 6.0f, 4.0f, 212, 182, 138, 220);
+    draw_diamond(renderer, x + width - 6.0f, y + height - 6.0f, 4.0f, 212, 182, 138, 220);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }
 

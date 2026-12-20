@@ -69,45 +69,46 @@ bool parse_kv_int(const std::string& text, std::string_view key, int& out) {
     return false;
 }
 
-void load_settings(const std::filesystem::path& dir, Settings& s) {
+void load_settings(const std::filesystem::path& dir, Settings& settings) {
     std::string text;
     if (!read_text_file(dir / "settings.cfg", text)) {
         return;
     }
-    int v = 0;
-    if (parse_kv_int(text, "master", v)) {
-        s.master_volume = std::clamp(v, 0, 100);
+    int value = 0;
+    if (parse_kv_int(text, "master", value)) {
+        settings.master_volume = std::clamp(value, 0, 100);
     }
-    if (parse_kv_int(text, "sfx", v)) {
-        s.sfx_volume = std::clamp(v, 0, 100);
+    if (parse_kv_int(text, "sfx", value)) {
+        settings.sfx_volume = std::clamp(value, 0, 100);
     }
-    if (parse_kv_int(text, "music", v)) {
-        s.music_volume = std::clamp(v, 0, 100);
+    if (parse_kv_int(text, "music", value)) {
+        settings.music_volume = std::clamp(value, 0, 100);
     }
-    if (parse_kv_int(text, "fullscreen", v)) {
-        s.fullscreen = v != 0;
+    if (parse_kv_int(text, "fullscreen", value)) {
+        settings.fullscreen = value != 0;
     }
-    if (parse_kv_int(text, "vsync", v)) {
-        s.vsync = v != 0;
+    if (parse_kv_int(text, "vsync", value)) {
+        settings.vsync = value != 0;
     }
-    if (parse_kv_int(text, "key_hints", v)) {
-        s.key_hints = v != 0;
+    if (parse_kv_int(text, "key_hints", value)) {
+        settings.key_hints = value != 0;
     }
-    if (parse_kv_int(text, "auto_save", v)) {
-        s.auto_save = v != 0;
+    if (parse_kv_int(text, "auto_save", value)) {
+        settings.auto_save = value != 0;
     }
-    if (parse_kv_int(text, "last_slot", v)) {
-        s.last_slot = std::clamp(v, -1, kSaveSlotCount - 1);
+    if (parse_kv_int(text, "last_slot", value)) {
+        settings.last_slot = std::clamp(value, -1, kSaveSlotCount - 1);
     }
 }
 
-void save_settings(const std::filesystem::path& dir, const Settings& s) {
+void save_settings(const std::filesystem::path& dir, const Settings& settings) {
     char buf[256]{};
     SDL_snprintf(buf, sizeof(buf),
                  "version=1\nmaster=%d\nsfx=%d\nmusic=%d\nfullscreen=%d\nvsync=%d\nkey_hints=%d\n"
                  "auto_save=%d\nlast_slot=%d\n",
-                 s.master_volume, s.sfx_volume, s.music_volume, s.fullscreen ? 1 : 0,
-                 s.vsync ? 1 : 0, s.key_hints ? 1 : 0, s.auto_save ? 1 : 0, s.last_slot);
+                 settings.master_volume, settings.sfx_volume, settings.music_volume,
+                 settings.fullscreen ? 1 : 0, settings.vsync ? 1 : 0, settings.key_hints ? 1 : 0,
+                 settings.auto_save ? 1 : 0, settings.last_slot);
     write_text_atomic(dir / "settings.cfg", buf);
 }
 
@@ -118,11 +119,11 @@ std::filesystem::path slot_file(const std::filesystem::path& dir, int idx) {
 }
 
 void load_slots(const std::filesystem::path& dir, std::array<SaveSlot, kSaveSlotCount>& slots) {
-    for (int i = 0; i < kSaveSlotCount; ++i) {
-        SaveSlot& slot = slots[static_cast<std::size_t>(i)];
+    for (int slot_index = 0; slot_index < kSaveSlotCount; ++slot_index) {
+        SaveSlot& slot = slots[static_cast<std::size_t>(slot_index)];
         slot = SaveSlot{};
         std::string text;
-        if (!read_text_file(slot_file(dir, i), text)) {
+        if (!read_text_file(slot_file(dir, slot_index), text)) {
             continue;
         }
         int ver = 0;
@@ -166,9 +167,9 @@ void write_slot(const std::filesystem::path& dir, int idx, const Hero& hero,
         return;
     }
     std::uint32_t mask = 0;
-    for (int i = 0; i < kTaskCount; ++i) {
-        if (progress.done[static_cast<std::size_t>(i)]) {
-            mask |= (1U << static_cast<unsigned>(i));
+    for (int task = 0; task < kTaskCount; ++task) {
+        if (progress.done[static_cast<std::size_t>(task)]) {
+            mask |= (1U << static_cast<unsigned>(task));
         }
     }
     SaveSlot& slot = slots[static_cast<std::size_t>(idx)];
@@ -210,9 +211,9 @@ int find_continue_slot(const std::array<SaveSlot, kSaveSlotCount>& slots, int pr
         slots[static_cast<std::size_t>(preferred)].occupied) {
         return preferred;
     }
-    for (int i = 0; i < kSaveSlotCount; ++i) {
-        if (slots[static_cast<std::size_t>(i)].occupied) {
-            return i;
+    for (int slot = 0; slot < kSaveSlotCount; ++slot) {
+        if (slots[static_cast<std::size_t>(slot)].occupied) {
+            return slot;
         }
     }
     return -1;

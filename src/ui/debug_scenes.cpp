@@ -10,9 +10,9 @@ namespace uw {
 
 void apply_screen_arg(int argc, char** argv, MenuState& menu, Progress& progress, Hero& hero,
                       std::vector<Thrall>& thralls, bool& freeze_combat_preview) {
-    for (int i = 1; i + 1 < argc; ++i) {
-        if (std::strcmp(argv[i], "--screen") == 0) {
-            const std::string_view arg(argv[i + 1]);
+    for (int arg_index = 1; arg_index + 1 < argc; ++arg_index) {
+        if (std::strcmp(argv[arg_index], "--screen") == 0) {
+            const std::string_view arg(argv[arg_index + 1]);
             if (arg == "splash") {
                 menu.screen = Screen::Splash;
                 menu.splash_t = 0.5f;

@@ -46,9 +46,9 @@ void start_or_load_slot(int idx, const Floor& floor, const std::filesystem::path
         progress.step_mask = slot.step_mask;
         progress.finished = slot.finished;
         progress.dirty = false;
-        for (int i = 0; i < kTaskCount; ++i) {
-            progress.done[static_cast<std::size_t>(i)] =
-                (slot.done_mask & (1U << static_cast<unsigned>(i))) != 0U;
+        for (int task = 0; task < kTaskCount; ++task) {
+            progress.done[static_cast<std::size_t>(task)] =
+                (slot.done_mask & (1U << static_cast<unsigned>(task))) != 0U;
         }
         if (floor.inside(slot.hero_x, slot.hero_y) &&
             floor.is_walkable(slot.hero_x, slot.hero_y, false)) {

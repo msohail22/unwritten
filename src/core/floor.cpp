@@ -7,8 +7,8 @@
 
 namespace uw {
 
-bool prop_blocks(Prop p) {
-    switch (p) {
+bool prop_blocks(Prop prop) {
+    switch (prop) {
     case Prop::Monolith:
     case Prop::Span:
     case Prop::Pillar:
@@ -120,7 +120,7 @@ bool parse_floor(std::string_view text, Floor& out) {
             case 'P':
                 prop = Prop::Pillar;
                 break;
-            case 'p':
+            case 'prop':
                 prop = Prop::BrokenPillar;
                 break;
             case 'f':

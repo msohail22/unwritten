@@ -43,9 +43,9 @@ struct Audio {
     float sfx_gain = 0.85f;
 
     void set_volume(int master_pct, int sfx_pct) {
-        const float m = std::clamp(static_cast<float>(master_pct) / 100.0f, 0.0f, 1.0f);
-        const float s = std::clamp(static_cast<float>(sfx_pct) / 100.0f, 0.0f, 1.0f);
-        sfx_gain = m * s * 0.85f;
+        const float master = std::clamp(static_cast<float>(master_pct) / 100.0f, 0.0f, 1.0f);
+        const float sfx = std::clamp(static_cast<float>(sfx_pct) / 100.0f, 0.0f, 1.0f);
+        sfx_gain = master * sfx * 0.85f;
     }
 
     static bool load_clip(const char* rel, SoundClip& out) {
@@ -53,7 +53,8 @@ struct Audio {
         if (SDL_LoadWAV(resolved.c_str(), &out.spec, &out.data, &out.len)) {
             return true;
         }
-        std::fprintf(stderr, "SDL_LoadWAV failed for %s: %s\n", resolved.c_str(), SDL_GetError());
+        std::fprintf(stderr, "SDL_LoadWAV failed for %sfx: %sfx\n", resolved.c_str(),
+                     SDL_GetError());
         return false;
     }
 
@@ -66,8 +67,8 @@ struct Audio {
             return false;
         }
         bool loaded_any = false;
-        for (std::size_t i = 0; i < kWaterStepPaths.size(); ++i) {
-            if (load_clip(kWaterStepPaths[i], water_steps[i])) {
+        for (std::size_t clip = 0; clip < kWaterStepPaths.size(); ++clip) {
+            if (load_clip(kWaterStepPaths[clip], water_steps[clip])) {
                 loaded_any = true;
             }
         }
@@ -82,10 +83,10 @@ struct Audio {
         }
         const SDL_AudioSpec& spec =
             water_steps[0].data != nullptr ? water_steps[0].spec : coin_clip.spec;
-        for (SDL_AudioStream*& v : voices) {
-            v = SDL_CreateAudioStream(&spec, nullptr);
-            if (v != nullptr) {
-                SDL_BindAudioStream(device, v);
+        for (SDL_AudioStream*& voice : voices) {
+            voice = SDL_CreateAudioStream(&spec, nullptr);
+            if (voice != nullptr) {
+                SDL_BindAudioStream(device, voice);
             }
         }
         return true;
@@ -142,10 +143,10 @@ struct Audio {
     }
 
     void destroy() {
-        for (SDL_AudioStream*& v : voices) {
-            if (v != nullptr) {
-                SDL_DestroyAudioStream(v);
-                v = nullptr;
+        for (SDL_AudioStream*& voice : voices) {
+            if (voice != nullptr) {
+                SDL_DestroyAudioStream(voice);
+                voice = nullptr;
             }
         }
         for (SoundClip& clip : water_steps) {

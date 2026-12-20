@@ -3,8 +3,8 @@
 namespace uw {
 
 float point_light(float dx, float dy, float reach) {
-    const float d = std::sqrt(dx * dx + dy * dy * 1.25f) / reach;
-    return std::max(0.0f, 1.0f - d * d);
+    const float dist = std::sqrt(dx * dx + dy * dy * 1.25f) / reach;
+    return std::max(0.0f, 1.0f - dist * dist);
 }
 
 float lantern(const Hero& hero, int x, int y) {

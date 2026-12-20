@@ -39,16 +39,16 @@ struct Progress {
     }
 
     int cleared() const {
-        int n = 0;
-        for (const bool d : done) {
-            n += d ? 1 : 0;
+        int count = 0;
+        for (const bool mark : done) {
+            count += mark ? 1 : 0;
         }
-        return n;
+        return count;
     }
 
     bool ready() const {
-        for (int i = 0; i < kTaskCount - 1; ++i) {
-            if (!done[static_cast<std::size_t>(i)]) {
+        for (int task = 0; task < kTaskCount - 1; ++task) {
+            if (!done[static_cast<std::size_t>(task)]) {
                 return false;
             }
         }

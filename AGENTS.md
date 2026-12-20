@@ -277,6 +277,39 @@ dark-fantasy depth.
 - Do not run git or `gh` commands that write. Print them in one copy-ready block instead.
   Read-only inspection is fine.
 
+### Names say what kind of thing they are
+
+Decided 2026-12-20. `clang-tidy` enforces both rules below, and `just tidy` runs inside
+`just check`, so a wrong name fails the build.
+
+| Shape | Used for | Example |
+|---|---|---|
+| `PascalCase` | types, and the values of an `enum class` | `Floor`, `Thrall`, `Tile::Wall` |
+| `kCamelCase` | `constexpr` values and plain `enum` members | `kMaxLives`, `kSheetFloor` |
+| `snake_case` | functions, variables, members, parameters | `parse_floor`, `cam_x` |
+| trailing `_` | a private member | `Parser::mode_` |
+
+`Floor floor = parse_floor(text);` reads as type, value, function without leaving the
+line. That is the whole point: the shape answers "what kind of thing is this?" so the
+reader never opens the header to find out.
+
+The config did not change a single name. It was written by reading what `src/` already
+did, which is why it passed with zero findings on the day it landed.
+
+**A name is at least two characters.** `x`, `y`, `r`, `g`, `b` and `a` are the only
+single letters allowed, and they are allowed for one mechanical reason: SDL's own types
+use them (`SDL_FRect{.x, .y}`, `SDL_SetRenderDrawColor(r, g, b, a)`). A rule that forces
+a second name beside the library's name makes the code worse, not better.
+
+Everything else was renamed on 2026-12-20: 143 declarations across 48 files. The rename
+found a real defect. `w` meant warmth in `world_walls.cpp` and width in `text.cpp`, in
+the same folder, and the file split had moved the warmth one across a translation-unit
+boundary where its declaration was no longer visible. It is now `tile_warmth`.
+
+Two characters, not three. Three would have banned `dx`, `dy`, `cx`, `cy`, `px`, `py`
+and `dt`, which are graphics convention rather than abbreviation, and would have cost
+400 more renames for no reader benefit.
+
 ### Write no code comments
 
 No comments in any source file. Not in `.cpp`, not in `.hpp`, not in `CMakeLists.txt`.

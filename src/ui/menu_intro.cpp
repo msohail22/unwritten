@@ -45,8 +45,8 @@ constexpr std::array<IntroSlideDef, kIntroSlideCount> kIntroSlides = {{
 int count_words(const char* text) {
     int count = 0;
     bool in_word = false;
-    for (const char* p = text; *p != '\0'; ++p) {
-        if (*p == ' ') {
+    for (const char* cursor = text; *cursor != '\0'; ++cursor) {
+        if (*cursor == ' ') {
             in_word = false;
         } else if (!in_word) {
             ++count;
@@ -62,12 +62,12 @@ void draw_scrim_band(SDL_Renderer* renderer, float y_start, float height, bool f
     constexpr int kSteps = 32;
     const float lw = static_cast<float>(kLogicalWidth);
     const float sh = height / static_cast<float>(kSteps);
-    for (int i = 0; i < kSteps; ++i) {
-        const float u = static_cast<float>(i + 1) / static_cast<float>(kSteps);
-        const float t = fade_down ? (1.0f - u) : u;
-        const Uint8 a = static_cast<Uint8>(static_cast<float>(max_alpha) * t * t);
+    for (int step = 0; step < kSteps; ++step) {
+        const float ratio = static_cast<float>(step + 1) / static_cast<float>(kSteps);
+        const float fade = fade_down ? (1.0f - ratio) : ratio;
+        const Uint8 a = static_cast<Uint8>(static_cast<float>(max_alpha) * fade * fade);
         SDL_SetRenderDrawColor(renderer, 5, 7, 11, a);
-        const SDL_FRect band{0.0f, y_start + static_cast<float>(i) * sh, lw, sh + 1.0f};
+        const SDL_FRect band{0.0f, y_start + static_cast<float>(step) * sh, lw, sh + 1.0f};
         SDL_RenderFillRect(renderer, &band);
     }
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
@@ -87,20 +87,20 @@ void draw_word_reveal_line(SDL_Renderer* renderer, const Atlas& atlas, const cha
     const float space_w = serif_width(atlas, " ", scale, tracking) + tracking;
 
     int word_idx = 0;
-    const char* p = text;
+    const char* cursor = text;
     float cx = x;
-    while (*p != '\0') {
-        while (*p == ' ') {
-            ++p;
+    while (*cursor != '\0') {
+        while (*cursor == ' ') {
+            ++cursor;
         }
-        if (*p == '\0') {
+        if (*cursor == '\0') {
             break;
         }
-        const char* start = p;
-        while (*p != '\0' && *p != ' ') {
-            ++p;
+        const char* start = cursor;
+        while (*cursor != '\0' && *cursor != ' ') {
+            ++cursor;
         }
-        const std::string word(start, static_cast<std::size_t>(p - start));
+        const std::string word(start, static_cast<std::size_t>(cursor - start));
         const float ww = serif_width(atlas, word.c_str(), scale, tracking);
         const float appear_t = start_t + static_cast<float>(word_idx) * kIntroWordStep;
         if (intro_t >= appear_t) {
@@ -166,15 +166,15 @@ void draw_intro_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
     SDL_Texture* motes = atlas[kSheetDecals];
     SDL_SetTextureBlendMode(motes, SDL_BLENDMODE_ADD);
     SDL_SetTextureColorMod(motes, 246, 214, 189);
-    for (int i = 0; i < 14; ++i) {
-        const float fi = static_cast<float>(i);
+    for (int mote = 0; mote < 14; ++mote) {
+        const float fi = static_cast<float>(mote);
         const float phase =
-            std::fmod(clock * (0.04f + 0.007f * static_cast<float>(i % 3)) + fi * 0.21f, 1.0f);
+            std::fmod(clock * (0.04f + 0.007f * static_cast<float>(mote % 3)) + fi * 0.21f, 1.0f);
         const float mx =
             220.0f + std::fmod(fi * 239.0f, 1480.0f) + std::sin(clock * 0.8f + fi * 1.5f) * 28.0f;
         const float my = 880.0f - phase * 760.0f;
         const float fade = std::sin(phase * 3.1415926f) * alpha;
-        const float sz = 9.0f + static_cast<float>(i % 3) * 4.0f;
+        const float sz = 9.0f + static_cast<float>(mote % 3) * 4.0f;
         SDL_SetTextureAlphaMod(motes, static_cast<Uint8>(fade * 92.0f));
         const SDL_FRect msrc{0.0f, 0.0f, 64.0f, 64.0f};
         const SDL_FRect mdst{mx, my, sz, sz};
@@ -229,11 +229,11 @@ void draw_intro_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
     }
 
     const float cx = lw * 0.5f;
-    for (int i = 0; i < kIntroSlideCount; ++i) {
-        const float px = cx + (static_cast<float>(i) - 1.5f) * 28.0f;
-        if (i == slide) {
+    for (int slide_index = 0; slide_index < kIntroSlideCount; ++slide_index) {
+        const float px = cx + (static_cast<float>(slide_index) - 1.5f) * 28.0f;
+        if (slide_index == slide) {
             draw_diamond(renderer, px, 1024.0f, 5.0f, 246, 214, 189, ua);
-        } else if (i < slide) {
+        } else if (slide_index < slide) {
             draw_diamond(renderer, px, 1024.0f, 3.0f, 186, 158, 122,
                          static_cast<Uint8>(alpha * 185.0f));
         } else {

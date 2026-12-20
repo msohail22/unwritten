@@ -67,8 +67,8 @@ struct Hero {
     }
 
     bool attack_hitbox_active() const {
-        const int f = attack_frame();
-        return attacking && (f == 1 || f == 2);
+        const int frame = attack_frame();
+        return attacking && (frame == 1 || frame == 2);
     }
 
     bool step(int dx, int dy, const Floor& floor, bool gate_open) {

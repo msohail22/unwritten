@@ -33,10 +33,10 @@ void draw_slots_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
                         5.0f);
     draw_rule(renderer, cx, py + 94.0f, 260.0f, 206, 176, 134, 180);
 
-    for (int i = 0; i < kSaveSlotCount; ++i) {
-        const SaveSlot& slot = slots[static_cast<std::size_t>(i)];
-        const bool sel = i == menu.slot_sel;
-        const SDL_FRect card = slot_card_rect(i);
+    for (int slot_index = 0; slot_index < kSaveSlotCount; ++slot_index) {
+        const SaveSlot& slot = slots[static_cast<std::size_t>(slot_index)];
+        const bool sel = slot_index == menu.slot_sel;
+        const SDL_FRect card = slot_card_rect(slot_index);
         const float ry = card.y;
 
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
@@ -55,7 +55,7 @@ void draw_slots_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 
         char heading[32]{};
-        SDL_snprintf(heading, sizeof(heading), "SAVE %d", i + 1);
+        SDL_snprintf(heading, sizeof(heading), "SAVE %d", slot_index + 1);
         draw_serif(renderer, atlas, card.x + 44.0f, ry + 16.0f, heading, 0.66f,
                    sel ? static_cast<Uint8>(246) : static_cast<Uint8>(176),
                    sel ? static_cast<Uint8>(214) : static_cast<Uint8>(184),
@@ -69,7 +69,7 @@ void draw_slots_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
             char stats[64]{};
             SDL_snprintf(stats, sizeof(stats), "Tasks %d/%d  |  Coins %d", slot.cleared(),
                          kTaskCount, slot.coins);
-            const SDL_FRect erase_btn = slot_erase_rect(i);
+            const SDL_FRect erase_btn = slot_erase_rect(slot_index);
             const float sw = serif_width(atlas, stats, 0.44f, 1.0f);
             draw_serif(renderer, atlas, erase_btn.x - sw - 20.0f, ry + 34.0f, stats, 0.44f, 226,
                        198, 162, 235, 1.0f);
@@ -125,9 +125,9 @@ void draw_settings_screen(SDL_Renderer* renderer, const Atlas& atlas, const Menu
     const float left_x = px + 76.0f;
     const float val_x = px + pw - 295.0f;
 
-    for (int i = 0; i < 8; ++i) {
-        const bool sel = i == menu.settings_sel;
-        const SDL_FRect hl = settings_row_rect(i);
+    for (int row = 0; row < 8; ++row) {
+        const bool sel = row == menu.settings_sel;
+        const SDL_FRect hl = settings_row_rect(row);
         const float ry = hl.y + 4.0f;
         if (sel) {
             SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
@@ -139,20 +139,21 @@ void draw_settings_screen(SDL_Renderer* renderer, const Atlas& atlas, const Menu
         const Uint8 lr = sel ? 246 : 168;
         const Uint8 lg = sel ? 214 : 178;
         const Uint8 lb = sel ? 189 : 190;
-        draw_serif(renderer, atlas, left_x, ry, kRows[static_cast<std::size_t>(i)], 0.58f, lr, lg,
+        draw_serif(renderer, atlas, left_x, ry, kRows[static_cast<std::size_t>(row)], 0.58f, lr, lg,
                    lb, 255, 1.5f);
 
-        if (i == 0 || i == 1 || i == 2) {
-            const int pct = i == 0 ? settings.master_volume
-                                   : (i == 1 ? settings.sfx_volume : settings.music_volume);
+        if (row == 0 || row == 1 || row == 2) {
+            const int pct = row == 0 ? settings.master_volume
+                                     : (row == 1 ? settings.sfx_volume : settings.music_volume);
             draw_volume_bar(renderer, val_x - 36.0f, ry, pct, sel);
             char num[16]{};
             SDL_snprintf(num, sizeof(num), "%d%%", pct);
             draw_serif(renderer, atlas, val_x + 160.0f, ry, num, 0.54f, lr, lg, lb, 255, 1.0f);
-        } else if (i >= 3 && i <= 6) {
-            const bool on = i == 3 ? settings.fullscreen
-                                   : (i == 4 ? settings.vsync
-                                             : (i == 5 ? settings.key_hints : settings.auto_save));
+        } else if (row >= 3 && row <= 6) {
+            const bool on = row == 3
+                                ? settings.fullscreen
+                                : (row == 4 ? settings.vsync
+                                            : (row == 5 ? settings.key_hints : settings.auto_save));
             draw_serif(renderer, atlas, val_x + 74.0f, ry, on ? "On" : "Off", 0.58f,
                        on ? static_cast<Uint8>(246) : static_cast<Uint8>(136),
                        on ? static_cast<Uint8>(214) : static_cast<Uint8>(144),
@@ -184,10 +185,11 @@ void draw_pause_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
 
     static constexpr std::array<const char*, 5> kItems = {"RESUME", "RESTART FLOOR", "SETTINGS",
                                                           "SAVE & TITLE", "QUIT GAME"};
-    for (int i = 0; i < 5; ++i) {
-        const SDL_FRect row = pause_row_rect(i);
-        draw_menu_row(renderer, atlas, cx, row.y + 4.0f, kItems[static_cast<std::size_t>(i)],
-                      i == menu.pause_sel, clock, 0.66f);
+    for (int row_index = 0; row_index < 5; ++row_index) {
+        const SDL_FRect row = pause_row_rect(row_index);
+        draw_menu_row(renderer, atlas, cx, row.y + 4.0f,
+                      kItems[static_cast<std::size_t>(row_index)], row_index == menu.pause_sel,
+                      clock, 0.66f);
     }
 }
 

@@ -31,12 +31,12 @@ void draw_panel(const Floor& floor, const Hero& hero, const Progress& progress,
                                "h j k l - STEP.  Left. Down. Up. Right.");
         }
         ImGui::Separator();
-        for (int i = 0; i < kTaskCount; ++i) {
-            const bool done = progress.done[static_cast<std::size_t>(i)];
+        for (int task = 0; task < kTaskCount; ++task) {
+            const bool done = progress.done[static_cast<std::size_t>(task)];
             ImGui::TextColored(
                 done ? ImVec4(0.45f, 0.55f, 0.45f, 1.0f) : ImVec4(0.85f, 0.85f, 0.85f, 1.0f),
-                "%s %2d %c  %s", done ? "x" : " ", i + 1, kMarks[static_cast<std::size_t>(i)],
-                kTaskNames[static_cast<std::size_t>(i)]);
+                "%s %2d %c  %s", done ? "x" : " ", task + 1, kMarks[static_cast<std::size_t>(task)],
+                kTaskNames[static_cast<std::size_t>(task)]);
         }
     }
     ImGui::End();

@@ -40,13 +40,13 @@ struct SaveSlot {
     bool finished = false;
 
     int cleared() const {
-        int n = 0;
-        for (int i = 0; i < kTaskCount; ++i) {
-            if ((done_mask & (1U << static_cast<unsigned>(i))) != 0U) {
-                ++n;
+        int count = 0;
+        for (int task = 0; task < kTaskCount; ++task) {
+            if ((done_mask & (1U << static_cast<unsigned>(task))) != 0U) {
+                ++count;
             }
         }
-        return n;
+        return count;
     }
 };
 
@@ -58,9 +58,9 @@ bool read_text_file(const std::filesystem::path& target, std::string& out);
 
 bool parse_kv_int(const std::string& text, std::string_view key, int& out);
 
-void load_settings(const std::filesystem::path& dir, Settings& s);
+void load_settings(const std::filesystem::path& dir, Settings& settings);
 
-void save_settings(const std::filesystem::path& dir, const Settings& s);
+void save_settings(const std::filesystem::path& dir, const Settings& settings);
 
 std::filesystem::path slot_file(const std::filesystem::path& dir, int idx);
 

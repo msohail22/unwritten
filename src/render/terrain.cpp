@@ -78,8 +78,8 @@ bool is_passage_arch_left(const Floor& floor, int x, int y) {
            floor.at(x, y + 1) != Tile::Wall && floor.at(x + 1, y + 1) != Tile::Wall;
 }
 
-bool is_stair_tile(Tile t) {
-    return t == Tile::Stairs || t == Tile::StairsWide || t == Tile::StairsBroken;
+bool is_stair_tile(Tile tile) {
+    return tile == Tile::Stairs || tile == Tile::StairsWide || tile == Tile::StairsBroken;
 }
 
 bool is_task_sigil(const Floor& floor, const Progress& progress, int x, int y) {
