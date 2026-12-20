@@ -1,0 +1,115 @@
+#include "app/app.hpp"
+
+#include "core/config.hpp"
+#include "render/camera.hpp"
+
+#include <algorithm>
+
+namespace uw {
+
+void App::update() {
+    const float time_scale = parser.has_pending() ? kSlowMoScale : 1.0f;
+    while (accumulator >= kFixedStepSeconds) {
+        if (menu.screen == Screen::Playing) {
+            const float dt = static_cast<float>(kFixedStepSeconds);
+            const bool on_plate = floor.at(hero.tile_x, hero.tile_y) == Tile::Plate;
+            if (on_plate) {
+                progress.gate_timer = kGateGraceSeconds;
+                progress.complete(11);
+            } else if (progress.gate_timer > 0.0f) {
+                progress.gate_timer = std::max(0.0f, progress.gate_timer - dt * time_scale);
+            }
+
+            hero.arrived = false;
+            if (!freeze_combat_preview) {
+                hero.update(dt, floor, progress.gate_timer > 0.0f);
+                bool combat_gameover = false;
+                update_thralls(thralls, hero, progress, floor, audio, dt, time_scale,
+                               combat_gameover);
+                if (combat_gameover) {
+                    menu.gameover_sel = 0;
+                    menu.cmd_mode = false;
+                    menu.cmd_buf.clear();
+                }
+            }
+            if (hero.stepped) {
+                hero.stepped = false;
+                if (floor.at(hero.tile_x, hero.tile_y) == Tile::Water) {
+                    audio.play_water_step();
+                }
+            }
+
+            if (hero.arrived || !hero.moving) {
+                const int hx = hero.arrived ? hero.arrived_x : hero.tile_x;
+                const int hy = hero.arrived ? hero.arrived_y : hero.tile_y;
+                const int prev_cleared = progress.cleared();
+                const int prev_coins = progress.coins;
+                const Tile here = floor.at(hx, hy);
+                const int mark = floor.marker_at(hx, hy);
+                const int coin_id = floor.coin_id_at(hx, hy);
+                if (progress.coin_present(coin_id)) {
+                    progress.coin_mask |= (1U << static_cast<unsigned>(coin_id - 1));
+                    ++progress.coins;
+                    progress.coin_glint_t = kCoinGlintDuration;
+                    progress.dirty = true;
+                    bursts.push_back(CoinBurst{hx, hy, 0.0f});
+                    audio.play_coin_pickup();
+                }
+                if (here == Tile::Void) {
+                    ++progress.falls;
+                    progress.dirty = true;
+                    progress.lives = std::max(0, progress.lives - 1);
+                    progress.seal_crack_idx = progress.lives;
+                    progress.seal_crack_t = kSealCrackDuration;
+                    progress.damage_flash = 0.65f;
+                    audio.play_pit_fall();
+                    if (progress.lives <= 0) {
+                        menu.gameover_sel = 0;
+                        menu.cmd_mode = false;
+                        menu.cmd_buf.clear();
+                        hero.moving = false;
+                        hero.queued_steps = 0;
+                    } else {
+                        hero.spawn(floor);
+                        cam_x = target_cam_x(floor, hero);
+                        cam_y = target_cam_y(floor, hero);
+                    }
+                } else if (here == Tile::Exit) {
+                    if (progress.ready()) {
+                        progress.complete(kTaskCount);
+                        progress.finished = true;
+                        menu.gameover_sel = 0;
+                        menu.cmd_mode = false;
+                        menu.cmd_buf.clear();
+                        hero.moving = false;
+                        hero.queued_steps = 0;
+                        if (settings.auto_save && menu.active_slot >= 0) {
+                            write_slot(save_dir, menu.active_slot, hero, progress, slots);
+                            progress.dirty = false;
+                        }
+                    } else if (hero.arrived) {
+                        char msg[64]{};
+                        SDL_snprintf(msg, sizeof(msg), "SEALED - %d MARKS REMAIN",
+                                     (kTaskCount - 1) - progress.cleared());
+                        menu.cmd_msg = msg;
+                        menu.cmd_msg_t = 2.0f;
+                        menu.cmd_msg_warn = true;
+                    }
+                } else {
+                    progress.complete(mark);
+                }
+                if (settings.auto_save && menu.active_slot >= 0 && progress.lives > 0 &&
+                    (progress.cleared() != prev_cleared || progress.coins != prev_coins)) {
+                    write_slot(save_dir, menu.active_slot, hero, progress, slots);
+                    progress.dirty = false;
+                }
+            }
+            if (progress.clear_flash > 0.0f) {
+                progress.clear_flash = std::max(0.0f, progress.clear_flash - dt);
+            }
+        }
+        accumulator -= kFixedStepSeconds;
+    }
+}
+
+} // namespace uw

@@ -13,10 +13,26 @@ is" that is not in Floor 1 is still the agreed design, not code that exists.
 Split out of one 5425-line `main.cpp` on 2026-12-20. Every file below is a move of code
 that already worked, not a rewrite.
 
+**No file goes over 400 lines**, counting neither blank lines nor `#include` lines.
+`just lines` is the check, and it runs inside `just check`. The limit is a reminder to
+look for a second job hiding in a file, not a law about good code: a file that is one
+job and near the limit is fine, and splitting one job across two files to satisfy the
+number is worse than the file that failed it.
+
 ```
 src/
-  main.cpp          SDL init, the frame loop, event handling, shutdown
+  main.cpp          12 lines: boot, run, shutdown
   toggles.*         the three debug switches (F1 greyscale, F2 panel, M minimap)
+  app/              the application: owns the state the frame loop touches
+    app.hpp         struct App - every long-lived object, and the frame hooks
+    boot.*          SDL, atlas, audio, ImGui start-up and shutdown
+    run.cpp         the frame loop and the fixed-timestep accumulator
+    timers.cpp      per-frame animation timers and the camera follow
+    events.cpp      the SDL poll loop and mouse handling
+    events_menu.cpp keys on the splash, title, slots, settings and pause screens
+    events_play.cpp keys during play: vim parsing, command mode, debug toggles
+    update.cpp      the fixed step: tiles entered, coins, pits, the exit
+    render.cpp      the draw order for one frame
   core/             no SDL, no ImGui - unit testable
     config.hpp      every tunable number and name, in one table
     floor.*         Tile, Prop, Floor, parse_floor(text)
@@ -34,12 +50,23 @@ src/
     camera.*        target_cam_x / target_cam_y / tile_rect
     terrain.*       which wall tile grows a torch, pilaster, alcove, arch
     lighting.*      the per-tile light and warmth grid
-    world.*         Sprite, the floor/decal/overlay/sprite/light passes
     text.*          bitmap font, serif font, diamonds, rules, modal panels
+    world.*         Sprite, collect_sprites, draw_sprites
+    world_internal.hpp  what the world_* files share
+    world_passes.*  the floor, decal and overlay tile passes
+    world_walls.*   one wall tile's sprites
+    world_props.*   one prop tile's sprites
+    world_lights.*  light blobs, vignette, coin bursts
   ui/
     screen_state.hpp  Screen enum and MenuState, shared by hud and menu
-    hud.*           in-game HUD, Iron Seals, plaques, game over
-    menu.*          splash, title, slots, settings, pause, intro
+    hud.*           in-game HUD and the Iron Seals chain
+    hud_overlays.*  floor card, hjkl guide, plaques, damage, game over
+    menu.hpp        every screen's draw call and hit rect
+    menu_internal.hpp  the row and volume-bar helpers
+    menu.*          backdrop, splash, title, and the hit rects
+    menu_slots.*    save slots, settings, pause
+    menu_intro.*    the four intro slides and their word reveal
+    menu_flow.*     what a menu choice does: start, load, restart, quit
     panel.*         the ImGui debug panel - the only file that includes ImGui
 tests/
   vim_parser_test.cpp
@@ -204,7 +231,8 @@ A `justfile` exists. Prefer it.
 | `just comments` | fails if `tokei` finds a comment line in `src/` or `tests/` |
 | `just format-check` | `clang-format --dry-run --Werror` over every `.cpp` and `.hpp` |
 | `just tidy` | `clang-tidy -p build` over every `.cpp` |
-| `just check` | all four gates, in that order |
+| `just lines` | fails on any file over 400 lines, blanks and `#include`s not counted |
+| `just check` | all five gates, in that order |
 | `just play` | launch the built game on its own Hyprland workspace |
 
 `build/` is gitignored and fully regenerable. Never commit it, and never configure in the

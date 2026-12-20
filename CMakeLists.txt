@@ -58,18 +58,36 @@ add_library(unwritten_game STATIC
     src/render/terrain.cpp
     src/render/text.cpp
     src/render/world.cpp
+    src/render/world_lights.cpp
+    src/render/world_passes.cpp
+    src/render/world_props.cpp
+    src/render/world_walls.cpp
     src/sys/assets.cpp
     src/sys/input.cpp
     src/sys/save.cpp
     src/ui/hud.cpp
+    src/ui/hud_overlays.cpp
     src/ui/debug_scenes.cpp
     src/ui/menu.cpp
+    src/ui/menu_flow.cpp
+    src/ui/menu_intro.cpp
+    src/ui/menu_slots.cpp
     src/ui/panel.cpp
 )
 target_compile_options(unwritten_game PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(unwritten_game PUBLIC unwritten_core SDL3::SDL3-static imgui)
 
-add_executable(unwritten src/main.cpp)
+add_executable(unwritten
+    src/main.cpp
+    src/app/boot.cpp
+    src/app/events.cpp
+    src/app/events_menu.cpp
+    src/app/events_play.cpp
+    src/app/render.cpp
+    src/app/run.cpp
+    src/app/timers.cpp
+    src/app/update.cpp
+)
 target_compile_options(unwritten PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(unwritten PRIVATE unwritten_game box2d Tracy::TracyClient)
 
