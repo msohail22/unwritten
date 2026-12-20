@@ -1,7 +1,16 @@
 # Unwritten — Story, World & Combat Design
 
-Decided 2026-12-13. Scope target: 25–35 rooms, ~12 spells, 3 zones, 3 bosses, 1 ending
-(4–6 hours of play, per `docs/requirements.md`).
+Decided 2026-12-13. Scope target: 3 zones, 3 bosses, 1 ending. The floor count is
+uncapped as of 2026-12-19 (decision C in `docs/requirements.md`). The floor-by-floor
+plan lives in `docs/floors.md`, which is the authority on floors; the zone fiction
+below is the authority on why they exist.
+
+**Updated 2026-12-19.** The spell list is no longer "~12 spells". It is the whole
+`vimtutor` syllabus, both chapters, listed command by command in
+`docs/requirements.md` §3c. The zone breakdown below is the Chapter 1 version and
+is now a draft: the new spells (text objects, registers, marks) have no zone, no
+enemy and no inscription yet. Assigning them is open work, and §3c is the
+authority on what exists, not this file.
 
 ---
 
@@ -13,7 +22,7 @@ with no name and no memory.
 - **The Twist:** In your past life you were the kingdom's greatest knight. You were not
   killed — you **erased your own name** (`dd`'d yourself out of the world's Book) to seal
   an ancient tyrant. Decades later, you wake as a nameless child. Your mind forgot your
-  name, but your hands still remember **The First Script** (Vim muscle memory).
+  name, but your hands still remember **The Black Brand** (Vim muscle memory).
 - **The Goal:** Climb upward from the **Sunken Archive** through 3 zones to reach the
   **Throne of the Unwritten**, where the tyrant still sits.
 - **Storytelling:** 80% environmental — short 2–3 line wall inscriptions + 3–4 quiet NPCs
@@ -37,7 +46,7 @@ Each mode has an in-world name, a distinct visual cue, and a real mechanic:
 
 Every enemy and boss is designed to **teach and test** the spells unlocked in that zone.
 
-### Zone 1: The Sunken Archive (8–10 rooms)
+### Zone 1: The Sunken Archive (floors 1–6 in `docs/floors.md`)
 *Damp stone vaults, crumbling bookshelves, glowing floor runes.*
 
 - **Spells unlocked:**
@@ -49,19 +58,19 @@ Every enemy and boss is designed to **teach and test** the spells unlocked in th
   - **Censor** — Shielded front, vulnerable from the side/back. Teaches stepping around with counts.
 - **Boss 1 — The Archivist:** Sweeps slow ink beams across rows and columns. Forces you to use counts (`4j`, `3l`) in slow-mo to reach safe tiles and strike (`d`).
 
-### Zone 2: The Fractured Scriptorium (10–12 rooms)
+### Zone 2: The Fractured Scriptorium (floors 7–13 in `docs/floors.md`)
 *Broken stone bridges, etched pillars, floating slabs over a dark chasm.*
 
 - **Spells unlocked:**
   4. `w` / `b` — **Leap** (jump to the next/previous pillar, rune, or enemy)
-  5. `0` / `$` — **Edge Dash** (snap to the far left/right wall of the room)
+  5. `0` / `$` — **Edge Dash** (snap to the far left/right wall of the floor)
   6. `v` — **Sight** (Visual mode: mark a rectangular zone + `d` to shatter clusters)
 - **Enemies:**
   - **Line Warden** — Fires slow bolts down entire rows. Teaches `w`/`b` leaping and `0`/`$` edge dashes.
   - **Glyph Swarm** — Clusters of fragile floating runes. Teaches `v` Sight + `d` area shatter.
 - **Boss 2 — The Redactor:** Erases floor tiles to split the arena and summons Glyph Swarms. Tests `w`/`b` leaps across gaps + `v` Sight shatters.
 
-### Zone 3: The Spire of the Unwritten (8–10 rooms)
+### Zone 3: The Spire of the Unwritten (floors 14–23 in `docs/floors.md`)
 *A ruined cathedral climbing into ash and dark sky.*
 
 - **Spells unlocked:**

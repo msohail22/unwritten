@@ -15,7 +15,8 @@ line of code.
 
 ## Hard constraints
 
-Decided 2026-12-13. These are budgets, not hopes. Changing one needs a dated decision in
+Decided 2026-12-13. The performance budgets were removed on 2026-12-19 (decision D in
+`docs/requirements.md`). What is left is platform and scope. Changing one needs a dated decision in
 `docs/requirements.md`, with the reason.
 
 **Platforms: desktop only, forever.** Windows, Linux, macOS. No phone, tablet, web or
@@ -31,41 +32,47 @@ machine's **glibc is 2.44**, which is newer than any mainstream
 distro, so release builds must be produced in an older-glibc container or they will not
 start on users' machines.
 
-**Hardware floor: a 2017 office laptop with no discrete GPU** — Intel i5-7200U, Intel UHD
-620, 8 GB RAM, 1920x1080.
+**No performance budget.** Removed 2026-12-19 (decision D in
+`docs/requirements.md`). We are in the building phase: make the game first, optimise
+it later. There is no frame budget, no RAM cap, no VRAM cap and no zero-allocation
+rule. Do not reject, rewrite or complicate a change for a performance reason, and do
+not hand-roll a pool, arena or fixed buffer to avoid an allocation nobody has measured.
+Write the obvious thing.
 
-| Resource | Our budget |
-|---|---|
-| Frame time | **8 ms** of the 16.6 ms frame |
-| System RAM | **200 MB** peak |
-| VRAM | **256 MB** (shared with system memory) |
-| Disk installed | **150 MB** |
-| Hot-loop allocations | **zero** |
+**Code quality is the gate instead.** Everything below about comments, writing less
+code, no abstraction before the third use, and fixing the cause — plus `-Werror`,
+`clang-tidy`, `clang-format` and passing tests — stands in full. None of those are
+performance rules.
 
-```
-one frame, 16.6 ms
-|- input + vim parse   0.1 ms   must be imperceptible
-|- game simulation     2.0 ms
-|- physics              2.0 ms
-|- render submit       3.0 ms
-|- spare               9.5 ms   <- the headroom is a feature, not waste
-```
+The target machine is still a 2017 office laptop with no discrete GPU (Intel i5-7200U,
+Intel UHD 620, 8 GB RAM, 1920x1080), and 60 fps on it is still the goal at ship. It is
+a goal checked once near the end, not a budget checked on every change. The **150 MB
+installed size** does still stand, because it is a distribution limit, not a
+performance one.
 
-The spare 9.5 ms is what keeps a weaker machine at 60 fps. When measured headroom drops
-below 6 ms, content work stops until it is back.
+Performance work starts when the game plays end to end, or when it visibly stutters
+while being played. Then: build with `-DUNWRITTEN_PROFILE=ON`, read Tracy, fix the
+worst thing, measure again. Profile first, optimise second.
 
-**Scope: 4 to 6 hours of play.** 25-35 rooms, **the `vimtutor` syllabus** (Lessons 1-7) as
-the exact spell list, 1 ending. Do not add Vim features beyond `vimtutor` without an
-explicit dated decision in `docs/requirements.md`.
+**Scope: the whole `vimtutor` syllabus** as the exact spell list, 1 ending. The floor
+count is **not capped** — removed on 2026-12-19 (decision C in
+`docs/requirements.md`), because the count is an output of the spell list, not a
+budget. The hour figure, previously 4 to 6, is now an estimate to be measured, not a
+target. Uncapped is not procedural: every floor is still hand-tuned, the 150 MB
+installed size still wins over floor count. A floor holds about 12 tasks and never more than 16, inside a press ceiling of
+about 150 (decision E in `docs/requirements.md`). The word is "floor", not "room" or
+"hall". The floor-by-floor plan is `docs/floors.md`, and `docs/floors/` holds one page
+per designed floor. Widened from Chapter 1 to both chapters on 2026-12-19
+(decision B in `docs/requirements.md`), so text objects, registers and marks are in
+scope. The command-by-command list, and which ones are deliberately cut, is
+`docs/requirements.md` section 3c. Do not add a Vim feature that is not in that list
+without an explicit dated decision in `docs/requirements.md`.
 
-### Rules that follow from the budget
+### The one performance rule that survives
 
-- No heap allocation in a system that runs every frame: no `Vec::push`, no `format!`, no
-  `collect()` in the per-frame path. Pre-allocate at load.
-- Never write a performance number into any document from memory. Measure it, then write
-  the number with the date it was measured.
-- A frame-time readout and Tracy profiling ship before the first enemy does. The budget is
-  a claim with no evidence until something prints real numbers.
+Never write a performance number into any document from memory. Measure it, then write
+the number with the date it was measured. This one is about honesty, not speed, so
+removing the budget does not remove it.
 
 ## What the game is
 
@@ -74,7 +81,7 @@ through play.
 
 - You are a nameless wanderer who wakes under the ruins of a fallen kingdom. No memory,
   no voice, no knowledge of the world.
-- You alone can read fragments of an ancient language, **The First Script**. That language
+- You alone can read fragments of an ancient language, **The Black Brand**. That language
   controls how the world works.
 - Inscriptions found in the world unlock abilities. Abilities open movement, combat,
   puzzles and new areas.
@@ -105,7 +112,8 @@ banned:
 
 - The project enables C as well as C++ because Box2D and most of SDL are C.
 - `BOX2D_VALIDATE` is forced OFF. Upstream defaults it ON, and it runs heavy per-step
-  checks that would eat the 2 ms physics budget.
+  checks that cost real time per step for a correctness guarantee this game does not
+  need. Not a budget decision; upstream recommends OFF for shipping builds.
 - Dear ImGui ships no `CMakeLists.txt`, so its target is written out by hand: four core
   sources plus the `sdl3` and `sdlrenderer3` backends.
 - `TracyClient` compiles to nothing unless `TRACY_ENABLE` is on, so a normal build pays

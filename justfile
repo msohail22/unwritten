@@ -18,3 +18,6 @@ format-check:
     clang-format --dry-run --Werror src/*.cpp src/*.hpp tests/*.cpp
 
 check: test comments format-check tidy
+
+play:
+    hyprctl eval 'hl.dispatch(hl.dsp.exec_cmd("[workspace 4] {{justfile_directory()}}/build/unwritten"))'
