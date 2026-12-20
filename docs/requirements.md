@@ -1,6 +1,7 @@
 # Unwritten — Requirements
 
-Decided 2026-12-13. Every number here is a budget, not a hope. A change to a row
+Decided 2026-12-13. The performance budgets were removed on 2026-12-19 (decision D,
+section 2). The remaining numbers are platform and distribution limits. A change to a row
 needs a new dated row under Open decisions, with the reason.
 
 ## 1. Platforms
@@ -53,8 +54,9 @@ still runs, but through XWayland, with worse input latency and blurry scaling �
 it looks like it works, which is why it must be checked and not assumed.
 
 **The dev machine is not the floor.** The integrated AMD GPU is the right *class*
-of hardware but clearly faster than an Intel UHD 620. Performance is therefore
-never "fine because it runs here". The frame-time readout is the only evidence.
+of hardware but clearly faster than an Intel UHD 620. So when performance work
+eventually starts (see section 2), "fine because it runs here" will not be
+evidence. It is not a concern during the building phase.
 
 **Packaging.** Steam needs no Linux package format — it ships a plain directory
 in a depot. A direct download needs one format chosen later; AppImage is the
@@ -64,45 +66,74 @@ single-file option, Flathub is the discovery option. Not needed until release.
 applications. No special handling expected, but it is untested until there is
 sound.
 
-## 2. Hardware floor
+## 2. Performance — deferred
 
-The game must hold a solid 60 fps on a 2017 office laptop with no discrete GPU.
+**Decision D, 2026-12-19. There is no performance budget during the building
+phase.** It was removed on this date. Make the game first, then optimise it.
 
-| Resource | Budget | Reference part |
+The previous version of this section set a 8 ms frame budget, a 200 MB RAM cap, a
+256 MB VRAM cap and a "zero heap allocations in the per-frame path" rule, and it
+made content work stop whenever measured headroom fell below 6 ms. All of that is
+withdrawn. Nothing in this project is now blocked, rejected or rewritten for a
+performance reason.
+
+The reason: a budget is a claim about a game that does not exist yet. Not one
+floor, enemy, spell or save file is built, so every number above was guessed
+against an imagined workload. Enforcing a guess costs real design time and buys
+nothing measurable. Bob Nystrom, *Game Programming Patterns*, "Architecture,
+Performance, and Games": *"it's easier to make a fun game fast than it is to make
+a fast game fun"*, and *"keep the code flexible until the design settles down and
+then tear out some of the abstraction later to improve your performance"*.
+
+### What replaces it
+
+**Code quality, not speed.** The rules in `AGENTS.md` that are about clarity all
+stand and are now the only gates: no comments, write less code, no abstraction
+before the third use, fix the cause not the instance, `-Werror`, `clang-tidy`,
+`clang-format`, tests pass. None of those are performance rules and none are
+relaxed.
+
+**Write the obvious thing.** A `std::vector` that allocates, a `std::string`
+that copies, a `std::format` in a draw call — all allowed. Do not hand-roll a
+pool, a fixed buffer or an arena to avoid an allocation nobody has measured.
+
+### What is still true, and is not a gate
+
+These are facts about the target machine, kept so there is something to optimise
+toward later. They do not block any change now.
+
+| Resource | Target machine | Reference part |
 |---|---|---|
 | CPU | 4 threads, ~2.5 GHz | Intel i5-7200U |
 | GPU | integrated | Intel UHD 620 |
-| VRAM | 256 MB, shared | — |
-| System RAM | 8 GB total, **200 MB ours** | — |
-| Disk installed | **150 MB** | — |
+| System RAM | 8 GB total | — |
 | Screen | 1920x1080 | — |
 
-### Frame budget
+60 fps on that machine is still the goal at ship. It is a goal, not a budget: it
+is checked once, near the end, not on every change.
 
-16.6 ms is the whole frame. We spend 8 ms. The rest is headroom, and the
-headroom is a feature, not waste: it is what keeps a weaker machine at 60 fps.
+**The 150 MB installed size still stands**, because it is a distribution limit,
+not a performance one, and because decision C leans on it as the thing that wins
+over floor count.
 
-```
-one frame, 16.6 ms
-|- input + vim parse   0.1 ms   must be imperceptible
-|- game simulation     2.0 ms
-|- physics (Avian2D)   2.0 ms
-|- render submit       3.0 ms
-|- spare               9.5 ms
-```
+### When performance work starts
 
-Rules that follow from the budget:
+Not on a date and not on a guess. It starts when **one** of these is true:
 
-- **Zero heap allocations in the per-frame path.** No `Vec::push`, no `format!`,
-  no `collect()` in a system that runs every frame. Pre-allocate at load.
-- When measured headroom drops below 6 ms, content work stops until it is back.
-- Never write a performance number into this file from memory. Measure it, then
-  write the number with the date it was measured.
+1. The game is content-complete enough to play end to end, so there is a real
+   workload to profile.
+2. It visibly stutters on the dev machine while playing, not while benchmarking.
 
-### Measurement comes first
+Then, and only then: build with `-DUNWRITTEN_PROFILE=ON`, read Tracy, fix the
+worst thing, measure again. Profile first, optimise second. Never the reverse.
 
-A frame-time readout and Tracy profiling ship before the first enemy does. The
-budget above is a claim with no evidence until something prints the real numbers.
+### The one rule that survives
+
+**Never write a performance number into any document from memory.** Measure it,
+then write the number with the date it was measured. This rule is about honesty,
+not speed, so removing the budget does not remove it — it makes it matter more,
+because the numbers in this file are now the only ones left and every one of
+them must be real.
 
 ## 3. Size of the game
 
@@ -110,13 +141,21 @@ budget above is a claim with no evidence until something prints the real numbers
 
 | Thing | Target |
 |---|---|
-| Rooms / screens | 25 to 35 |
-| Abilities (inscriptions) | **The `vimtutor` syllabus** (Lessons 1–7: core motions, counts, operators `d`/`c`/`y`/`p`, `u`, visual mode `v`, search/jumps) |
+| Floors / screens | **No fixed limit.** The spell list sets the count. See 3c and `docs/floors.md` |
+| Abilities (inscriptions) | **The whole `vimtutor` syllabus** — Chapter 1 (Lessons 1–7) and Chapter 2 (text objects, registers, marks). The exact list is §3c. |
 | Endings | 1 |
 | Installed size | 150 MB |
 
-Decided 2026-12-13 — every room can be hand-tuned at this scale, and the project
+Decided 2026-12-13 — every floor can be hand-tuned at this scale, and the project
 can actually finish. Scope grows only by an explicit dated decision.
+
+**Changed 2026-12-19 (decision B below):** the ability scope was Chapter 1 only.
+It is now both chapters. No budget in this document changed with it.
+
+**Changed 2026-12-19 (decision C below):** the floor count was capped at 25 to 35.
+The cap is removed. The floor count is now an output of the spell list, not an
+input to it. The 4-to-6-hour figure is also no longer a cap; it is an estimate
+that will be replaced by a measured playthrough time.
 
 ## 3a. Core gameplay pillars
 
@@ -127,7 +166,7 @@ Decided 2026-12-13:
 | Camera view | **3/4 Top-Down** | Tested isometric in greybox on 2026-12-13; tilted `hjkl` added friction. Straight floor grid keeps `hjkl` exact while wall height and 3/4 sprites keep the dark-fantasy depth. |
 | Movement | **Grid / tile-based** | 1 press of `l` = 1 tile, `3l` = 3 tiles; crisp and exact for Vim counts. |
 | Pacing | **Real-time with slow-mo on pending command** | Enemies move live at 60 Hz; time slows while a count or operator is pending so typing `3dw` feels tactical, not frantic. |
-| Rooms | **Data-driven tile grids** | Rooms (walls, floor, pillars, inscriptions, spawns) are defined as data, never hardcoded bounds, so building 25–35 rooms is adding data, not code. |
+| Floors | **Data-driven tile grids** | Floors (walls, floor, pillars, inscriptions, spawns) are defined as data, never hardcoded bounds, so adding a floor is adding data, not code. This is what makes an uncapped floor count affordable. |
 
 ## 3b. Art direction
 
@@ -139,7 +178,7 @@ Decided 2026-12-14. This closes Open Decision A.
 | Base resolution | **640x360** | The only common 16:9 base that scales by a whole number to every desktop size: 720p x2, 1080p x3, 1440p x4, 4K x6. A fractional scale makes some pixels 2 wide and some 3 wide, which looks blurry and wobbly. |
 | Tile size | **32x26 px** | 32 wide keeps the floor grid square in plan; 26 high is the 3/4 foreshortening. 20x11 tiles fit on screen at 640x360. |
 | Palette | **Nyx8**, 8 colours | Decided 2026-12-14. Fixed palette keeps the look consistent and the art decisions small. Eight is enough because the floor is one hue; the warm tones are reserved for what the player must see. |
-| Animation cap | **4 frames x 4 animations** per character (idle, walk, cast, hit) | The cost of pixel art is frames, not sprites. This is a budget like the 8 ms, not a hope. |
+| Animation cap | **4 frames x 4 animations** per character (idle, walk, cast, hit) | The cost of pixel art is frames, not sprites. This is an art-production limit, not a performance one, so decision D does not lift it. |
 
 ### The palette
 
@@ -148,18 +187,18 @@ fetched 2026-12-14. Public list, free to use.
 
 | Hex | Value | Band | Used for |
 |---|---|---|---|
-| `#08141e` | 18 | dark | the void outside the room, shadows |
+| `#08141e` | 18 | dark | the void outside the floor, shadows |
 | `#0f2a3f` | 36 | dark | floor |
 | `#20394f` | 54 | dark | wall tops, floor variation |
 | `#4e495f` | 75 | mid | pillar bodies |
 | `#816271` | 104 | mid | pillar lit edges |
 | `#997577` | 124 | mid | damage, embers |
 | `#c3a38a` | 166 | bright | reserved for the hero |
-| `#f6d6bd` | 216 | bright | The First Script, inscriptions |
+| `#f6d6bd` | 216 | bright | The Black Brand, inscriptions |
 
 Value is the greyscale brightness, 0-255. The bands are the brightness rule
 below. The cold blues are the dead kingdom; the warm creams are the only living
-things, which is why they are reserved for the player, enemies and the Script.
+things, which is why they are reserved for the player, enemies and the Black Brand.
 
 ### The brightness rule
 
@@ -184,8 +223,8 @@ Decided 2026-12-14, after the first greybox looked flat and lifeless. Three
 rules, all cheap, all in `src/main.cpp`:
 
 1. **Vignette.** Every tile is multiplied by a light factor that falls off with
-   distance from the room centre. A uniformly lit room reads as a spreadsheet;
-   falloff reads as a room with a light in it.
+   distance from the floor centre. A uniformly lit floor reads as a spreadsheet;
+   falloff reads as a floor with a light in it.
 2. **One light direction.** Pillars are lit on their left edge and cast a
    shadow down-right. Every object obeys the same direction or the scene
    stops reading as a space.
@@ -203,33 +242,194 @@ rectangle outline, measured against the F1 greyscale view on 2026-12-14.
 
 ### VRAM is not the constraint
 
+Measured 2026-12-14. The 256 MB VRAM cap this paragraph argued against was itself
+removed on 2026-12-19 (decision D), so the conclusion now holds twice over. The
+arithmetic is kept because it is the reason no atlas work is needed.
+
 One 2048x2048 RGBA8 atlas = 2048 x 2048 x 4 bytes = **16 MB**. Four atlases =
-64 MB, a quarter of the 256 MB cap, and at 32x26 tiles one atlas holds over
-4000 sprites. No mipmaps (they blur pixel art) and no GPU texture compression
+64 MB, and at 32x26 tiles one atlas holds over 4000 sprites. No mipmaps (they blur pixel art) and no GPU texture compression
 (it adds artefacts to flat colour for a saving not needed). The real risk to the
 150 MB disk cap is audio, not art.
+
+## 3c. The spell list
+
+Decided 2026-12-19. This is the whole `vimtutor` syllabus, read on 2026-12-19
+from the installed tutor source, not from memory:
+
+```
+nvim --version                                    -> NVIM v0.12.6
+/usr/share/nvim/runtime/tutor/en/vim-01-beginner.tutor   Chapter 1, Lessons 1-7
+/usr/share/nvim/runtime/tutor/en/vim-02-beginner.tutor   Chapter 2
+```
+
+`vimtutor` is not installed on the dev machine; only `nvim` is. `:Tutor` reads
+the two files above, so they are the authority. Measured 2026-12-19:
+`command -v vimtutor` printed nothing.
+
+A command is in one of three states. Nothing is in a fourth.
+
+- **Spell** — the player casts it in the world. It gets an inscription, a floor
+  that teaches it, and an enemy that tests it.
+- **System** — it exists, but as a game verb, not a learned spell. Modes, undo,
+  escape.
+- **Cut** — it is in the tutor and is deliberately not in the game. The reason
+  is written next to it. A cut is not an oversight.
+
+### Chapter 1
+
+| Lesson | Commands | State |
+|---|---|---|
+| 1 | `h` `j` `k` `l` | Spell — Step. Starting ability |
+| 1 | `<Esc>` | System — leave a mode, clear a pending command |
+| 1 | `i` | Spell — Scribe (Insert) |
+| 1 | `A` | Spell — Scribe at the end of the line |
+| 1 | `x` | Spell — Strike one tile |
+| 1 | `:w` `:wq` `:q` `:q!` | System — save slot (`:w`), save & quit (`:wq`), quit (`:q`), quit without saving (`:q!`). Reinstated 2026-12-20 (Decision F) |
+| 2 | `w` `e` `b` `$` `0` | Spell — Leap and Edge Dash |
+| 2 | `2w` `3e` and any `count` prefix | Spell — Amplify |
+| 2 | `d` + motion, `dw` `d$` `de` `d2w` | Spell — Sever |
+| 2 | `dd` `2dd` | Spell — Sever a whole row |
+| 2 | `u` | Spell — Rewind |
+| 2 | `U` | Cut — line-level undo has no meaning on a tile grid |
+| 2 | `<C-r>` | Spell — Rewind forward (redo) |
+| 3 | `p` `P` | Spell — Put (half of Echo) |
+| 3 | `r` `rx` | Spell — Overwrite one tile |
+| 3 | `c` `ce` `c$` + motion | Spell — Sever, then Scribe, in one cast |
+| 4 | `<C-g>` | System — the HUD position readout |
+| 4 | `G` `gg` `{count}G` | Spell — Ascend / Descend to a row |
+| 4 | `/` `?` `n` `N` | Spell — Seek. Finds a rune or an enemy by name |
+| 4 | `<C-o>` `<C-i>` | Spell — Retrace. Walk the jump history |
+| 4 | `%` | Spell — Pair. Jumps between matched gate runes |
+| 4 | `:s/old/new/` and its `g` `c` `%` `#,#` forms | Spell — Rewrite, the Zone 3 / final-boss spell |
+| 5 | `v` | Spell — Sight (Visual) |
+| 5 | `:!{cmd}` `:r` | Cut — no shell, no external file read in the world (`:w` reinstated as System in Decision F) |
+| 6 | `o` `O` | Spell — Scribe a new row above or below |
+| 6 | `a` | Spell — Scribe after the tile |
+| 6 | `R` | Spell — Overwrite, held |
+| 6 | `y` `yw` `yy` | Spell — Yank (the other half of Echo) |
+| 6 | `:set ic` `:set hls is` `:set noic` `:set invic` `:nohlsearch` `\c` | Cut — editor configuration, not a world verb |
+| 7 | `<F1>` `:help` `<C-w><C-w>` `<C-d>` `<Tab>` `<S-Tab>` `:e $MYVIMRC` | Cut — help, windows and completion are editor chrome |
+
+### Chapter 2
+
+| Group | Commands | State |
+|---|---|---|
+| Text objects | `iw` `aw`, `i(` `a(` `ib` `ab`, `i[` `a[`, `i{` `a{`, `i<` `a<`, `i"` `a"`, `it` `at`, `ip` `ap`, `is` `as` | Spell — Grasp. Any operator takes one |
+| Shown forms | `diw` `daw` `ciw` `yiw` `di(` `dib` `da(` `dab` `dip` `vap` `das` `gqiw` `gUit` `va"p` | Spell — the above, cast with an operator |
+| Named registers | `"a` through `"z`, e.g. `"ayiw` `"sdiw` `"cdd` `"ap` | Spell — Vessels. 26 named stores |
+| Numbered registers | `"0` through `"9`, `"7p` | System — the kill ring behind Echo |
+| Special registers | `"_` blackhole, `"-` small delete, `"=` expression, `"+` `"*` clipboard | `"_` is a Spell (Unmake, destroys with no echo). `"=` `"+` `"*` are Cut — no OS clipboard, no expression evaluator in the world |
+| Insert-mode paste | `<C-r>a` | Spell — pour a Vessel while in Scribe |
+| Insert-mode paste | `<C-r>=` `<C-r>+` | Cut — follows `"=` and `"+` |
+| Marks | `m[a-zA-Z0-9]`, `'a`, `` `a ``, `d'a` | Spell — Anchor. Set a return point, leap to it, sever to it |
+| Inspect | `:reg` | System — a debug panel, not a spell |
+
+### What this costs the parser
+
+Nothing structural. The grammar stays `count? operator? (motion | text-object)`.
+A text object is `i` or `a` followed by one character, reached only when an
+operator is already pending or the mode is Visual. A register prefix is `"`
+followed by one character, parsed before the count. The full grammar is:
+
+```
+["<reg>] [count] operator ["<count>] (motion | i<obj> | a<obj>)
+["<reg>] [count] (motion | standalone-command)
+```
+
+Everything a spell needs is already in `src/vim_parser.hpp`: the ability bitmask
+gates each one, so a text object that is not yet learned is refused by the
+parser and the world never has to know.
 
 ## 4. Open decisions
 
 | # | Question | Needed by | Status |
 |---|---|---|---|
 | A | Art direction (pixel art / pre-rendered sprites / hand-painted) | before any art asset is made | **CLOSED 2026-12-14** — see 3b |
+| B | Does the spell list cover `vimtutor` Chapter 2 as well as Chapter 1? | before the Zone 3 spell list is fixed | **CLOSED 2026-12-19** — yes, both chapters. See 3c |
+| C | Is the floor count capped? | before floors are authored | **CLOSED 2026-12-19** — no. The cap is removed |
+| E | What is a floor called, and how much does one hold? | before the second floor is authored | **CLOSED 2026-12-19** — "floor". 12 tasks target, 16 cap, ~150 presses |
+| F | Should `:wq` and `:q!` work as save/quit commands? | once save slots exist | **CLOSED 2026-12-20** — yes, as System verbs (`:w`, `:wq`, `:q`, `:q!`), with Auto-Save toggle in Settings |
 
-No open decisions. The 150 MB disk cap and 256 MB VRAM cap stand whatever is
-drawn. Do not buy or commission art until the beauty room below passes.
+Decision B, 2026-12-19. The reason: Chapter 1 alone has no text objects, and a
+text object is the one Vim idea that changes how a player thinks. `diw` is not a
+bigger `dw`; it is "act on the thing I am standing in, from anywhere inside it",
+which is a different mental model and a better late-game spell than another
+motion. Registers and marks give Zone 3 two mechanics it did not have: a named
+store (`"ayiw`) and a return point (`ma` / `` `a ``). The cost is bounded,
+because the parser already takes `count? operator? motion` and a text object is
+one more branch in the motion slot, not a new system.
+
+Decision C, 2026-12-19. The reason: the 25-to-35 cap was set on 2026-12-13,
+when the spell list was "~12 spells". The list is now the whole `vimtutor`
+syllabus, 29 spells, and a cap written for twelve spells silently becomes a
+pressure to teach a spell badly or not at all. Teaching quality is the product;
+the floor count is a side effect of it. So the count is uncapped and every spell
+in 3c gets the space it needs.
+
+What this does **not** relax. The caps that protect the player's machine and the
+project's ability to finish are untouched:
+
+- The 150 MB installed size stands. Floors are data files; if the count ever
+  threatens that number, the number wins.
+- Every floor is still hand-tuned. Uncapped is not procedural. The only
+  generated content in the game is the Unwritten Depths.
+- The spell list in 3c is still closed. Removing the floor cap does not permit a
+  new Vim feature.
+
+The real cost of removing the cap is time, and that cost is accepted
+deliberately: this project has no deadline, and an under-taught spell is a worse
+failure than a late one.
+
+The 150 MB disk cap stands whatever is drawn. Do not buy or commission art until the beauty room below passes.
 
 ### The beauty room test
 
-One room, the first room, is the proof. It passes only when all four are true:
+One floor, the first floor, is the proof. It passes only when all four are true:
 
 1. 640x360 at a whole-number scale, and a 1-pixel line is exactly N screen
    pixels wide everywhere, never N-1 or N+1.
 2. Desaturated with `F1`, the hero and the enemy are still the first things seen.
-3. Telemetry still reports CPU work under the 8 ms budget.
-4. Someone who has not seen the game can say which tiles are floor and which are
+3. Someone who has not seen the game can say which tiles are floor and which are
    wall, without being told.
 
-No second room is drawn until the first one passes.
+No second floor is drawn until the first one passes.
+
+Decision E, 2026-12-19. Two parts.
+
+**The word is "floor".** "Room" and "hall" were both used before this date, and
+neither carries direction. The game is a descent: floor 1 is the surface and the
+last floor is the bottom. The Unwritten Depths sit below even that. "Floor"
+states the shape of the game in one word, so it replaces both. The rename
+touches this file, `AGENTS.md`, `docs/story.md`, `docs/roadmap.md`,
+`docs/art-brief.md`, `docs/floors.md` and `docs/floors/`. The one exception is
+"the beauty room test" in section 3b, because that names a production step, not
+a place in the game.
+
+**How much a floor holds.**
+
+| Number | Value | What it is |
+|---|---|---|
+| Task target | 12 | What a floor should hold |
+| Task cap | 16 | Past this, split the floor |
+| Hard stop | 20 | Never. The player cannot hold 20 tasks in one map |
+| Press ceiling | about 150 | The real limit |
+
+A task is one thing the player must do. Tasks are the count a designer works
+with, but presses are the limit, because one task costs 1 press and another
+costs 14. A floor of about 150 presses takes a learner 4 to 6 minutes. That is
+one sitting, and a floor must be finishable before the player gets up.
+
+The task count rises as the player descends. A late floor holds more tasks for
+the same presses, because the spells are faster. The descent gets denser, not
+longer.
+
+**150 was an estimate made on 2026-12-19.** It assumed about two presses a
+second at a learner's speed. **First measurement, 2026-12-19:** an automated
+playthrough of the built game cleared floor 1 in **145 presses with 0 falls**,
+every task done. That is a perfect run by a robot that never took a wrong turn,
+so it is a floor on the real cost, not a mean. A human playtest still has to
+replace it. The 150 ceiling survives the first measurement, which is weak
+evidence for it and not proof.
 
 ## 5. Known problems to solve before they bite
 
@@ -246,6 +446,7 @@ No second room is drawn until the first one passes.
    Apple developer account to sign and notarize, or the app will not launch.
    Windows shows a SmartScreen warning until install volume clears it. Linux
    needs a packaging choice (AppImage or Flatpak).
-5. **Text is the theme and text is expensive.** The First Script is written on
+5. **Text is the theme and text is expensive.** The Black Brand is carved on
    walls. Glyph atlases and in-world readable text are a real VRAM and
-   draw-call cost inside the 256 MB figure.
+   draw-call cost. Not a blocker during the building phase (decision D), but the
+   first thing to look at when performance work starts.

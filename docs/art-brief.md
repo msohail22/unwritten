@@ -8,7 +8,7 @@ the *why*.
 ## Visual identity in one sentence
 
 A cold, unlit ruin rendered in flat shapes, where warm light exists only where
-the First Script is written — including on the player who can read it.
+the Black Brand is carved — including on the player who can read it.
 
 ## Style keywords
 
@@ -17,7 +17,7 @@ Cold. Flat. Sparse. Legible. Lamp-lit.
 ## The rule that makes this a style
 
 **Warm means language.** Cream is not the highlight colour or the UI colour. It
-is what the First Script looks like. An inscription glows cream. A learned
+is what the Black Brand looks like. An inscription glows cream. A learned
 motion flashes cream. The Nameless is warm because he can read; the wraiths are
 cold because they cannot.
 
@@ -25,8 +25,8 @@ cold because they cannot.
 |---|---|---|
 | Dominant | `#0f2a3f` | the dead kingdom — floor, walls, 80% of every screen |
 | Neutral | `#4e495f` `#816271` | stone that survived — pillars, doors |
-| Accent | `#f6d6bd` | the Script, and only the Script |
-| Hero | `#c3a38a` | the player, because he carries the Script |
+| Accent | `#f6d6bd` | the Black Brand, and only the Black Brand |
+| Hero | `#c3a38a` | the player, because he carries the Black Brand |
 | Threat | `#997577` | damage and enemy tells — never full red |
 
 ## Shape language
@@ -36,7 +36,7 @@ cold because they cannot.
 | Hero | upright, narrow, vertical | the only deliberate vertical silhouette; reads as intent |
 | Enemies | wide, hunched, asymmetric | horizontal masses that never stand straight |
 | Environment | hard rectangles, no curves | `3l` means three tiles right; a curve lies about where a tile ends |
-| The Script | thin glowing strokes | the only thing that is neither block nor creature |
+| The Black Brand | thin glowing strokes | the only thing that is neither block nor creature |
 
 The environment rule comes from the game, not from taste. **The grid is UI
 pretending to be a floor.**
@@ -65,18 +65,18 @@ pretending to be a floor.**
 
 | # | Question | Choice | Reason |
 |---|---|---|---|
-| 1 | How does the hero show he can read the Script? | **The Script glows on his skin** — cream marks on chest and forearms | Ties the art to the teaching. The marks can brighten as motions are learned, so his body becomes the progress bar. Cheap: one sprite plus a glow layer. |
-| 2 | What makes 30 rooms feel different with 8 colours? | **Light placement** — same palette and tiles everywhere; each room's vignette has its own centre, shape and strength | Nearly free, and the vignette already exists. A long dim corridor and a bright round chamber share every asset. |
+| 1 | How does the hero show he can read the Black Brand? | **The Black Brand glows on his skin** — cream marks on chest and forearms | Ties the art to the teaching. The marks can brighten as motions are learned, so his body becomes the progress bar. Cheap: one sprite plus a glow layer. |
+| 2 | What makes 30 floors feel different with 8 colours? | **Light placement** — same palette and tiles everywhere; each floor's vignette has its own centre, shape and strength | Nearly free, and the vignette already exists. A long dim corridor and a bright round chamber share every asset. |
 | 3 | What to build first from this brief? | **The hero** | He was the only thing failing the beauty-room test. |
 
 Rejected for #2, recorded so it is not re-proposed: **zone palettes** (swapping
 one or two of the 8 colours per zone). Real variety, but every swap has to be
 re-checked against the brightness rule, and there is no budget for that at this
-scale. Revisit only if light placement proves too samey past room 15.
+scale. Revisit only if light placement proves too samey past floor 15.
 
 ## First art test
 
-One image: **the hero standing near an inscription tile in a dark room, with a
+One image: **the hero standing near an inscription tile in a dark floor, with a
 wraith two tiles away.** It proves the whole style at once — cream Script, warm
 hero, cold world, cold enemy, vignette falloff, four distinct silhouettes in
 greyscale.
@@ -88,6 +88,6 @@ the colour removed, checked against the `F1` greyscale view.
 
 - **Complexity:** low, deliberately. Flat fills, one light direction, 8 colours.
 - **Team:** solo.
-- **Key challenge:** not drawing — **restraint.** Every room is the same 8
-  colours and the same rectangles. The discipline is making 30 rooms feel
+- **Key challenge:** not drawing — **restraint.** Every floor is the same 8
+  colours and the same rectangles. The discipline is making 30 floors feel
   different through layout and light, never through new assets.
