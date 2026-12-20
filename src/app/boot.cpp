@@ -1,0 +1,103 @@
+#include "app/app.hpp"
+
+#include "core/config.hpp"
+#include "render/camera.hpp"
+#include "sys/assets.hpp"
+#include "ui/debug_scenes.hpp"
+
+#include <imgui.h>
+#include <imgui_impl_sdl3.h>
+#include <imgui_impl_sdlrenderer3.h>
+
+#include <cstdio>
+#include <string>
+
+namespace uw {
+
+bool App::boot(int argc, char** argv) {
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
+        return false;
+    }
+
+    save_dir = pref_dir();
+    load_settings(save_dir, settings);
+    load_slots(save_dir, slots);
+
+    const SDL_WindowFlags wflags =
+        SDL_WINDOW_RESIZABLE | (settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0U);
+    if (!SDL_CreateWindowAndRenderer("Unwritten", kWindowWidth, kWindowHeight, wflags, &window,
+                                     &renderer)) {
+        std::fprintf(stderr, "SDL_CreateWindowAndRenderer failed: %s\n", SDL_GetError());
+        SDL_Quit();
+        return false;
+    }
+    SDL_SetRenderVSync(renderer, settings.vsync ? 1 : 0);
+    SDL_SetDefaultTextureScaleMode(renderer, SDL_SCALEMODE_NEAREST);
+
+    if (!load_floor("assets/floors/floor-01.txt", floor)) {
+        std::fprintf(stderr, "could not load assets/floors/floor-01.txt: %s\n", SDL_GetError());
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return false;
+    }
+
+    if (!atlas.load(renderer)) {
+        atlas.destroy();
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return false;
+    }
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+    ImGui::StyleColorsDark();
+    ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
+    ImGui_ImplSDLRenderer3_Init(renderer);
+
+    {
+        const std::string cpath = asset_path("assets/art/ui/cursor.png");
+        SDL_Surface* csurf = SDL_LoadPNG(cpath.c_str());
+        if (csurf != nullptr) {
+            custom_cursor = SDL_CreateColorCursor(csurf, 3, 3);
+            SDL_DestroySurface(csurf);
+            if (custom_cursor != nullptr) {
+                SDL_SetCursor(custom_cursor);
+            }
+        }
+    }
+    SDL_ShowCursor();
+
+    hero.spawn(floor);
+    thralls = spawn_thralls(floor);
+    audio.init();
+    audio.set_volume(settings.master_volume, settings.sfx_volume);
+    apply_screen_arg(argc, argv, menu, progress, hero, thralls, freeze_combat_preview);
+
+    video_driver = SDL_GetCurrentVideoDriver();
+    perf_freq = static_cast<double>(SDL_GetPerformanceFrequency());
+    prev_counter = SDL_GetPerformanceCounter();
+    cam_x = target_cam_x(floor, hero);
+    cam_y = target_cam_y(floor, hero);
+    prev_screen = menu.screen;
+    return true;
+}
+
+void App::shutdown() {
+    if (custom_cursor != nullptr) {
+        SDL_DestroyCursor(custom_cursor);
+    }
+    ImGui_ImplSDLRenderer3_Shutdown();
+    ImGui_ImplSDL3_Shutdown();
+    ImGui::DestroyContext();
+    audio.destroy();
+    atlas.destroy();
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+}
+
+} // namespace uw

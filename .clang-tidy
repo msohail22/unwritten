@@ -6,8 +6,32 @@ Checks: >
   cppcoreguidelines-slicing,
   misc-unused-parameters,
   readability-misleading-indentation,
+  readability-identifier-naming,
+  readability-identifier-length,
   -bugprone-signed-bitwise,
   -bugprone-easily-swappable-parameters,
   -performance-enum-size
 WarningsAsErrors: '*'
 HeaderFilterRegex: '^.*/src/.*'
+CheckOptions:
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.ScopedEnumConstantCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: CamelCase
+  readability-identifier-naming.EnumConstantPrefix: k
+  readability-identifier-naming.ConstexprVariableCase: CamelCase
+  readability-identifier-naming.ConstexprVariablePrefix: k
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-length.MinimumVariableNameLength: '2'
+  readability-identifier-length.MinimumParameterNameLength: '2'
+  readability-identifier-length.MinimumLoopCounterNameLength: '2'
+  readability-identifier-length.IgnoredVariableNames: '^[xyrgba]$'
+  readability-identifier-length.IgnoredParameterNames: '^[xyrgba]$'
+  readability-identifier-length.IgnoredLoopCounterNames: '^[xyrgba]$'

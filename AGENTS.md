@@ -4,10 +4,90 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Status
 
-The project builds and runs, but it is still only `Hello, world!`. `CMakeLists.txt` and
-`src/main.cpp` exist, and all four dependencies build and link; no game code does. Everything below under
-"What the game is" is the agreed design, not code that exists. When you add the first
-game system, update this file with the real layout.
+Floor 1 plays end to end: menus, intro, save slots, the `hjkl` parser, lighting, combat
+against thralls, the Iron Seals HUD and the exit. Everything below under "What the game
+is" that is not in Floor 1 is still the agreed design, not code that exists.
+
+## Layout
+
+Split out of one 5425-line `main.cpp` on 2026-12-20. Every file below is a move of code
+that already worked, not a rewrite.
+
+**No file goes over 400 lines**, counting neither blank lines nor `#include` lines.
+`just lines` is the check, and it runs inside `just check`. The limit is a reminder to
+look for a second job hiding in a file, not a law about good code: a file that is one
+job and near the limit is fine, and splitting one job across two files to satisfy the
+number is worse than the file that failed it.
+
+```
+src/
+  main.cpp          12 lines: boot, run, shutdown
+  toggles.*         the three debug switches (F1 greyscale, F2 panel, M minimap)
+  app/              the application: owns the state the frame loop touches
+    app.hpp         struct App - every long-lived object, and the frame hooks
+    boot.*          SDL, atlas, audio, ImGui start-up and shutdown
+    run.cpp         the frame loop and the fixed-timestep accumulator
+    timers.cpp      per-frame animation timers and the camera follow
+    events.cpp      the SDL poll loop and mouse handling
+    events_menu.cpp keys on the splash, title, slots, settings and pause screens
+    events_play.cpp keys during play: vim parsing, command mode, debug toggles
+    update.cpp      the fixed step: tiles entered, coins, pits, the exit
+    render.cpp      the draw order for one frame
+  core/             no SDL, no ImGui - unit testable
+    config.hpp      every tunable number and name, in one table
+    floor.*         Tile, Prop, Floor, parse_floor(text)
+    progress.hpp    Progress, CoinBurst
+    hero.hpp        Hero: the player's tile, step queue and attack
+  sys/              the machine: files, disk, device
+    assets.*        asset_path, load_floor from disk
+    audio.hpp       SoundClip, Audio
+    save.*          Settings, SaveSlot, atomic slot writes
+    input.*         scancode -> vim::Key, menu navigation, mouse mapping
+  game/
+    thrall.*        enemy state machine and the hero's hitbox
+  render/
+    atlas.*         Sheet ids, texture loading, shade and blit
+    camera.*        target_cam_x / target_cam_y / tile_rect
+    terrain.*       which wall tile grows a torch, pilaster, alcove, arch
+    lighting.*      the per-tile light and warmth grid
+    text.*          bitmap font, serif font, diamonds, rules, modal panels
+    world.*         Sprite, collect_sprites, draw_sprites
+    world_internal.hpp  what the world_* files share
+    world_passes.*  the floor, decal and overlay tile passes
+    world_walls.*   one wall tile's sprites
+    world_props.*   one prop tile's sprites
+    world_lights.*  light blobs, vignette, coin bursts
+  ui/
+    screen_state.hpp  Screen enum and MenuState, shared by hud and menu
+    hud.*           in-game HUD and the Iron Seals chain
+    hud_overlays.*  floor card, hjkl guide, plaques, damage, game over
+    menu.hpp        every screen's draw call and hit rect
+    menu_internal.hpp  the row and volume-bar helpers
+    menu.*          backdrop, splash, title, and the hit rects
+    menu_slots.*    save slots, settings, pause
+    menu_intro.*    the four intro slides and their word reveal
+    menu_flow.*     what a menu choice does: start, load, restart, quit
+    panel.*         the ImGui debug panel - the only file that includes ImGui
+tests/
+  vim_parser_test.cpp
+  floor_test.cpp
+```
+
+### The build enforces the boundary
+
+`unwritten_core` links no SDL and no ImGui. If `core/` or the parser ever includes
+`<SDL3/SDL.h>`, the build fails. That is the check: the rule is not a comment, and not a
+convention anyone has to remember.
+
+| Target | Holds | Links |
+|---|---|---|
+| `unwritten_core` | `vim_parser`, `core/` | nothing |
+| `unwritten_game` | `sys/`, `game/`, `render/`, `ui/` | `unwritten_core`, SDL3, ImGui |
+| `unwritten` | `main.cpp` | `unwritten_game`, Box2D, Tracy |
+| `vim_parser_tests`, `floor_tests` | `tests/` | `unwritten_core` |
+
+Everything that is not `main.cpp` lives in `namespace uw`. `main.cpp` opens with
+`using namespace uw;` because it is the application, not a library.
 
 **`docs/requirements.md` is the source of truth for platforms, budgets and scope.** Read it
 before proposing any feature. The headlines are repeated here because they constrain every
@@ -142,12 +222,26 @@ cmake --build build            # build
 cmake --build build --target clean
 ```
 
+A `justfile` exists. Prefer it.
+
+| Recipe | What it does |
+|---|---|
+| `just build` | configure if needed, then build |
+| `just test` | build, then `ctest` |
+| `just comments` | fails if `tokei` finds a comment line in `src/` or `tests/` |
+| `just format-check` | `clang-format --dry-run --Werror` over every `.cpp` and `.hpp` |
+| `just tidy` | `clang-tidy -p build` over every `.cpp` |
+| `just lines` | fails on any file over 400 lines, blanks and `#include`s not counted |
+| `just check` | all five gates, in that order |
+| `just play` | launch the built game on its own Hyprland workspace |
+
 `build/` is gitignored and fully regenerable. Never commit it, and never configure in the
 source tree. `CMAKE_EXPORT_COMPILE_COMMANDS` is on, so `build/compile_commands.json`
 exists for clangd and clang-tidy.
 
-No test framework is wired up yet. If a `justfile` is added later, prefer `just` over raw
-cmake and document the recipes here.
+Tests are plain `assert` programs run by CTest, with no framework. A new test is one
+`.cpp` in `tests/`, one `add_executable` and one `add_test`. It may link `unwritten_core`
+only; if a test needs SDL, the code under test is in the wrong library.
 
 ## Design notes that span files
 
@@ -182,6 +276,39 @@ dark-fantasy depth.
   commit, pull request or issue.
 - Do not run git or `gh` commands that write. Print them in one copy-ready block instead.
   Read-only inspection is fine.
+
+### Names say what kind of thing they are
+
+Decided 2026-12-20. `clang-tidy` enforces both rules below, and `just tidy` runs inside
+`just check`, so a wrong name fails the build.
+
+| Shape | Used for | Example |
+|---|---|---|
+| `PascalCase` | types, and the values of an `enum class` | `Floor`, `Thrall`, `Tile::Wall` |
+| `kCamelCase` | `constexpr` values and plain `enum` members | `kMaxLives`, `kSheetFloor` |
+| `snake_case` | functions, variables, members, parameters | `parse_floor`, `cam_x` |
+| trailing `_` | a private member | `Parser::mode_` |
+
+`Floor floor = parse_floor(text);` reads as type, value, function without leaving the
+line. That is the whole point: the shape answers "what kind of thing is this?" so the
+reader never opens the header to find out.
+
+The config did not change a single name. It was written by reading what `src/` already
+did, which is why it passed with zero findings on the day it landed.
+
+**A name is at least two characters.** `x`, `y`, `r`, `g`, `b` and `a` are the only
+single letters allowed, and they are allowed for one mechanical reason: SDL's own types
+use them (`SDL_FRect{.x, .y}`, `SDL_SetRenderDrawColor(r, g, b, a)`). A rule that forces
+a second name beside the library's name makes the code worse, not better.
+
+Everything else was renamed on 2026-12-20: 143 declarations across 48 files. The rename
+found a real defect. `w` meant warmth in `world_walls.cpp` and width in `text.cpp`, in
+the same folder, and the file split had moved the warmth one across a translation-unit
+boundary where its declaration was no longer visible. It is now `tile_warmth`.
+
+Two characters, not three. Three would have banned `dx`, `dy`, `cx`, `cy`, `px`, `py`
+and `dt`, which are graphics convention rather than abbreviation, and would have cost
+400 more renames for no reader benefit.
 
 ### Write no code comments
 
