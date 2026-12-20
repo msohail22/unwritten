@@ -65,7 +65,30 @@ constexpr float kThrallAttackCooldown = 0.75f;
 constexpr float kThrallDeathFrameDur = 0.12f;
 constexpr float kThrallAshHold = 4.0f;
 constexpr float kThrallAshFade = 1.0f;
-constexpr std::uint32_t kAbilityBase = vim::kAbilityMove | vim::kAbilityDelete;
+constexpr int kFloorCount = 2;
+constexpr int kChainPrice = 8;
+constexpr int kDealerSlideCount = 5;
+
+struct FloorMeta {
+    const char* path;
+    const char* code;
+    const char* title;
+    const char* title_mixed;
+};
+
+constexpr std::array<FloorMeta, kFloorCount> kFloors = {{
+    {"assets/floors/floor-01.txt", "FLOOR 01", "THE WAKING FLOOR", "The Waking Floor"},
+    {"assets/floors/floor-02.txt", "FLOOR 02", "THE ASHEN GALLERY", "The Ashen Gallery"},
+}};
+
+const FloorMeta& floor_meta(int floor_num) {
+    const int idx = std::clamp(floor_num - 1, 0, kFloorCount - 1);
+    return kFloors[static_cast<std::size_t>(idx)];
+}
+
+std::uint32_t abilities_for(bool has_chain) {
+    return has_chain ? (vim::kAbilityMove | vim::kAbilityDelete) : vim::kAbilityMove;
+}
 constexpr float kHeroFootAnchor = 0.72f;
 constexpr float kRunAnimFps = 10.5f;
 constexpr float kWaterAnimFps = 7.0f;
@@ -377,7 +400,10 @@ bool load_floor(const char* path, Floor& out) {
                 if (ch == '@') {
                     out.spawn_x = x;
                     out.spawn_y = y;
-                    tile = Tile::Water;
+                    const std::size_t ux = static_cast<std::size_t>(x);
+                    const bool in_water = (x > 0 && row[ux - 1U] == '~') ||
+                                          (ux + 1U < row.size() && row[ux + 1U] == '~');
+                    tile = in_water ? Tile::Water : Tile::Ground;
                 }
             }
             out.tiles[out.index(x, y)] = tile;
@@ -414,6 +440,8 @@ struct CoinBurst {
 
 struct Progress {
     std::array<bool, kTaskCount> done{};
+    int floor_num = 1;
+    int floor_start_coins = 0;
     int presses = 0;
     int falls = 0;
     int lives = kMaxLives;
@@ -427,6 +455,8 @@ struct Progress {
     int seal_crack_idx = -1;
     float coin_glint_t = 0.0f;
     int last_task = 0;
+    bool has_chain = false;
+    bool sever_learned = false;
     bool dirty = false;
     bool finished = false;
 
@@ -693,6 +723,7 @@ enum Sheet : int {
     kSheetIntro02,
     kSheetIntro03,
     kSheetIntro04,
+    kSheetDealer01,
     kSheetCoinSpin,
     kSheetCoinPickup,
     kSheetHudIronSeals,
@@ -751,6 +782,7 @@ constexpr std::array<const char*, kSheetCount> kSheetFiles = {
     "assets/art/ui/intro_02.png",
     "assets/art/ui/intro_03.png",
     "assets/art/ui/intro_04.png",
+    "assets/art/ui/dealer_01.png",
     "assets/art/ui/coin_spin.png",
     "assets/art/ui/coin_pickup.png",
     "assets/art/ui/hud_iron_seals.png"};
@@ -2291,7 +2323,10 @@ void draw_panel(const Floor& floor, const Hero& hero, const Progress& progress,
                 const vim::Parser& parser, const char* video_driver, double frame_ms) {
     ImGui::SetNextWindowPos(ImVec2(12.0f, 12.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(400.0f, 0.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Floor 01 - The Waking Floor")) {
+    const FloorMeta& meta = floor_meta(progress.floor_num);
+    char heading[64]{};
+    SDL_snprintf(heading, sizeof(heading), "%s - %s", meta.code, meta.title_mixed);
+    if (ImGui::Begin(heading)) {
         ImGui::Text("%s  |  %.1f fps", video_driver ? video_driver : "unknown",
                     frame_ms > 0.0 ? 1000.0 / frame_ms : 0.0);
         ImGui::Separator();
@@ -2726,7 +2761,16 @@ constexpr float kIntroWordStep = 0.21f;
 constexpr float kIntroLinePause = 0.42f;
 constexpr float kFloorCardDuration = 2.4f;
 
-enum class Screen : std::uint8_t { Splash, Title, SaveSlots, Intro, Settings, Playing, Pause };
+enum class Screen : std::uint8_t {
+    Splash,
+    Title,
+    SaveSlots,
+    Intro,
+    Dealer,
+    Settings,
+    Playing,
+    Pause
+};
 
 struct Settings {
     int master_volume = 80;
@@ -2742,6 +2786,7 @@ struct Settings {
 struct SaveSlot {
     bool occupied = false;
     int floor_num = 1;
+    int floor_start_coins = 0;
     int hero_x = 1;
     int hero_y = 1;
     int presses = 0;
@@ -2751,6 +2796,8 @@ struct SaveSlot {
     std::uint32_t done_mask = 0;
     std::uint32_t coin_mask = 0;
     std::uint8_t step_mask = 0;
+    bool has_chain = false;
+    bool sever_learned = false;
     bool finished = false;
 
     int cleared() const {
@@ -2887,6 +2934,8 @@ void load_slots(const std::filesystem::path& dir, std::array<SaveSlot, kSaveSlot
         }
         slot.occupied = true;
         parse_kv_int(text, "floor", slot.floor_num);
+        slot.floor_num = std::clamp(slot.floor_num, 1, kFloorCount);
+        parse_kv_int(text, "floor_start_coins", slot.floor_start_coins);
         parse_kv_int(text, "hero_x", slot.hero_x);
         parse_kv_int(text, "hero_y", slot.hero_y);
         parse_kv_int(text, "presses", slot.presses);
@@ -2909,6 +2958,16 @@ void load_slots(const std::filesystem::path& dir, std::array<SaveSlot, kSaveSlot
         } else if (slot.presses >= 8) {
             slot.step_mask = 0x0FU;
         }
+        int chain = 0;
+        if (parse_kv_int(text, "has_chain", chain)) {
+            slot.has_chain = chain != 0;
+        } else {
+            slot.has_chain = slot.floor_num >= 2;
+        }
+        int sev = 0;
+        if (parse_kv_int(text, "sever_learned", sev)) {
+            slot.sever_learned = sev != 0;
+        }
         int fin = 0;
         if (parse_kv_int(text, "finished", fin)) {
             slot.finished = fin != 0;
@@ -2929,7 +2988,8 @@ void write_slot(const std::filesystem::path& dir, int idx, const Hero& hero,
     }
     SaveSlot& slot = slots[static_cast<std::size_t>(idx)];
     slot.occupied = true;
-    slot.floor_num = 1;
+    slot.floor_num = std::clamp(progress.floor_num, 1, kFloorCount);
+    slot.floor_start_coins = progress.floor_start_coins;
     slot.hero_x = hero.tile_x;
     slot.hero_y = hero.tile_y;
     slot.presses = progress.presses;
@@ -2939,15 +2999,20 @@ void write_slot(const std::filesystem::path& dir, int idx, const Hero& hero,
     slot.done_mask = mask;
     slot.coin_mask = progress.coin_mask;
     slot.step_mask = progress.step_mask;
+    slot.has_chain = progress.has_chain;
+    slot.sever_learned = progress.sever_learned;
     slot.finished = progress.finished;
 
-    char buf[320]{};
-    SDL_snprintf(buf, sizeof(buf),
-                 "version=1\nfloor=%d\nhero_x=%d\nhero_y=%d\npresses=%d\nfalls=%d\nlives=%d\n"
-                 "coins=%d\ndone_mask=%u\ncoin_mask=%u\nstep_mask=%u\nfinished=%d\n",
-                 slot.floor_num, slot.hero_x, slot.hero_y, slot.presses, slot.falls, slot.lives,
-                 slot.coins, slot.done_mask, slot.coin_mask, static_cast<unsigned>(slot.step_mask),
-                 slot.finished ? 1 : 0);
+    char buf[416]{};
+    SDL_snprintf(
+        buf, sizeof(buf),
+        "version=1\nfloor=%d\nfloor_start_coins=%d\nhero_x=%d\nhero_y=%d\npresses=%d\nfalls=%d\n"
+        "lives=%d\ncoins=%d\ndone_mask=%u\ncoin_mask=%u\nstep_mask=%u\nhas_chain=%d\n"
+        "sever_learned=%d\nfinished=%d\n",
+        slot.floor_num, slot.floor_start_coins, slot.hero_x, slot.hero_y, slot.presses, slot.falls,
+        slot.lives, slot.coins, slot.done_mask, slot.coin_mask,
+        static_cast<unsigned>(slot.step_mask), slot.has_chain ? 1 : 0, slot.sever_learned ? 1 : 0,
+        slot.finished ? 1 : 0);
     write_text_atomic(slot_file(dir, idx), buf);
 }
 
@@ -3212,11 +3277,16 @@ struct MenuState {
     float splash_exit_t = 0.0f;
     float intro_t = 0.0f;
     float intro_exit_t = 0.0f;
+    float dealer_t = 0.0f;
+    float dealer_exit_t = 0.0f;
     float floor_card_t = 0.0f;
     float wrong_key_flash = 0.0f;
     float step_learned_t = 0.0f;
+    float sever_learned_t = 0.0f;
     float cmd_msg_t = 0.0f;
     int intro_slide = 0;
+    int dealer_slide = 0;
+    int dealer_sel = 0;
     int title_sel = 0;
     int slot_sel = 0;
     int settings_sel = 0;
@@ -3225,6 +3295,7 @@ struct MenuState {
     int active_slot = -1;
     bool splash_exiting = false;
     bool intro_exiting = false;
+    bool dealer_exiting = false;
     bool confirm_delete = false;
     bool cmd_mode = false;
     bool cmd_msg_warn = false;
@@ -3447,7 +3518,8 @@ void draw_slots_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
 
         if (slot.occupied) {
             char sub[64]{};
-            SDL_snprintf(sub, sizeof(sub), "Floor %02d  -  The Waking Floor", slot.floor_num);
+            const FloorMeta& fmeta = floor_meta(slot.floor_num);
+            SDL_snprintf(sub, sizeof(sub), "Floor %02d  -  %s", slot.floor_num, fmeta.title_mixed);
             draw_serif(renderer, atlas, card.x + 44.0f, ry + 54.0f, sub, 0.48f, 168, 178, 188, 225,
                        1.0f);
             char stats[64]{};
@@ -3561,8 +3633,8 @@ void draw_settings_screen(SDL_Renderer* renderer, const Atlas& atlas, const Menu
     }
 }
 
-void draw_pause_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuState& menu,
-                       float clock) {
+void draw_pause_screen(SDL_Renderer* renderer, const Atlas& atlas, int floor_num,
+                       const MenuState& menu, float clock) {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, 5, 8, 12, 178);
     const SDL_FRect veil{0.0f, 0.0f, static_cast<float>(kLogicalWidth),
@@ -3578,8 +3650,10 @@ void draw_pause_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
     draw_modal_panel(renderer, px, py, pw, ph);
 
     draw_serif_centered(renderer, atlas, cx, py + 34.0f, "PAUSED", 0.84f, 246, 214, 189, 255, 5.0f);
-    draw_serif_centered(renderer, atlas, cx, py + 86.0f, "Floor 01  -  The Waking Floor", 0.46f,
-                        152, 164, 176, 215, 1.5f);
+    const FloorMeta& fmeta = floor_meta(floor_num);
+    char sub[64]{};
+    SDL_snprintf(sub, sizeof(sub), "Floor %02d  -  %s", floor_num, fmeta.title_mixed);
+    draw_serif_centered(renderer, atlas, cx, py + 86.0f, sub, 0.46f, 152, 164, 176, 215, 1.5f);
     draw_rule(renderer, cx, py + 122.0f, 180.0f, 206, 176, 134, 175);
 
     static constexpr std::array<const char*, 5> kItems = {"RESUME", "RESTART FLOOR", "SETTINGS",
@@ -3819,8 +3893,190 @@ void draw_intro_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
     }
 }
 
+constexpr std::array<IntroSlideDef, kDealerSlideCount> kDealerSlides = {{
+    {kSheetDealer01, "A hunched chain-broker bars the iron gate, lantern smoking over wet stone.",
+     "His dead white eyes drop to the glowing brands seared into the bastard's wrists.", 0, 2,
+     112.0f, 76.0f, 1808.0f, 898.0f, 0.42f, 0.48f},
+    {kSheetDealer01, "Another mute rat crawling up from the flooded pit. Still breathing, somehow.",
+     "Thought a few stiff steps meant anything down here? That cellar was empty.", 2, 0, 1808.0f,
+     76.0f, 112.0f, 898.0f, 0.48f, 0.44f},
+    {kSheetDealer01,
+     "Past these padlocks sits the Ashen Gallery - choked with bone-starved Thralls.",
+     "Bare hands won't even chip their ribs. They tear flesh off and leave scraps for the damp.", 0,
+     2, 112.0f, 76.0f, 1808.0f, 898.0f, 0.44f, 0.52f},
+    {kSheetDealer01,
+     "The nameless bastard holds out scarred hands. The Black Brand flares brighter in the dark.",
+     "The broker grins through rotten teeth. Step keeps a coward alive. Sever clears a room.", 1, 1,
+     960.0f, 76.0f, 960.0f, 898.0f, 0.52f, 0.46f},
+    {kSheetDealer01,
+     "He drags a length of spiked iron from his shoulders and drops it onto the steps.",
+     "Eight coins for the chain - press D, then a direction, and tear them apart.", 1, 1, 960.0f,
+     72.0f, 960.0f, 796.0f, 0.48f, 0.38f},
+}};
+
+float dealer_slide_ready_time(int slide) {
+    const IntroSlideDef& def =
+        kDealerSlides[static_cast<std::size_t>(std::clamp(slide, 0, kDealerSlideCount - 1))];
+    const int w1 = count_words(def.line1);
+    const int w2 = count_words(def.line2);
+    return kIntroTextDelay + static_cast<float>(w1) * kIntroWordStep + kIntroLinePause +
+           static_cast<float>(w2) * kIntroWordStep + 0.18f;
+}
+
+SDL_FRect dealer_buy_rect() {
+    const float cx = static_cast<float>(kLogicalWidth) * 0.5f;
+    return SDL_FRect{cx - 320.0f, 922.0f, 304.0f, 52.0f};
+}
+
+SDL_FRect dealer_back_rect(bool can_buy) {
+    const float cx = static_cast<float>(kLogicalWidth) * 0.5f;
+    if (can_buy) {
+        return SDL_FRect{cx + 16.0f, 922.0f, 304.0f, 52.0f};
+    }
+    return SDL_FRect{cx - 156.0f, 922.0f, 312.0f, 52.0f};
+}
+
+void draw_dealer_screen(SDL_Renderer* renderer, const Atlas& atlas, const Progress& progress,
+                        const MenuState& menu, float mouse_x, float mouse_y, float clock) {
+    SDL_SetRenderDrawColor(renderer, 5, 7, 11, 255);
+    SDL_RenderClear(renderer);
+
+    const int slide = std::clamp(menu.dealer_slide, 0, kDealerSlideCount - 1);
+    const IntroSlideDef& def = kDealerSlides[static_cast<std::size_t>(slide)];
+
+    float alpha = std::clamp(menu.dealer_t / kIntroFadeIn, 0.0f, 1.0f);
+    if (menu.dealer_exiting) {
+        alpha *= std::clamp(1.0f - menu.dealer_exit_t / kIntroFadeOut, 0.0f, 1.0f);
+    }
+    const Uint8 ua = static_cast<Uint8>(alpha * 255.0f);
+
+    const float motion_t = std::clamp(menu.dealer_t / 12.0f, 0.0f, 1.0f);
+    const float base_zoom = 1.0f + static_cast<float>(slide) * 0.014f;
+    const float zoom = base_zoom + 0.055f * motion_t;
+    const float lw = static_cast<float>(kLogicalWidth);
+    const float lh = static_cast<float>(kLogicalHeight);
+    const float dw = lw * zoom;
+    const float dh = lh * zoom;
+    const float pan_y = def.pan_y0 + (def.pan_y1 - def.pan_y0) * motion_t;
+    const SDL_FRect img_dst{(lw - dw) * 0.5f, (lh - dh) * pan_y, dw, dh};
+
+    SDL_Texture* img = atlas[def.sheet];
+    SDL_SetTextureBlendMode(img, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureAlphaMod(img, ua);
+    SDL_RenderTexture(renderer, img, nullptr, &img_dst);
+    SDL_SetTextureAlphaMod(img, 255);
+
+    SDL_Texture* motes = atlas[kSheetDecals];
+    SDL_SetTextureBlendMode(motes, SDL_BLENDMODE_ADD);
+    SDL_SetTextureColorMod(motes, 246, 214, 189);
+    for (int i = 0; i < 14; ++i) {
+        const float fi = static_cast<float>(i);
+        const float phase =
+            std::fmod(clock * (0.04f + 0.007f * static_cast<float>(i % 3)) + fi * 0.21f, 1.0f);
+        const float mx =
+            220.0f + std::fmod(fi * 239.0f, 1480.0f) + std::sin(clock * 0.8f + fi * 1.5f) * 28.0f;
+        const float my = 880.0f - phase * 760.0f;
+        const float fade = std::sin(phase * 3.1415926f) * alpha;
+        const float sz = 9.0f + static_cast<float>(i % 3) * 4.0f;
+        SDL_SetTextureAlphaMod(motes, static_cast<Uint8>(fade * 92.0f));
+        const SDL_FRect msrc{0.0f, 0.0f, 64.0f, 64.0f};
+        const SDL_FRect mdst{mx, my, sz, sz};
+        SDL_RenderTexture(renderer, motes, &msrc, &mdst);
+    }
+    SDL_SetTextureAlphaMod(motes, 255);
+    SDL_SetTextureColorMod(motes, 255, 255, 255);
+
+    draw_scrim_band(renderer, 0.0f, 200.0f, true, 195);
+    draw_scrim_band(renderer, 690.0f, 190.0f, false, 240);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer, 5, 7, 11, 244);
+    const SDL_FRect floor_band{0.0f, 880.0f, lw, lh - 880.0f};
+    SDL_RenderFillRect(renderer, &floor_band);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+
+    if (def.align1 == 0 && menu.dealer_t >= kIntroTextDelay) {
+        const float bar_a =
+            std::clamp((menu.dealer_t - kIntroTextDelay) / 0.35f, 0.0f, 1.0f) * alpha;
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(renderer, 224, 190, 138, static_cast<Uint8>(bar_a * 210.0f));
+        const SDL_FRect accent{def.x1 - 22.0f, def.y1 + 6.0f, 3.0f, 32.0f};
+        SDL_RenderFillRect(renderer, &accent);
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+    }
+
+    const int w1 = count_words(def.line1);
+    const float line2_start =
+        kIntroTextDelay + static_cast<float>(w1) * kIntroWordStep + kIntroLinePause;
+    float end_x1 = 0.0f;
+    float end_x2 = 0.0f;
+    draw_word_reveal_line(renderer, atlas, def.line1, def.align1, def.x1, def.y1, 0.62f, 1.4f,
+                          kIntroTextDelay, menu.dealer_t, alpha, 246, 214, 189, end_x1);
+    draw_word_reveal_line(renderer, atlas, def.line2, def.align2, def.x2, def.y2, 0.60f, 1.3f,
+                          line2_start, menu.dealer_t, alpha, 222, 204, 182, end_x2);
+
+    const float ready_t = dealer_slide_ready_time(slide);
+    const float cx = lw * 0.5f;
+    if (menu.dealer_t >= ready_t && !menu.dealer_exiting) {
+        if (slide < kDealerSlideCount - 1) {
+            const float since = menu.dealer_t - ready_t;
+            const float fade_in = std::clamp(since / 0.45f, 0.0f, 1.0f);
+            const float pulse = 0.55f + 0.45f * std::sin(clock * 3.6f);
+            const Uint8 pa = static_cast<Uint8>(fade_in * pulse * alpha * 245.0f);
+            const float px = def.align2 == 1 ? cx : (end_x2 + 24.0f);
+            const float py = def.align2 == 1 ? (def.y2 + 54.0f) : (def.y2 + 20.0f);
+            draw_diamond(renderer, px, py, 5.5f, 246, 214, 172, pa);
+        } else {
+            const bool can_buy = progress.coins >= kChainPrice;
+            draw_rule(renderer, cx, 858.0f, 320.0f, 206, 176, 134, 175);
+            char status[96]{};
+            if (can_buy) {
+                SDL_snprintf(status, sizeof(status),
+                             "COINS HELD %d    |    CHAIN COST %d    |    SEALS REFILLED",
+                             progress.coins, kChainPrice);
+                draw_serif_centered(renderer, atlas, cx, 874.0f, status, 0.44f, 226, 200, 162, 245,
+                                    2.0f);
+                const SDL_FRect buy_btn = dealer_buy_rect();
+                const SDL_FRect back_btn = dealer_back_rect(true);
+                draw_action_button(renderer, atlas, buy_btn, "BUY CHAIN  -  8 COINS",
+                                   menu.dealer_sel == 0 || point_in_rect(mouse_x, mouse_y, buy_btn),
+                                   false);
+                draw_action_button(
+                    renderer, atlas, back_btn, "BACK TO FLOOR 01",
+                    menu.dealer_sel == 1 || point_in_rect(mouse_x, mouse_y, back_btn), false);
+            } else {
+                SDL_snprintf(status, sizeof(status),
+                             "COINS HELD %d / %d    -    NOT ENOUGH COIN. SCOUR FLOOR 01.",
+                             progress.coins, kChainPrice);
+                draw_serif_centered(renderer, atlas, cx, 874.0f, status, 0.44f, 232, 148, 142, 250,
+                                    2.0f);
+                const SDL_FRect back_btn = dealer_back_rect(false);
+                draw_action_button(
+                    renderer, atlas, back_btn, "BACK TO FLOOR 01",
+                    menu.dealer_sel == 0 || point_in_rect(mouse_x, mouse_y, back_btn), true);
+            }
+        }
+    }
+
+    const float mid = static_cast<float>(kDealerSlideCount - 1) * 0.5f;
+    for (int i = 0; i < kDealerSlideCount; ++i) {
+        const float px = cx + (static_cast<float>(i) - mid) * 28.0f;
+        if (i == slide) {
+            draw_diamond(renderer, px, 1024.0f, 5.0f, 246, 214, 189, ua);
+        } else if (i < slide) {
+            draw_diamond(renderer, px, 1024.0f, 3.0f, 186, 158, 122,
+                         static_cast<Uint8>(alpha * 185.0f));
+        } else {
+            draw_diamond(renderer, px, 1024.0f, 3.0f, 78, 88, 102,
+                         static_cast<Uint8>(alpha * 155.0f));
+        }
+    }
+}
+
 void draw_hjkl_guide(SDL_Renderer* renderer, const Atlas& atlas, const Progress& progress,
                      const MenuState& menu, float clock) {
+    if (progress.floor_num >= 2) {
+        return;
+    }
     const bool learned = progress.step_learned();
     if (learned && menu.step_learned_t <= 0.0f) {
         return;
@@ -3943,6 +4199,127 @@ void draw_hjkl_guide(SDL_Renderer* renderer, const Atlas& atlas, const Progress&
     }
 }
 
+void draw_sever_guide(SDL_Renderer* renderer, const Atlas& atlas, const Progress& progress,
+                      const vim::Parser& parser, const MenuState& menu, float clock) {
+    if (progress.floor_num < 2 || !progress.has_chain) {
+        return;
+    }
+    const bool learned = progress.sever_learned;
+    if (learned && menu.sever_learned_t <= 0.0f) {
+        return;
+    }
+    if (menu.floor_card_t > 0.55f) {
+        return;
+    }
+
+    float alpha = 1.0f;
+    if (menu.floor_card_t > 0.0f) {
+        alpha = 1.0f - (menu.floor_card_t / 0.55f);
+    }
+    if (learned) {
+        alpha = std::min(alpha, std::clamp(menu.sever_learned_t / 0.8f, 0.0f, 1.0f));
+    }
+    alpha = std::clamp(alpha, 0.0f, 1.0f);
+    if (alpha <= 0.01f) {
+        return;
+    }
+
+    const float pw = 760.0f;
+    const float ph = 128.0f;
+    const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
+    const float py = static_cast<float>(kLogicalHeight) - 210.0f;
+    const float cx = px + pw * 0.5f;
+    const Uint8 ua = static_cast<Uint8>(alpha * 255.0f);
+    const bool armed = parser.has_pending();
+    const float pulse = armed ? 0.5f + 0.5f * std::sin(clock * 12.0f) : 0.0f;
+
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer, 9, 13, 19, static_cast<Uint8>(228.0f * alpha));
+    const SDL_FRect fill{px, py, pw, ph};
+    SDL_RenderFillRect(renderer, &fill);
+
+    const Uint8 br = static_cast<Uint8>(168.0f + 78.0f * pulse);
+    const Uint8 bg = static_cast<Uint8>(140.0f + 72.0f * pulse);
+    const Uint8 bb = static_cast<Uint8>(102.0f + 60.0f * pulse);
+    SDL_SetRenderDrawColor(renderer, br, bg, bb, static_cast<Uint8>(215.0f * alpha));
+    SDL_RenderRect(renderer, &fill);
+    draw_diamond(renderer, px + 6.0f, py + 6.0f, 3.5f, 212, 182, 138, ua);
+    draw_diamond(renderer, px + pw - 6.0f, py + 6.0f, 3.5f, 212, 182, 138, ua);
+    draw_diamond(renderer, px + 6.0f, py + ph - 6.0f, 3.5f, 212, 182, 138, ua);
+    draw_diamond(renderer, px + pw - 6.0f, py + ph - 6.0f, 3.5f, 212, 182, 138, ua);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+
+    const char* header = "THE BLACK BRAND  -  SEVER   (PRESS D, THEN DIRECTION)";
+    Uint8 hr = 226;
+    Uint8 hg = 202;
+    Uint8 hb = 172;
+    if (learned) {
+        header = "SEVER LEARNED  -  THE IRON CHAIN ANSWERS";
+        hr = 246;
+        hg = 220;
+        hb = 174;
+    } else if (armed) {
+        header = "CHAIN ARMED  -  STRIKE WITH H / J / K / L";
+        hr = 250;
+        hg = 216;
+        hb = 160;
+    }
+    draw_serif_centered(renderer, atlas, cx, py + 14.0f, header, 0.48f, hr, hg, hb, ua, 2.5f);
+
+    static constexpr std::array<SDL_Scancode, 4> kCodes = {SDL_SCANCODE_H, SDL_SCANCODE_J,
+                                                           SDL_SCANCODE_K, SDL_SCANCODE_L};
+    static constexpr std::array<const char*, 4> kDirs = {"< Left", "v Down", "^ Up", "> Right"};
+    const char* kd = SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_D, SDL_KMOD_NONE, false));
+
+    const float card_w = 164.0f;
+    const float card_h = 56.0f;
+    const float gap = 14.0f;
+    const float start_x = cx - (card_w * 4.0f + gap * 3.0f) * 0.5f;
+    const float row_y = py + 54.0f;
+
+    for (int i = 0; i < 4; ++i) {
+        const float x = start_x + static_cast<float>(i) * (card_w + gap);
+        const SDL_FRect card{x, row_y, card_w, card_h};
+        const SDL_FRect cap{x + 8.0f, row_y + 10.0f, 58.0f, 36.0f};
+        const bool lit = learned || armed;
+
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        if (lit) {
+            SDL_SetRenderDrawColor(renderer, 54, 45, 32, static_cast<Uint8>(228.0f * alpha));
+            SDL_RenderFillRect(renderer, &card);
+            SDL_SetRenderDrawColor(renderer, 236, 200, 146, static_cast<Uint8>(235.0f * alpha));
+            SDL_RenderRect(renderer, &card);
+            SDL_SetRenderDrawColor(renderer, 86, 68, 42, static_cast<Uint8>(240.0f * alpha));
+            SDL_RenderFillRect(renderer, &cap);
+            SDL_SetRenderDrawColor(renderer, 246, 214, 174, ua);
+            SDL_RenderRect(renderer, &cap);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 17, 23, 31, static_cast<Uint8>(218.0f * alpha));
+            SDL_RenderFillRect(renderer, &card);
+            SDL_SetRenderDrawColor(renderer, 74, 86, 102, static_cast<Uint8>(190.0f * alpha));
+            SDL_RenderRect(renderer, &card);
+            SDL_SetRenderDrawColor(renderer, 26, 34, 45, static_cast<Uint8>(235.0f * alpha));
+            SDL_RenderFillRect(renderer, &cap);
+            SDL_SetRenderDrawColor(renderer, 166, 152, 132, static_cast<Uint8>(205.0f * alpha));
+            SDL_RenderRect(renderer, &cap);
+        }
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+
+        const char* kname = SDL_GetKeyName(
+            SDL_GetKeyFromScancode(kCodes[static_cast<std::size_t>(i)], SDL_KMOD_NONE, false));
+        char chord[16]{};
+        SDL_snprintf(chord, sizeof(chord), "%s%s", kd, kname);
+        draw_serif_centered(renderer, atlas, cap.x + cap.w * 0.5f, cap.y + 1.0f, chord, 0.58f,
+                            lit ? static_cast<Uint8>(252) : static_cast<Uint8>(232),
+                            lit ? static_cast<Uint8>(224) : static_cast<Uint8>(210),
+                            lit ? static_cast<Uint8>(182) : static_cast<Uint8>(186), ua, 1.0f);
+        draw_serif(renderer, atlas, x + 74.0f, row_y + 15.0f, kDirs[static_cast<std::size_t>(i)],
+                   0.48f, lit ? static_cast<Uint8>(246) : static_cast<Uint8>(178),
+                   lit ? static_cast<Uint8>(214) : static_cast<Uint8>(188),
+                   lit ? static_cast<Uint8>(176) : static_cast<Uint8>(200), ua, 1.0f);
+    }
+}
+
 bool near_inscription(const Floor& floor, const Hero& hero) {
     for (int dy = -1; dy <= 1; ++dy) {
         for (int dx = -1; dx <= 1; ++dx) {
@@ -3960,24 +4337,44 @@ void draw_inscription_plaque(SDL_Renderer* renderer, const Atlas& atlas, const F
     if (!near_inscription(floor, hero)) {
         return;
     }
-    if (!progress.step_learned() || menu.step_learned_t > 0.0f) {
+    if (progress.floor_num == 1 && (!progress.step_learned() || menu.step_learned_t > 0.0f)) {
         return;
     }
-    const float pw = 680.0f;
+    if (progress.floor_num >= 2 && (!progress.sever_learned || menu.sever_learned_t > 0.0f)) {
+        return;
+    }
+    const float pw = 720.0f;
     const float ph = 136.0f;
     const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
     const float py = static_cast<float>(kLogicalHeight) - 216.0f;
     const float cx = px + pw * 0.5f;
     draw_modal_panel(renderer, px, py, pw, ph);
 
-    draw_serif_centered(renderer, atlas, cx, py + 16.0f, "CARVED INSCRIPTION  -  STEP", 0.50f, 206,
-                        178, 142, 245, 3.5f);
-    draw_rule(renderer, cx, py + 50.0f, 210.0f, 206, 176, 134, 165);
-
     const char* kh = SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_H, SDL_KMOD_NONE, false));
     const char* kj = SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_J, SDL_KMOD_NONE, false));
     const char* kk = SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_K, SDL_KMOD_NONE, false));
     const char* kl = SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_L, SDL_KMOD_NONE, false));
+
+    if (progress.floor_num >= 2) {
+        const char* kd =
+            SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_D, SDL_KMOD_NONE, false));
+        draw_serif_centered(renderer, atlas, cx, py + 16.0f, "CARVED INSCRIPTION  -  SEVER", 0.50f,
+                            206, 178, 142, 245, 3.5f);
+        draw_rule(renderer, cx, py + 50.0f, 210.0f, 206, 176, 134, 165);
+        char keys[128]{};
+        SDL_snprintf(keys, sizeof(keys), "%s + %s / %s / %s / %s   -   Whip the spiked iron chain",
+                     kd, kh, kj, kk, kl);
+        draw_serif_centered(renderer, atlas, cx, py + 62.0f, keys, 0.54f, 246, 214, 189, 255, 1.5f);
+        draw_serif_centered(renderer, atlas, cx, py + 98.0f,
+                            "Time slows while the severing mark waits for a direction.", 0.44f, 174,
+                            184, 196, 225, 1.0f);
+        return;
+    }
+
+    draw_serif_centered(renderer, atlas, cx, py + 16.0f, "CARVED INSCRIPTION  -  STEP", 0.50f, 206,
+                        178, 142, 245, 3.5f);
+    draw_rule(renderer, cx, py + 50.0f, 210.0f, 206, 176, 134, 165);
+
     char keys[128]{};
     SDL_snprintf(keys, sizeof(keys), "%s  Left       %s  Down       %s  Up       %s  Right", kh, kj,
                  kk, kl);
@@ -4133,11 +4530,14 @@ void draw_damage_and_gameover(SDL_Renderer* renderer, const Atlas& atlas, const 
 
         const float cx = static_cast<float>(kLogicalWidth) * 0.5f;
         const float cy = static_cast<float>(kLogicalHeight) * 0.5f;
+        const FloorMeta& fmeta = floor_meta(progress.floor_num);
+        char cleared_hdr[48]{};
+        SDL_snprintf(cleared_hdr, sizeof(cleared_hdr), "%s CLEARED", fmeta.code);
         draw_modal_panel(renderer, cx - 320.0f, cy - 134.0f, 640.0f, 268.0f);
-        draw_serif_centered(renderer, atlas, cx, cy - 104.0f, "FLOOR 01 CLEARED", 0.48f, 206, 178,
-                            142, 235, 5.0f);
-        draw_serif_centered(renderer, atlas, cx, cy - 70.0f, "THE WAKING FLOOR", 0.88f, 246, 214,
-                            189, 255, 4.0f);
+        draw_serif_centered(renderer, atlas, cx, cy - 104.0f, cleared_hdr, 0.48f, 206, 178, 142,
+                            235, 5.0f);
+        draw_serif_centered(renderer, atlas, cx, cy - 70.0f, fmeta.title, 0.88f, 246, 214, 189, 255,
+                            4.0f);
         draw_rule(renderer, cx, cy - 12.0f, 220.0f, 212, 182, 138, 195);
         char stats[96]{};
         SDL_snprintf(stats, sizeof(stats), "Presses %d    |    Coins %d    |    Seals %d/%d",
@@ -4153,7 +4553,7 @@ void draw_damage_and_gameover(SDL_Renderer* renderer, const Atlas& atlas, const 
     }
 }
 
-void draw_floor_card(SDL_Renderer* renderer, const Atlas& atlas, float timer) {
+void draw_floor_card(SDL_Renderer* renderer, const Atlas& atlas, int floor_num, float timer) {
     if (timer <= 0.0f) {
         return;
     }
@@ -4173,9 +4573,9 @@ void draw_floor_card(SDL_Renderer* renderer, const Atlas& atlas, float timer) {
     SDL_RenderFillRect(renderer, &band);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 
-    draw_serif_centered(renderer, atlas, cx, 134.0f, "FLOOR 01", 0.48f, 206, 178, 142, ua, 6.0f);
-    draw_serif_centered(renderer, atlas, cx, 164.0f, "THE WAKING FLOOR", 0.84f, 246, 214, 189, ua,
-                        4.0f);
+    const FloorMeta& fmeta = floor_meta(floor_num);
+    draw_serif_centered(renderer, atlas, cx, 134.0f, fmeta.code, 0.48f, 206, 178, 142, ua, 6.0f);
+    draw_serif_centered(renderer, atlas, cx, 164.0f, fmeta.title, 0.84f, 246, 214, 189, ua, 4.0f);
     draw_rule(renderer, cx, 224.0f, 190.0f, 212, 182, 138,
               static_cast<Uint8>(static_cast<float>(ua) * 0.8f));
 }
@@ -4187,38 +4587,122 @@ void apply_settings(SDL_Window* window, SDL_Renderer* renderer, Audio& audio,
     audio.set_volume(settings.master_volume, settings.sfx_volume);
 }
 
-void start_or_load_slot(int idx, const Floor& floor, const std::filesystem::path& save_dir,
+void open_dealer(MenuState& menu) {
+    menu.dealer_slide = 0;
+    menu.dealer_t = 0.0f;
+    menu.dealer_exit_t = 0.0f;
+    menu.dealer_exiting = false;
+    menu.dealer_sel = 0;
+    menu.cmd_mode = false;
+    menu.cmd_buf.clear();
+    menu.screen = Screen::Dealer;
+}
+
+void leave_dealer_back_to_floor(const Floor& floor, Hero& hero, MenuState& menu) {
+    static constexpr std::array<int, 4> kDx = {0, -1, 1, 0};
+    static constexpr std::array<int, 4> kDy = {1, 0, 0, -1};
+    for (int i = 0; i < 4; ++i) {
+        const int nx = hero.tile_x + kDx[static_cast<std::size_t>(i)];
+        const int ny = hero.tile_y + kDy[static_cast<std::size_t>(i)];
+        if (floor.inside(nx, ny) && floor.is_walkable(nx, ny, true) &&
+            floor.at(nx, ny) != Tile::Exit && floor.at(nx, ny) != Tile::Void) {
+            hero.tile_x = nx;
+            hero.tile_y = ny;
+            hero.from_x = nx;
+            hero.from_y = ny;
+            break;
+        }
+    }
+    hero.moving = false;
+    hero.queued_steps = 0;
+    menu.screen = Screen::Playing;
+}
+
+bool enter_floor(int floor_num, Floor& floor, const std::filesystem::path& save_dir,
+                 std::array<SaveSlot, kSaveSlotCount>& slots, Hero& hero,
+                 std::vector<Thrall>& thralls, std::vector<CoinBurst>& bursts, Progress& progress,
+                 vim::Parser& parser, MenuState& menu) {
+    const FloorMeta& fmeta = floor_meta(floor_num);
+    Floor next{};
+    if (!load_floor(fmeta.path, next)) {
+        std::fprintf(stderr, "could not load %s: %s\n", fmeta.path, SDL_GetError());
+        return false;
+    }
+    floor = std::move(next);
+    const int carry_coins = progress.coins;
+    const bool carry_chain = progress.has_chain;
+    const std::uint8_t carry_step = progress.step_mask;
+    const bool carry_sever = progress.sever_learned;
+    progress = Progress{};
+    progress.floor_num = std::clamp(floor_num, 1, kFloorCount);
+    progress.floor_start_coins = carry_coins;
+    progress.coins = carry_coins;
+    progress.lives = kMaxLives;
+    progress.has_chain = carry_chain;
+    progress.step_mask = carry_step;
+    progress.sever_learned = carry_sever;
+    parser = vim::Parser(abilities_for(progress.has_chain));
+    hero.spawn(floor);
+    thralls = spawn_thralls(floor);
+    bursts.clear();
+    menu.wrong_key_flash = 0.0f;
+    menu.step_learned_t = 0.0f;
+    menu.sever_learned_t = 0.0f;
+    menu.cmd_mode = false;
+    menu.cmd_buf.clear();
+    menu.cmd_msg.clear();
+    menu.cmd_msg_t = 0.0f;
+    menu.gameover_sel = 0;
+    menu.floor_card_t = kFloorCardDuration;
+    menu.screen = Screen::Playing;
+    if (menu.active_slot >= 0) {
+        write_slot(save_dir, menu.active_slot, hero, progress, slots);
+    }
+    return true;
+}
+
+void start_or_load_slot(int idx, Floor& floor, const std::filesystem::path& save_dir,
                         std::array<SaveSlot, kSaveSlotCount>& slots, Settings& settings, Hero& hero,
-                        std::vector<Thrall>& thralls, Progress& progress, vim::Parser& parser,
-                        MenuState& menu) {
+                        std::vector<Thrall>& thralls, std::vector<CoinBurst>& bursts,
+                        Progress& progress, vim::Parser& parser, MenuState& menu) {
     menu.active_slot = idx;
     settings.last_slot = idx;
     save_settings(save_dir, settings);
-    parser = vim::Parser(kAbilityBase);
+    const SaveSlot& slot = slots[static_cast<std::size_t>(idx)];
+    const int target_floor = slot.occupied ? std::clamp(slot.floor_num, 1, kFloorCount) : 1;
+    Floor loaded{};
+    if (load_floor(floor_meta(target_floor).path, loaded)) {
+        floor = std::move(loaded);
+    }
     progress = Progress{};
-    hero.spawn(floor);
-    thralls = spawn_thralls(floor);
+    progress.floor_num = target_floor;
+    bursts.clear();
     menu.wrong_key_flash = 0.0f;
     menu.step_learned_t = 0.0f;
-
-    const SaveSlot& slot = slots[static_cast<std::size_t>(idx)];
+    menu.sever_learned_t = 0.0f;
     menu.cmd_mode = false;
     menu.cmd_buf.clear();
     menu.cmd_msg.clear();
     menu.cmd_msg_t = 0.0f;
     if (slot.occupied) {
+        progress.floor_start_coins = slot.floor_start_coins;
         progress.presses = slot.presses;
         progress.falls = slot.falls;
         progress.lives = std::clamp(slot.lives, 1, kMaxLives);
         progress.coins = slot.coins;
         progress.coin_mask = slot.coin_mask;
         progress.step_mask = slot.step_mask;
-        progress.finished = slot.finished;
+        progress.has_chain = slot.has_chain || target_floor >= 2;
+        progress.sever_learned = slot.sever_learned;
+        progress.finished = slot.finished && target_floor >= kFloorCount;
         progress.dirty = false;
         for (int i = 0; i < kTaskCount; ++i) {
             progress.done[static_cast<std::size_t>(i)] =
                 (slot.done_mask & (1U << static_cast<unsigned>(i))) != 0U;
         }
+        parser = vim::Parser(abilities_for(progress.has_chain));
+        hero.spawn(floor);
+        thralls = spawn_thralls(floor);
         if (floor.inside(slot.hero_x, slot.hero_y) &&
             floor.is_walkable(slot.hero_x, slot.hero_y, false)) {
             hero.tile_x = slot.hero_x;
@@ -4226,9 +4710,18 @@ void start_or_load_slot(int idx, const Floor& floor, const std::filesystem::path
             hero.from_x = slot.hero_x;
             hero.from_y = slot.hero_y;
         }
-        menu.floor_card_t = kFloorCardDuration;
-        menu.screen = Screen::Playing;
+        if (target_floor == 1 &&
+            (slot.finished ||
+             (progress.ready() && floor.at(hero.tile_x, hero.tile_y) == Tile::Exit))) {
+            open_dealer(menu);
+        } else {
+            menu.floor_card_t = kFloorCardDuration;
+            menu.screen = Screen::Playing;
+        }
     } else {
+        parser = vim::Parser(abilities_for(false));
+        hero.spawn(floor);
+        thralls = spawn_thralls(floor);
         write_slot(save_dir, idx, hero, progress, slots);
         progress.dirty = false;
         menu.intro_slide = 0;
@@ -4260,16 +4753,16 @@ bool is_nav_confirm(SDL_Scancode sc) {
     return sc == SDL_SCANCODE_RETURN || sc == SDL_SCANCODE_KP_ENTER || sc == SDL_SCANCODE_SPACE;
 }
 
-void activate_title_item(const Floor& floor, const std::filesystem::path& save_dir,
+void activate_title_item(Floor& floor, const std::filesystem::path& save_dir,
                          std::array<SaveSlot, kSaveSlotCount>& slots, Settings& settings,
-                         Hero& hero, std::vector<Thrall>& thralls, Progress& progress,
-                         vim::Parser& parser, MenuState& menu, bool& running) {
+                         Hero& hero, std::vector<Thrall>& thralls, std::vector<CoinBurst>& bursts,
+                         Progress& progress, vim::Parser& parser, MenuState& menu, bool& running) {
     const std::string_view chosen(title_item_label(slots, menu.title_sel));
     if (chosen == "CONTINUE") {
         const int idx = find_continue_slot(slots, settings.last_slot);
         if (idx >= 0) {
-            start_or_load_slot(idx, floor, save_dir, slots, settings, hero, thralls, progress,
-                               parser, menu);
+            start_or_load_slot(idx, floor, save_dir, slots, settings, hero, thralls, bursts,
+                               progress, parser, menu);
         }
     } else if (chosen == "NEW GAME") {
         menu.confirm_delete = false;
@@ -4287,10 +4780,19 @@ void restart_after_death(const Floor& floor, const std::filesystem::path& save_d
                          std::array<SaveSlot, kSaveSlotCount>& slots, Hero& hero,
                          std::vector<Thrall>& thralls, Progress& progress, vim::Parser& parser,
                          MenuState& menu) {
+    const int cur_floor = progress.floor_num;
+    const int start_coins = progress.floor_start_coins;
+    const bool keep_chain = progress.has_chain;
     const std::uint8_t learned = progress.step_mask;
+    const bool sever = progress.sever_learned;
     progress = Progress{};
+    progress.floor_num = cur_floor;
+    progress.floor_start_coins = start_coins;
+    progress.coins = start_coins;
+    progress.has_chain = keep_chain;
     progress.step_mask = learned;
-    parser = vim::Parser(kAbilityBase);
+    progress.sever_learned = sever;
+    parser = vim::Parser(abilities_for(progress.has_chain));
     hero.spawn(floor);
     thralls = spawn_thralls(floor);
     menu.cmd_mode = false;
@@ -4306,19 +4808,13 @@ void restart_after_death(const Floor& floor, const std::filesystem::path& save_d
 
 void activate_pause_item(const Floor& floor, const std::filesystem::path& save_dir,
                          std::array<SaveSlot, kSaveSlotCount>& slots, Hero& hero,
-                         std::vector<Thrall>& thralls, Progress& progress, vim::Parser& parser,
-                         MenuState& menu, bool& running) {
+                         std::vector<Thrall>& thralls, std::vector<CoinBurst>& bursts,
+                         Progress& progress, vim::Parser& parser, MenuState& menu, bool& running) {
     if (menu.pause_sel == 0) {
         menu.screen = Screen::Playing;
     } else if (menu.pause_sel == 1) {
-        progress = Progress{};
-        parser = vim::Parser(kAbilityBase);
-        hero.spawn(floor);
-        thralls = spawn_thralls(floor);
-        if (menu.active_slot >= 0) {
-            write_slot(save_dir, menu.active_slot, hero, progress, slots);
-        }
-        menu.floor_card_t = kFloorCardDuration;
+        bursts.clear();
+        restart_after_death(floor, save_dir, slots, hero, thralls, progress, parser, menu);
         menu.screen = Screen::Playing;
     } else if (menu.pause_sel == 2) {
         menu.settings_sel = 0;
@@ -4411,7 +4907,7 @@ int main(int argc, char** argv) {
     audio.init();
     audio.set_volume(settings.master_volume, settings.sfx_volume);
     Progress progress{};
-    vim::Parser parser(kAbilityBase);
+    vim::Parser parser(abilities_for(progress.has_chain));
     Lighting lighting{};
     std::vector<Sprite> sprites;
     std::vector<CoinBurst> bursts;
@@ -4639,6 +5135,62 @@ int main(int argc, char** argv) {
                 t2.state_t = kThrallDeathFrameDur * 2.15f;
                 thralls.push_back(t2);
                 freeze_combat_preview = true;
+            } else if (arg == "dealer1") {
+                menu.screen = Screen::Dealer;
+                menu.dealer_slide = 0;
+                menu.dealer_t = dealer_slide_ready_time(0) + 0.6f;
+                progress.coins = 11;
+            } else if (arg == "dealer2") {
+                menu.screen = Screen::Dealer;
+                menu.dealer_slide = kDealerSlideCount - 1;
+                menu.dealer_t = dealer_slide_ready_time(kDealerSlideCount - 1) + 0.6f;
+                menu.dealer_sel = 0;
+                progress.coins = 11;
+            } else if (arg == "dealer_mid") {
+                menu.screen = Screen::Dealer;
+                menu.dealer_slide = 2;
+                menu.dealer_t = dealer_slide_ready_time(2) + 0.6f;
+                progress.coins = 11;
+            } else if (arg == "dealer_poor") {
+                menu.screen = Screen::Dealer;
+                menu.dealer_slide = kDealerSlideCount - 1;
+                menu.dealer_t = dealer_slide_ready_time(kDealerSlideCount - 1) + 0.6f;
+                menu.dealer_sel = 0;
+                progress.coins = 4;
+            } else if (arg == "floor2") {
+                progress.coins = 3;
+                progress.has_chain = true;
+                progress.step_mask = 0x0FU;
+                enter_floor(2, floor, save_dir, slots, hero, thralls, bursts, progress, parser,
+                            menu);
+                menu.floor_card_t = 0.0f;
+            } else if (arg == "floor2_combat") {
+                progress.coins = 5;
+                progress.has_chain = true;
+                progress.step_mask = 0x0FU;
+                progress.sever_learned = true;
+                enter_floor(2, floor, save_dir, slots, hero, thralls, bursts, progress, parser,
+                            menu);
+                menu.floor_card_t = 0.0f;
+                progress.lives = 4;
+                hero.tile_x = 81;
+                hero.tile_y = 13;
+                hero.from_x = 81;
+                hero.from_y = 13;
+                hero.facing = kDirE;
+                hero.attacking = true;
+                hero.attack_t = kHeroAttackFrameDur * 2.25f;
+                hero.attack_id = 1;
+                if (!thralls.empty()) {
+                    thralls[0].x = 82.8f;
+                    thralls[0].y = 13.0f;
+                    thralls[0].facing = kDirW;
+                    thralls[0].hp = 1;
+                    thralls[0].state = ThrallState::Attack;
+                    thralls[0].state_t = kThrallAttackFrameDur * 2.15f;
+                    thralls[0].hit_flash_t = 0.14f;
+                }
+                freeze_combat_preview = true;
             }
         }
     }
@@ -4692,6 +5244,19 @@ int main(int argc, char** argv) {
                 }
             }
         }
+        if (menu.screen == Screen::Dealer) {
+            menu.dealer_t += clamped_dt;
+            if (menu.dealer_exiting) {
+                menu.dealer_exit_t += clamped_dt;
+                if (menu.dealer_exit_t >= kIntroFadeOut) {
+                    menu.dealer_exiting = false;
+                    menu.dealer_exit_t = 0.0f;
+                    menu.dealer_slide = std::min(menu.dealer_slide + 1, kDealerSlideCount - 1);
+                    menu.dealer_t = 0.0f;
+                    menu.dealer_sel = 0;
+                }
+            }
+        }
         if (menu.screen == Screen::Playing) {
             if (menu.floor_card_t > 0.0f) {
                 menu.floor_card_t = std::max(0.0f, menu.floor_card_t - clamped_dt);
@@ -4701,6 +5266,9 @@ int main(int argc, char** argv) {
             }
             if (menu.step_learned_t > 0.0f) {
                 menu.step_learned_t = std::max(0.0f, menu.step_learned_t - clamped_dt);
+            }
+            if (menu.sever_learned_t > 0.0f) {
+                menu.sever_learned_t = std::max(0.0f, menu.sever_learned_t - clamped_dt);
             }
             if (menu.cmd_msg_t > 0.0f) {
                 menu.cmd_msg_t = std::max(0.0f, menu.cmd_msg_t - clamped_dt);
@@ -4769,6 +5337,15 @@ int main(int argc, char** argv) {
                                 break;
                             }
                         }
+                    } else if (menu.screen == Screen::Dealer &&
+                               menu.dealer_slide == kDealerSlideCount - 1 &&
+                               menu.dealer_t >= dealer_slide_ready_time(kDealerSlideCount - 1)) {
+                        const bool can_buy = progress.coins >= kChainPrice;
+                        if (can_buy && point_in_rect(mouse_x, mouse_y, dealer_buy_rect())) {
+                            menu.dealer_sel = 0;
+                        } else if (point_in_rect(mouse_x, mouse_y, dealer_back_rect(can_buy))) {
+                            menu.dealer_sel = can_buy ? 1 : 0;
+                        }
                     } else if (menu.screen == Screen::Pause) {
                         for (int i = 0; i < 5; ++i) {
                             if (point_in_rect(mouse_x, mouse_y, pause_row_rect(i))) {
@@ -4805,13 +5382,41 @@ int main(int argc, char** argv) {
                             menu.intro_exit_t = 0.0f;
                         }
                     }
+                } else if (menu.screen == Screen::Dealer) {
+                    if (!menu.dealer_exiting) {
+                        const float ready_t = dealer_slide_ready_time(menu.dealer_slide);
+                        if (menu.dealer_t < ready_t) {
+                            menu.dealer_t = ready_t;
+                        } else if (menu.dealer_slide < kDealerSlideCount - 1) {
+                            menu.dealer_exiting = true;
+                            menu.dealer_exit_t = 0.0f;
+                        } else {
+                            const bool can_buy = progress.coins >= kChainPrice;
+                            if (can_buy && point_in_rect(mouse_x, mouse_y, dealer_buy_rect())) {
+                                progress.coins -= kChainPrice;
+                                progress.has_chain = true;
+                                audio.play_coin_pickup();
+                                audio.play_chain_whip();
+                                enter_floor(2, floor, save_dir, slots, hero, thralls, bursts,
+                                            progress, parser, menu);
+                                cam_x = target_cam_x(floor, hero);
+                                cam_y = target_cam_y(floor, hero);
+                            } else if (point_in_rect(mouse_x, mouse_y, dealer_back_rect(can_buy))) {
+                                leave_dealer_back_to_floor(floor, hero, menu);
+                                cam_x = target_cam_x(floor, hero);
+                                cam_y = target_cam_y(floor, hero);
+                            }
+                        }
+                    }
                 } else if (menu.screen == Screen::Title) {
                     const int count = title_item_count(slots);
                     for (int i = 0; i < count; ++i) {
                         if (point_in_rect(mouse_x, mouse_y, title_row_rect(count, i))) {
                             menu.title_sel = i;
                             activate_title_item(floor, save_dir, slots, settings, hero, thralls,
-                                                progress, parser, menu, running);
+                                                bursts, progress, parser, menu, running);
+                            cam_x = target_cam_x(floor, hero);
+                            cam_y = target_cam_y(floor, hero);
                             break;
                         }
                     }
@@ -4841,7 +5446,9 @@ int main(int argc, char** argv) {
                             if (point_in_rect(mouse_x, mouse_y, slot_card_rect(i))) {
                                 menu.slot_sel = i;
                                 start_or_load_slot(i, floor, save_dir, slots, settings, hero,
-                                                   thralls, progress, parser, menu);
+                                                   thralls, bursts, progress, parser, menu);
+                                cam_x = target_cam_x(floor, hero);
+                                cam_y = target_cam_y(floor, hero);
                                 break;
                             }
                         }
@@ -4891,8 +5498,8 @@ int main(int argc, char** argv) {
                     for (int i = 0; i < 5; ++i) {
                         if (point_in_rect(mouse_x, mouse_y, pause_row_rect(i))) {
                             menu.pause_sel = i;
-                            activate_pause_item(floor, save_dir, slots, hero, thralls, progress,
-                                                parser, menu, running);
+                            activate_pause_item(floor, save_dir, slots, hero, thralls, bursts,
+                                                progress, parser, menu, running);
                             break;
                         }
                     }
@@ -4964,6 +5571,44 @@ int main(int argc, char** argv) {
                 continue;
             }
 
+            if (menu.screen == Screen::Dealer) {
+                if (sc == SDL_SCANCODE_ESCAPE) {
+                    leave_dealer_back_to_floor(floor, hero, menu);
+                    cam_x = target_cam_x(floor, hero);
+                    cam_y = target_cam_y(floor, hero);
+                } else if (!menu.dealer_exiting) {
+                    const float ready_t = dealer_slide_ready_time(menu.dealer_slide);
+                    if (menu.dealer_t < ready_t) {
+                        menu.dealer_t = ready_t;
+                    } else if (menu.dealer_slide < kDealerSlideCount - 1) {
+                        menu.dealer_exiting = true;
+                        menu.dealer_exit_t = 0.0f;
+                    } else {
+                        const bool can_buy = progress.coins >= kChainPrice;
+                        if (can_buy && (is_nav_left(sc) || is_nav_right(sc) || is_nav_up(sc) ||
+                                        is_nav_down(sc))) {
+                            menu.dealer_sel = 1 - menu.dealer_sel;
+                        } else if (is_nav_confirm(sc)) {
+                            if (can_buy && menu.dealer_sel == 0) {
+                                progress.coins -= kChainPrice;
+                                progress.has_chain = true;
+                                audio.play_coin_pickup();
+                                audio.play_chain_whip();
+                                enter_floor(2, floor, save_dir, slots, hero, thralls, bursts,
+                                            progress, parser, menu);
+                                cam_x = target_cam_x(floor, hero);
+                                cam_y = target_cam_y(floor, hero);
+                            } else {
+                                leave_dealer_back_to_floor(floor, hero, menu);
+                                cam_x = target_cam_x(floor, hero);
+                                cam_y = target_cam_y(floor, hero);
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+
             if (menu.screen == Screen::Title) {
                 const int count = title_item_count(slots);
                 if (is_nav_down(sc)) {
@@ -4971,8 +5616,10 @@ int main(int argc, char** argv) {
                 } else if (is_nav_up(sc)) {
                     menu.title_sel = (menu.title_sel + count - 1) % count;
                 } else if (is_nav_confirm(sc)) {
-                    activate_title_item(floor, save_dir, slots, settings, hero, thralls, progress,
-                                        parser, menu, running);
+                    activate_title_item(floor, save_dir, slots, settings, hero, thralls, bursts,
+                                        progress, parser, menu, running);
+                    cam_x = target_cam_x(floor, hero);
+                    cam_y = target_cam_y(floor, hero);
                 }
                 continue;
             }
@@ -5003,7 +5650,9 @@ int main(int argc, char** argv) {
                     menu.confirm_delete = true;
                 } else if (is_nav_confirm(sc)) {
                     start_or_load_slot(menu.slot_sel, floor, save_dir, slots, settings, hero,
-                                       thralls, progress, parser, menu);
+                                       thralls, bursts, progress, parser, menu);
+                    cam_x = target_cam_x(floor, hero);
+                    cam_y = target_cam_y(floor, hero);
                 }
                 continue;
             }
@@ -5051,8 +5700,8 @@ int main(int argc, char** argv) {
                 } else if (sc == SDL_SCANCODE_ESCAPE) {
                     menu.screen = Screen::Playing;
                 } else if (is_nav_confirm(sc)) {
-                    activate_pause_item(floor, save_dir, slots, hero, thralls, progress, parser,
-                                        menu, running);
+                    activate_pause_item(floor, save_dir, slots, hero, thralls, bursts, progress,
+                                        parser, menu, running);
                 }
                 continue;
             }
@@ -5182,7 +5831,7 @@ int main(int argc, char** argv) {
             }
             if (sc == SDL_SCANCODE_SPACE) {
                 freeze_combat_preview = false;
-                if (!hero.attacking) {
+                if (progress.has_chain && !hero.attacking) {
                     ++progress.presses;
                     progress.dirty = true;
                     hero.start_attack(hero.facing);
@@ -5231,6 +5880,14 @@ int main(int argc, char** argv) {
                 hero.execute(res.command, floor, progress.gate_timer > 0.0f);
                 if (!was_attacking && hero.attacking) {
                     audio.play_chain_whip();
+                    if (res.command.op == vim::Operator::Delete && !progress.sever_learned) {
+                        progress.sever_learned = true;
+                        menu.sever_learned_t = 2.4f;
+                        if (settings.auto_save && menu.active_slot >= 0) {
+                            write_slot(save_dir, menu.active_slot, hero, progress, slots);
+                            progress.dirty = false;
+                        }
+                    }
                 }
                 if (hero.stepped) {
                     hero.stepped = false;
@@ -5313,15 +5970,23 @@ int main(int argc, char** argv) {
                     } else if (here == Tile::Exit) {
                         if (progress.ready()) {
                             progress.complete(kTaskCount);
-                            progress.finished = true;
-                            menu.gameover_sel = 0;
-                            menu.cmd_mode = false;
-                            menu.cmd_buf.clear();
                             hero.moving = false;
                             hero.queued_steps = 0;
-                            if (settings.auto_save && menu.active_slot >= 0) {
-                                write_slot(save_dir, menu.active_slot, hero, progress, slots);
-                                progress.dirty = false;
+                            if (progress.floor_num == 1) {
+                                open_dealer(menu);
+                                if (settings.auto_save && menu.active_slot >= 0) {
+                                    write_slot(save_dir, menu.active_slot, hero, progress, slots);
+                                    progress.dirty = false;
+                                }
+                            } else {
+                                progress.finished = true;
+                                menu.gameover_sel = 0;
+                                menu.cmd_mode = false;
+                                menu.cmd_buf.clear();
+                                if (settings.auto_save && menu.active_slot >= 0) {
+                                    write_slot(save_dir, menu.active_slot, hero, progress, slots);
+                                    progress.dirty = false;
+                                }
                             }
                         } else if (hero.arrived) {
                             char msg[64]{};
@@ -5379,8 +6044,9 @@ int main(int argc, char** argv) {
             draw_ui(renderer, atlas, floor, hero, progress, parser, menu.cmd_mode, menu.cmd_buf,
                     menu.cmd_msg, menu.cmd_msg_t, menu.cmd_msg_warn, clock);
             if (menu.screen == Screen::Playing) {
-                draw_floor_card(renderer, atlas, menu.floor_card_t);
+                draw_floor_card(renderer, atlas, progress.floor_num, menu.floor_card_t);
                 draw_hjkl_guide(renderer, atlas, progress, menu, clock);
+                draw_sever_guide(renderer, atlas, progress, parser, menu, clock);
                 draw_inscription_plaque(renderer, atlas, floor, hero, progress, menu);
                 draw_damage_and_gameover(renderer, atlas, progress, menu, mouse_x, mouse_y);
             }
@@ -5395,13 +6061,15 @@ int main(int argc, char** argv) {
             draw_slots_screen(renderer, atlas, menu, slots, mouse_x, mouse_y, clock);
         } else if (menu.screen == Screen::Intro) {
             draw_intro_screen(renderer, atlas, menu, clock);
+        } else if (menu.screen == Screen::Dealer) {
+            draw_dealer_screen(renderer, atlas, progress, menu, mouse_x, mouse_y, clock);
         } else if (menu.screen == Screen::Settings) {
             if (menu.settings_return != Screen::Pause) {
                 draw_title_backdrop(renderer, atlas, clock);
             }
             draw_settings_screen(renderer, atlas, menu, settings);
         } else if (menu.screen == Screen::Pause) {
-            draw_pause_screen(renderer, atlas, menu, clock);
+            draw_pause_screen(renderer, atlas, progress.floor_num, menu, clock);
         }
 
         SDL_SetRenderLogicalPresentation(renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
