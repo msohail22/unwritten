@@ -9,13 +9,13 @@ comments:
     tokei src tests --output json | jq -e '[.[] | select(type == "object") | .comments // 0] | add == 0'
 
 tidy: build
-    clang-tidy -p build src/*.cpp tests/*.cpp
+    clang-tidy -p build $(fd -e cpp . src tests)
 
 format:
-    clang-format -i src/*.cpp src/*.hpp tests/*.cpp
+    clang-format -i $(fd -e cpp -e hpp . src tests)
 
 format-check:
-    clang-format --dry-run --Werror src/*.cpp src/*.hpp tests/*.cpp
+    clang-format --dry-run --Werror $(fd -e cpp -e hpp . src tests)
 
 check: test comments format-check tidy
 

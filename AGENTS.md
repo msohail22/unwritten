@@ -4,10 +4,63 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Status
 
-The project builds and runs, but it is still only `Hello, world!`. `CMakeLists.txt` and
-`src/main.cpp` exist, and all four dependencies build and link; no game code does. Everything below under
-"What the game is" is the agreed design, not code that exists. When you add the first
-game system, update this file with the real layout.
+Floor 1 plays end to end: menus, intro, save slots, the `hjkl` parser, lighting, combat
+against thralls, the Iron Seals HUD and the exit. Everything below under "What the game
+is" that is not in Floor 1 is still the agreed design, not code that exists.
+
+## Layout
+
+Split out of one 5425-line `main.cpp` on 2026-12-20. Every file below is a move of code
+that already worked, not a rewrite.
+
+```
+src/
+  main.cpp          SDL init, the frame loop, event handling, shutdown
+  toggles.*         the three debug switches (F1 greyscale, F2 panel, M minimap)
+  core/             no SDL, no ImGui - unit testable
+    config.hpp      every tunable number and name, in one table
+    floor.*         Tile, Prop, Floor, parse_floor(text)
+    progress.hpp    Progress, CoinBurst
+    hero.hpp        Hero: the player's tile, step queue and attack
+  sys/              the machine: files, disk, device
+    assets.*        asset_path, load_floor from disk
+    audio.hpp       SoundClip, Audio
+    save.*          Settings, SaveSlot, atomic slot writes
+    input.*         scancode -> vim::Key, menu navigation, mouse mapping
+  game/
+    thrall.*        enemy state machine and the hero's hitbox
+  render/
+    atlas.*         Sheet ids, texture loading, shade and blit
+    camera.*        target_cam_x / target_cam_y / tile_rect
+    terrain.*       which wall tile grows a torch, pilaster, alcove, arch
+    lighting.*      the per-tile light and warmth grid
+    world.*         Sprite, the floor/decal/overlay/sprite/light passes
+    text.*          bitmap font, serif font, diamonds, rules, modal panels
+  ui/
+    screen_state.hpp  Screen enum and MenuState, shared by hud and menu
+    hud.*           in-game HUD, Iron Seals, plaques, game over
+    menu.*          splash, title, slots, settings, pause, intro
+    panel.*         the ImGui debug panel - the only file that includes ImGui
+tests/
+  vim_parser_test.cpp
+  floor_test.cpp
+```
+
+### The build enforces the boundary
+
+`unwritten_core` links no SDL and no ImGui. If `core/` or the parser ever includes
+`<SDL3/SDL.h>`, the build fails. That is the check: the rule is not a comment, and not a
+convention anyone has to remember.
+
+| Target | Holds | Links |
+|---|---|---|
+| `unwritten_core` | `vim_parser`, `core/` | nothing |
+| `unwritten_game` | `sys/`, `game/`, `render/`, `ui/` | `unwritten_core`, SDL3, ImGui |
+| `unwritten` | `main.cpp` | `unwritten_game`, Box2D, Tracy |
+| `vim_parser_tests`, `floor_tests` | `tests/` | `unwritten_core` |
+
+Everything that is not `main.cpp` lives in `namespace uw`. `main.cpp` opens with
+`using namespace uw;` because it is the application, not a library.
 
 **`docs/requirements.md` is the source of truth for platforms, budgets and scope.** Read it
 before proposing any feature. The headlines are repeated here because they constrain every
@@ -142,12 +195,25 @@ cmake --build build            # build
 cmake --build build --target clean
 ```
 
+A `justfile` exists. Prefer it.
+
+| Recipe | What it does |
+|---|---|
+| `just build` | configure if needed, then build |
+| `just test` | build, then `ctest` |
+| `just comments` | fails if `tokei` finds a comment line in `src/` or `tests/` |
+| `just format-check` | `clang-format --dry-run --Werror` over every `.cpp` and `.hpp` |
+| `just tidy` | `clang-tidy -p build` over every `.cpp` |
+| `just check` | all four gates, in that order |
+| `just play` | launch the built game on its own Hyprland workspace |
+
 `build/` is gitignored and fully regenerable. Never commit it, and never configure in the
 source tree. `CMAKE_EXPORT_COMPILE_COMMANDS` is on, so `build/compile_commands.json`
 exists for clangd and clang-tidy.
 
-No test framework is wired up yet. If a `justfile` is added later, prefer `just` over raw
-cmake and document the recipes here.
+Tests are plain `assert` programs run by CTest, with no framework. A new test is one
+`.cpp` in `tests/`, one `add_executable` and one `add_test`. It may link `unwritten_core`
+only; if a test needs SDL, the code under test is in the wrong library.
 
 ## Design notes that span files
 
