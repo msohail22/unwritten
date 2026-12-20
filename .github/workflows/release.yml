@@ -1,0 +1,171 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build clang rpm file desktop-file-utils \
+            libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
+            libxfixes-dev libxss-dev libgl1-mesa-dev libegl1-mesa-dev \
+            libasound2-dev libpulse-dev libudev-dev libdbus-1-dev
+
+      - name: Check the tag matches the project version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(grep -oP 'project\(unwritten VERSION \K[0-9.]+' CMakeLists.txt)
+          test "$tag" = "$version" || {
+            echo "tag $tag does not match project version $version"
+            exit 1
+          }
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_INSTALL_PREFIX=/usr
+
+      - name: Verify SDL found Wayland and X11
+        run: |
+          config=$(find build/_deps/sdl3-build -name SDL_build_config.h | head -1)
+          grep -q '^#define SDL_VIDEO_DRIVER_WAYLAND 1' "$config"
+          grep -q '^#define SDL_VIDEO_DRIVER_X11 1' "$config"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package
+        working-directory: build
+        run: cpack -G "TGZ;DEB;RPM"
+
+      - name: Build the AppImage
+        run: |
+          DESTDIR=AppDir cmake --install build
+          curl -fsSL -o linuxdeploy \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          chmod +x linuxdeploy
+          ./linuxdeploy --appimage-extract-and-run \
+            --appdir AppDir \
+            --desktop-file AppDir/usr/share/applications/unwritten.desktop \
+            --output appimage
+          mv Unwritten*.AppImage "build/unwritten-${GITHUB_REF_NAME#v}-x86_64.AppImage"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            build/*.tar.gz
+            build/*.deb
+            build/*.rpm
+            build/*.AppImage
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: pacman -Syu --noconfirm cmake ninja clang git
+
+      - name: Build the package
+        run: |
+          useradd -m builder
+          cp packaging/PKGBUILD /home/builder/PKGBUILD
+          sed -i "s/^pkgver=.*/pkgver=${GITHUB_REF_NAME#v}/" /home/builder/PKGBUILD
+          chown -R builder:builder /home/builder
+          su builder -c 'cd /home/builder && makepkg --noconfirm --syncdeps'
+          mkdir -p out && cp /home/builder/*.pkg.tar.zst out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch
+          path: out/*.pkg.tar.zst
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        working-directory: build
+        run: cpack -G "ZIP;NSIS" -C Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            build/*.zip
+            build/*.exe
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package
+        working-directory: build
+        run: cpack -G DragNDrop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: build/*.dmg
+
+  release:
+    needs: [linux, arch, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            $(find dist -type f | sort)

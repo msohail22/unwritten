@@ -11,7 +11,11 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "" FORCE)
 endif()
 
-set(UNWRITTEN_WARNINGS -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+if(MSVC)
+    set(UNWRITTEN_WARNINGS /W4 /WX /permissive-)
+else()
+    set(UNWRITTEN_WARNINGS -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
 
 option(UNWRITTEN_PROFILE "Build with the Tracy profiler switched on" OFF)
 set(TRACY_ENABLE ${UNWRITTEN_PROFILE} CACHE BOOL "" FORCE)
@@ -25,10 +29,10 @@ foreach(opt IN ITEMS SDL_STATIC SDL_WAYLAND SDL_X11 TRACY_ON_DEMAND)
 endforeach()
 
 include(FetchContent)
-FetchContent_Declare(SDL3  GIT_REPOSITORY https://github.com/libsdl-org/SDL.git  GIT_TAG release-3.4.22 GIT_SHALLOW TRUE)
-FetchContent_Declare(box2d GIT_REPOSITORY https://github.com/erincatto/box2d.git GIT_TAG v3.2.0         GIT_SHALLOW TRUE)
-FetchContent_Declare(tracy GIT_REPOSITORY https://github.com/wolfpld/tracy.git   GIT_TAG v0.15.0        GIT_SHALLOW TRUE)
-FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui.git   GIT_TAG v1.93.1        GIT_SHALLOW TRUE)
+FetchContent_Declare(SDL3  GIT_REPOSITORY https://github.com/libsdl-org/SDL.git  GIT_TAG release-3.4.22 GIT_SHALLOW TRUE EXCLUDE_FROM_ALL)
+FetchContent_Declare(box2d GIT_REPOSITORY https://github.com/erincatto/box2d.git GIT_TAG v3.2.0         GIT_SHALLOW TRUE EXCLUDE_FROM_ALL)
+FetchContent_Declare(tracy GIT_REPOSITORY https://github.com/wolfpld/tracy.git   GIT_TAG v0.15.0        GIT_SHALLOW TRUE EXCLUDE_FROM_ALL)
+FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui.git   GIT_TAG v1.93.1        GIT_SHALLOW TRUE EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(SDL3 box2d tracy imgui)
 
 add_library(imgui STATIC
@@ -77,7 +81,7 @@ add_library(unwritten_game STATIC
 target_compile_options(unwritten_game PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(unwritten_game PUBLIC unwritten_core SDL3::SDL3-static imgui)
 
-add_executable(unwritten
+add_executable(unwritten WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/app/boot.cpp
     src/app/events.cpp
@@ -99,6 +103,61 @@ add_executable(floor_tests tests/floor_test.cpp)
 target_compile_options(floor_tests PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(floor_tests PRIVATE unwritten_core)
 
+foreach(target IN ITEMS vim_parser_tests floor_tests)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /UNDEBUG)
+    else()
+        target_compile_options(${target} PRIVATE -UNDEBUG)
+    endif()
+endforeach()
+
 enable_testing()
 add_test(NAME vim_parser COMMAND vim_parser_tests)
 add_test(NAME floor COMMAND floor_tests)
+
+if(APPLE)
+    set_target_properties(unwritten PROPERTIES
+        MACOSX_BUNDLE_BUNDLE_NAME "Unwritten"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.msohail22.unwritten"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+    )
+    set(UNWRITTEN_DATA_DEST "unwritten.app/Contents/Resources")
+    install(TARGETS unwritten BUNDLE DESTINATION ".")
+else()
+    set(UNWRITTEN_DATA_DEST "share/unwritten")
+    install(TARGETS unwritten RUNTIME DESTINATION bin)
+endif()
+
+install(DIRECTORY assets DESTINATION "${UNWRITTEN_DATA_DEST}")
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    install(FILES packaging/unwritten.desktop DESTINATION share/applications)
+endif()
+
+set(CPACK_PACKAGE_NAME "unwritten")
+set(CPACK_PACKAGE_VENDOR "Mohammed Sohail")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "A dark-fantasy game that teaches Vim motions")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/msohail22/unwritten")
+set(CPACK_PACKAGE_FILE_NAME "unwritten-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+set(CPACK_PACKAGE_INSTALL_DIRECTORY "Unwritten")
+set(CPACK_STRIP_FILES ON)
+set(CPACK_VERBATIM_VARIABLES ON)
+
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Mohammed Sohail")
+set(CPACK_DEBIAN_PACKAGE_SECTION "games")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+
+set(CPACK_RPM_PACKAGE_LICENSE "Proprietary")
+set(CPACK_RPM_PACKAGE_GROUP "Amusements/Games")
+set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
+    "/usr/share/applications"
+)
+
+set(CPACK_NSIS_PACKAGE_NAME "Unwritten")
+set(CPACK_NSIS_DISPLAY_NAME "Unwritten")
+set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+
+set(CPACK_DMG_VOLUME_NAME "Unwritten")
+
+include(CPack)
