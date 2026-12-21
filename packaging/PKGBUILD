@@ -1,12 +1,13 @@
 pkgname=unwritten
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc="A dark-fantasy game that teaches Vim motions"
 arch=('x86_64')
 url="https://github.com/msohail22/unwritten"
 license=('custom')
-depends=('wayland' 'libx11' 'libxext' 'libxrandr' 'libxcursor' 'libxi' 'mesa')
-makedepends=('cmake' 'ninja' 'clang' 'git')
+depends=('wayland' 'libx11' 'libxext' 'libxrandr' 'libxcursor' 'libxi' 'libxkbcommon' 'mesa' 'hicolor-icon-theme')
+makedepends=('cmake' 'ninja' 'clang' 'git' 'wayland-protocols' 'libdecor' 'libxfixes' 'libxss' 'libxtst' 'alsa-lib' 'libpulse' 'pipewire' 'dbus')
+options=('!debug' '!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 

@@ -3,7 +3,6 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
-#include <cstdio>
 #include <cstdlib>
 
 namespace uw {
@@ -23,13 +22,7 @@ bool write_text_atomic(const std::filesystem::path& target, const std::string& c
     std::filesystem::create_directories(target.parent_path(), ec);
     std::filesystem::path tmp = target;
     tmp += ".tmp";
-    std::FILE* fp = std::fopen(tmp.string().c_str(), "wb");
-    if (fp == nullptr) {
-        return false;
-    }
-    const std::size_t written = std::fwrite(content.data(), 1, content.size(), fp);
-    const int closed = std::fclose(fp);
-    if (written != content.size() || closed != 0) {
+    if (!SDL_SaveFile(tmp.string().c_str(), content.data(), content.size())) {
         std::filesystem::remove(tmp, ec);
         return false;
     }

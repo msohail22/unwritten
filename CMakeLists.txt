@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(unwritten VERSION 0.1.1 LANGUAGES C CXX)
+project(unwritten VERSION 0.1.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -129,10 +129,14 @@ else()
     install(TARGETS unwritten RUNTIME DESTINATION bin)
 endif()
 
-install(DIRECTORY assets DESTINATION "${UNWRITTEN_DATA_DEST}")
+install(DIRECTORY assets DESTINATION "${UNWRITTEN_DATA_DEST}"
+    PATTERN "raw" EXCLUDE
+    PATTERN "placeholder" EXCLUDE
+)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     install(FILES packaging/unwritten.desktop DESTINATION share/applications)
+    install(FILES packaging/unwritten.png DESTINATION share/icons/hicolor/256x256/apps)
 endif()
 
 set(CPACK_PACKAGE_NAME "unwritten")
@@ -152,6 +156,10 @@ set(CPACK_RPM_PACKAGE_LICENSE "Proprietary")
 set(CPACK_RPM_PACKAGE_GROUP "Amusements/Games")
 set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
     "/usr/share/applications"
+    "/usr/share/icons"
+    "/usr/share/icons/hicolor"
+    "/usr/share/icons/hicolor/256x256"
+    "/usr/share/icons/hicolor/256x256/apps"
 )
 
 set(CPACK_NSIS_PACKAGE_NAME "Unwritten")

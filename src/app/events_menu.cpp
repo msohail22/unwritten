@@ -5,6 +5,8 @@
 #include "sys/input.hpp"
 #include "ui/menu.hpp"
 
+#include <algorithm>
+
 namespace uw {
 
 void App::handle_key(const SDL_Event& event) {

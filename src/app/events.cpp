@@ -7,6 +7,9 @@
 
 #include <imgui_impl_sdl3.h>
 
+#include <algorithm>
+#include <cmath>
+
 namespace uw {
 
 void App::handle_events() {
