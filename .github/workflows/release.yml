@@ -126,34 +126,8 @@ jobs:
             build/*.zip
             build/*.exe
 
-  macos:
-    runs-on: macos-14
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Configure
-        run: |
-          cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
-
-      - name: Package
-        working-directory: build
-        run: cpack -G DragNDrop
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: build/*.dmg
-
   release:
-    needs: [linux, arch, windows, macos]
+    needs: [linux, arch, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
