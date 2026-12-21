@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Unwritten
+Comment=A dark-fantasy game that teaches Vim motions
+Exec=unwritten
+Terminal=false
+Categories=Game;AdventureGame;
