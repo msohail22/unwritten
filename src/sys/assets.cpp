@@ -16,7 +16,9 @@ std::string asset_path(const char* rel) {
         if (dir.filename().empty()) {
             dir = dir.parent_path();
         }
-        for (const std::filesystem::path& root : {dir, dir.parent_path()}) {
+        const std::filesystem::path up = dir.parent_path();
+        for (const std::filesystem::path& root :
+             {dir, up, up / "share" / "unwritten", up / "Resources"}) {
             const std::filesystem::path alt = root / rel;
             if (std::filesystem::exists(alt)) {
                 return alt.string();
