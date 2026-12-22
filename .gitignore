@@ -28,3 +28,6 @@ __pycache__/
 
 # Dear ImGui writes its window layout here at exit. Regenerable, per-machine.
 imgui.ini
+
+# Design notes and floor docs stay local for now.
+docs/
