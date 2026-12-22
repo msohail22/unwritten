@@ -35,14 +35,16 @@ src/
     render.cpp      the draw order for one frame
   core/             no SDL, no ImGui - unit testable
     config.hpp      every tunable number and name, in one table
+    controls.hpp    ControlMode, StickDir, deadzone clamping and stick-to-dir math
     floor.*         Tile, Prop, Floor, parse_floor(text)
     progress.hpp    Progress, CoinBurst
     hero.hpp        Hero: the player's tile, step queue and attack
   sys/              the machine: files, disk, device
     assets.*        asset_path, load_floor from disk
     audio.hpp       SoundClip, Audio
+    gamepad.*       SDL3 Gamepad hotplug, stick/d-pad polling, menu repeat, rumble
     save.*          Settings, SaveSlot, atomic slot writes
-    input.*         scancode -> vim::Key, menu navigation, mouse mapping
+    input.*         scancode -> vim::Key / normal dir, menu navigation, mouse mapping
   game/
     thrall.*        enemy state machine and the hero's hitbox
   render/
@@ -71,6 +73,7 @@ src/
 tests/
   vim_parser_test.cpp
   floor_test.cpp
+  controls_test.cpp
 ```
 
 ### The build enforces the boundary
@@ -84,7 +87,7 @@ convention anyone has to remember.
 | `unwritten_core` | `vim_parser`, `core/` | nothing |
 | `unwritten_game` | `sys/`, `game/`, `render/`, `ui/` | `unwritten_core`, SDL3, ImGui |
 | `unwritten` | `main.cpp` | `unwritten_game`, Box2D, Tracy |
-| `vim_parser_tests`, `floor_tests` | `tests/` | `unwritten_core` |
+| `vim_parser_tests`, `floor_tests`, `controls_tests` | `tests/` | `unwritten_core` |
 
 Everything that is not `main.cpp` lives in `namespace uw`. `main.cpp` opens with
 `using namespace uw;` because it is the application, not a library.

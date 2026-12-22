@@ -8,9 +8,14 @@
 
 namespace uw {
 
-void apply_screen_arg(int argc, char** argv, MenuState& menu, Progress& progress, Hero& hero,
-                      std::vector<Thrall>& thralls, bool& freeze_combat_preview) {
+void apply_screen_arg(int argc, char** argv, MenuState& menu, Settings& settings,
+                      Progress& progress, Hero& hero, std::vector<Thrall>& thralls,
+                      bool& freeze_combat_preview, std::string& shot_path) {
     for (int arg_index = 1; arg_index + 1 < argc; ++arg_index) {
+        if (std::strcmp(argv[arg_index], "--shot") == 0) {
+            shot_path = argv[arg_index + 1];
+            continue;
+        }
         if (std::strcmp(argv[arg_index], "--screen") == 0) {
             const std::string_view arg(argv[arg_index + 1]);
             if (arg == "splash") {
@@ -38,12 +43,36 @@ void apply_screen_arg(int argc, char** argv, MenuState& menu, Progress& progress
                 menu.intro_t = intro_slide_ready_time(3) + 0.6f;
             } else if (arg == "settings") {
                 menu.screen = Screen::Settings;
+                menu.settings_tab = 0;
+            } else if (arg == "settings_controls") {
+                menu.screen = Screen::Settings;
+                menu.settings_tab = 1;
+            } else if (arg == "settings_audio") {
+                menu.screen = Screen::Settings;
+                menu.settings_tab = 2;
+            } else if (arg == "settings_video") {
+                menu.screen = Screen::Settings;
+                menu.settings_tab = 3;
+            } else if (arg == "normal_play") {
+                settings.control_mode = ControlMode::Normal;
+                settings.key_hints = true;
+                menu.screen = Screen::Playing;
+                menu.floor_card_t = 0.0f;
+                progress.step_mask = 0x05U;
+            } else if (arg == "controller_play") {
+                settings.control_mode = ControlMode::Controller;
+                settings.key_hints = true;
+                menu.screen = Screen::Playing;
+                menu.floor_card_t = 0.0f;
+                progress.step_mask = 0x05U;
             } else if (arg == "pause") {
                 menu.screen = Screen::Pause;
             } else if (arg == "play") {
                 menu.screen = Screen::Playing;
                 menu.floor_card_t = 1.6f;
             } else if (arg == "teach") {
+                settings.control_mode = ControlMode::Vim;
+                settings.key_hints = true;
                 menu.screen = Screen::Playing;
                 menu.floor_card_t = 0.0f;
                 progress.step_mask = 0x05U;
@@ -56,6 +85,7 @@ void apply_screen_arg(int argc, char** argv, MenuState& menu, Progress& progress
                 hero.from_x = 8;
                 hero.from_y = 6;
             } else if (arg == "cmd") {
+                settings.control_mode = ControlMode::Vim;
                 menu.screen = Screen::Playing;
                 menu.floor_card_t = 0.0f;
                 progress.step_mask = 0x0FU;

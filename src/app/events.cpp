@@ -19,11 +19,72 @@ void App::handle_events() {
         if (handle_mouse(event)) {
             continue;
         }
+        if (handle_gamepad_event(event)) {
+            continue;
+        }
         if (event.type != SDL_EVENT_KEY_DOWN) {
             continue;
         }
         handle_key(event);
     }
+}
+
+bool App::handle_gamepad_event(const SDL_Event& event) {
+    if (event.type == SDL_EVENT_GAMEPAD_ADDED) {
+        gamepad.on_added(event.gdevice.which);
+        return true;
+    }
+    if (event.type == SDL_EVENT_GAMEPAD_REMOVED) {
+        gamepad.on_removed(event.gdevice.which);
+        return true;
+    }
+    if (event.type != SDL_EVENT_GAMEPAD_BUTTON_DOWN) {
+        return false;
+    }
+    const auto button = static_cast<SDL_GamepadButton>(event.gbutton.button);
+    if (menu.screen == Screen::Playing && progress.lives > 0 && !progress.finished) {
+        handle_play_gamepad_button(button);
+        return true;
+    }
+    int dx = 0;
+    int dy = 0;
+    bool confirm = false;
+    bool cancel = false;
+    int tab_delta = 0;
+    bool start_btn = false;
+    switch (button) {
+    case SDL_GAMEPAD_BUTTON_DPAD_UP:
+        dy = -1;
+        break;
+    case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
+        dy = 1;
+        break;
+    case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
+        dx = -1;
+        break;
+    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
+        dx = 1;
+        break;
+    case SDL_GAMEPAD_BUTTON_SOUTH:
+        confirm = true;
+        break;
+    case SDL_GAMEPAD_BUTTON_EAST:
+        cancel = true;
+        break;
+    case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
+        tab_delta = -1;
+        break;
+    case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:
+        tab_delta = 1;
+        break;
+    case SDL_GAMEPAD_BUTTON_START:
+        start_btn = true;
+        break;
+    default:
+        return true;
+    }
+    handle_menu_nav(dx, dy, confirm, cancel, tab_delta, start_btn);
+    return true;
 }
 
 bool App::handle_mouse(const SDL_Event& event) {
@@ -53,8 +114,10 @@ bool App::handle_mouse(const SDL_Event& event) {
                     }
                 }
             } else if (menu.screen == Screen::Settings) {
-                for (int row = 0; row < 8; ++row) {
-                    if (point_in_rect(mouse_x, mouse_y, settings_row_rect(row))) {
+                const int rows = settings_row_count(menu.settings_tab);
+                for (int row = 0; row < rows; ++row) {
+                    if (point_in_rect(mouse_x, mouse_y,
+                                      settings_row_rect(menu.settings_tab, row))) {
                         menu.settings_sel = row;
                         break;
                     }
@@ -136,13 +199,58 @@ bool App::handle_mouse(const SDL_Event& event) {
                 }
             }
         } else if (menu.screen == Screen::Settings) {
-            for (int row = 0; row < 8; ++row) {
-                if (!point_in_rect(mouse_x, mouse_y, settings_row_rect(row))) {
+            for (int tab = 0; tab < kSettingsTabCount; ++tab) {
+                if (point_in_rect(mouse_x, mouse_y, settings_tab_rect(tab))) {
+                    menu.settings_tab = tab;
+                    menu.settings_sel = 0;
                     return true;
                 }
+            }
+            const int tab = menu.settings_tab;
+            const int rows = settings_row_count(tab);
+            for (int row = 0; row < rows; ++row) {
+                if (!point_in_rect(mouse_x, mouse_y, settings_row_rect(tab, row))) {
+                    continue;
+                }
                 menu.settings_sel = row;
-                if (row <= 2) {
-                    const SDL_FRect bar = settings_bar_rect(row);
+                if (row == rows - 1) {
+                    save_settings(save_dir, settings);
+                    menu.screen = menu.settings_return;
+                    return true;
+                }
+                if (tab == 0) {
+                    if (row == 0) {
+                        settings.key_hints = !settings.key_hints;
+                    } else if (row == 1) {
+                        settings.auto_save = !settings.auto_save;
+                    }
+                } else if (tab == 1) {
+                    if (row == 0) {
+                        const int next = (static_cast<int>(settings.control_mode) + 1) % 3;
+                        settings.control_mode = control_mode_from_int(next);
+                        sync_control_mode_change();
+                    } else if (row == 1) {
+                        const SDL_FRect bar = settings_bar_rect(tab, row);
+                        if (mouse_x >= bar.x - 16.0f && mouse_x <= bar.x + bar.w + 12.0f) {
+                            const float frac = std::clamp((mouse_x - bar.x) / bar.w, 0.0f, 1.0f);
+                            const int steps = static_cast<int>(std::round(frac * 10.0f));
+                            settings.controller_deadzone =
+                                clamp_deadzone_pct(kMinDeadzonePct + steps * kDeadzoneStepPct);
+                        } else {
+                            int next = settings.controller_deadzone + kDeadzoneStepPct;
+                            if (next > kMaxDeadzonePct) {
+                                next = kMinDeadzonePct;
+                            }
+                            settings.controller_deadzone = next;
+                        }
+                    } else if (row == 2) {
+                        settings.controller_rumble = !settings.controller_rumble;
+                        if (settings.controller_rumble) {
+                            gamepad.rumble(true, 18000, 22000, 90);
+                        }
+                    }
+                } else if (tab == 2) {
+                    const SDL_FRect bar = settings_bar_rect(tab, row);
                     int& target = row == 0
                                       ? settings.master_volume
                                       : (row == 1 ? settings.sfx_volume : settings.music_volume);
@@ -153,26 +261,15 @@ bool App::handle_mouse(const SDL_Event& event) {
                     } else {
                         target = (target + 10) % 110;
                     }
-                    apply_settings(window, renderer, audio, settings);
-                    save_settings(save_dir, settings);
-                } else if (row == 3) {
-                    settings.fullscreen = !settings.fullscreen;
-                    apply_settings(window, renderer, audio, settings);
-                    save_settings(save_dir, settings);
-                } else if (row == 4) {
-                    settings.vsync = !settings.vsync;
-                    apply_settings(window, renderer, audio, settings);
-                    save_settings(save_dir, settings);
-                } else if (row == 5) {
-                    settings.key_hints = !settings.key_hints;
-                    save_settings(save_dir, settings);
-                } else if (row == 6) {
-                    settings.auto_save = !settings.auto_save;
-                    save_settings(save_dir, settings);
-                } else if (row == 7) {
-                    save_settings(save_dir, settings);
-                    menu.screen = menu.settings_return;
+                } else if (tab == 3) {
+                    if (row == 0) {
+                        settings.fullscreen = !settings.fullscreen;
+                    } else if (row == 1) {
+                        settings.vsync = !settings.vsync;
+                    }
                 }
+                apply_settings(window, renderer, audio, settings);
+                save_settings(save_dir, settings);
                 break;
             }
         } else if (menu.screen == Screen::Pause) {

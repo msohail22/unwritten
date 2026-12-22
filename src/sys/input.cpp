@@ -25,6 +25,50 @@ vim::Key scancode_to_vim_key(SDL_Scancode scancode) {
     }
 }
 
+StickDir scancode_to_normal_dir(SDL_Scancode scancode) {
+    switch (scancode) {
+    case SDL_SCANCODE_A:
+    case SDL_SCANCODE_LEFT:
+        return StickDir{-1, 0};
+    case SDL_SCANCODE_D:
+    case SDL_SCANCODE_RIGHT:
+        return StickDir{1, 0};
+    case SDL_SCANCODE_W:
+    case SDL_SCANCODE_UP:
+        return StickDir{0, -1};
+    case SDL_SCANCODE_S:
+    case SDL_SCANCODE_DOWN:
+        return StickDir{0, 1};
+    default:
+        return StickDir{};
+    }
+}
+
+StickDir keyboard_normal_dir() {
+    int count = 0;
+    const bool* keys = SDL_GetKeyboardState(&count);
+    if (keys == nullptr || count <= SDL_SCANCODE_UP) {
+        return StickDir{};
+    }
+    const bool left = keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT];
+    const bool right = keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT];
+    const bool up = keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP];
+    const bool down = keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN];
+    if (left && !right) {
+        return StickDir{-1, 0};
+    }
+    if (right && !left) {
+        return StickDir{1, 0};
+    }
+    if (up && !down) {
+        return StickDir{0, -1};
+    }
+    if (down && !up) {
+        return StickDir{0, 1};
+    }
+    return StickDir{};
+}
+
 bool point_in_rect(float x, float y, const SDL_FRect& r) {
     return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 }

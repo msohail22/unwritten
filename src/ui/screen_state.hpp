@@ -6,6 +6,7 @@
 namespace uw {
 
 constexpr int kIntroSlideCount = 4;
+constexpr int kSettingsTabCount = 4;
 constexpr float kSplashFadeIn = 0.80f;
 constexpr float kSplashFadeOut = 0.42f;
 constexpr float kSplashInputGrace = 0.35f;
@@ -32,6 +33,7 @@ struct MenuState {
     int intro_slide = 0;
     int title_sel = 0;
     int slot_sel = 0;
+    int settings_tab = 0;
     int settings_sel = 0;
     int pause_sel = 0;
     int gameover_sel = 0;

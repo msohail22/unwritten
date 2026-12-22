@@ -39,5 +39,4 @@ audio, GPU) · [Box2D v3](https://github.com/erincatto/box2d) (physics) ·
 
 ## Docs
 
-- Scope, platforms and Vim syllabus: [`docs/requirements.md`](docs/requirements.md)
 - Architecture, code style and agent rules: [`AGENTS.md`](AGENTS.md)

@@ -67,6 +67,7 @@ add_library(unwritten_game STATIC
     src/render/world_props.cpp
     src/render/world_walls.cpp
     src/sys/assets.cpp
+    src/sys/gamepad.cpp
     src/sys/input.cpp
     src/sys/save.cpp
     src/ui/hud.cpp
@@ -103,7 +104,11 @@ add_executable(floor_tests tests/floor_test.cpp)
 target_compile_options(floor_tests PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(floor_tests PRIVATE unwritten_core)
 
-foreach(target IN ITEMS vim_parser_tests floor_tests)
+add_executable(controls_tests tests/controls_test.cpp)
+target_compile_options(controls_tests PRIVATE ${UNWRITTEN_WARNINGS})
+target_link_libraries(controls_tests PRIVATE unwritten_core)
+
+foreach(target IN ITEMS vim_parser_tests floor_tests controls_tests)
     if(MSVC)
         target_compile_options(${target} PRIVATE /UNDEBUG)
     else()
@@ -114,6 +119,7 @@ endforeach()
 enable_testing()
 add_test(NAME vim_parser COMMAND vim_parser_tests)
 add_test(NAME floor COMMAND floor_tests)
+add_test(NAME controls COMMAND controls_tests)
 
 if(APPLE)
     set_target_properties(unwritten PROPERTIES
