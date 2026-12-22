@@ -8,7 +8,23 @@ the world works. Inscriptions unlock motions; motions open movement, combat and 
 
 > Learn the language. Understand the world. Discover who you are.
 
-**Status:** early. The build works and prints `Hello, world!`. There is no game yet.
+**Status:** Floor 1 plays end to end — menus, intro, save slots, `hjkl` movement, lighting,
+combat against thralls, the Iron Seals HUD and the exit.
+
+## Download
+
+Prebuilt binaries for Linux and Windows are on the
+[latest release](https://github.com/msohail22/unwritten/releases/latest) page:
+
+| Platform | File | Install / Run |
+|---|---|---|
+| Arch Linux | `unwritten-*-x86_64.pkg.tar.zst` | `sudo pacman -U unwritten-*.pkg.tar.zst` |
+| Debian / Ubuntu | `unwritten-*-Linux-x86_64.deb` | `sudo apt install ./unwritten-*.deb` |
+| Fedora / RPM | `unwritten-*-Linux-x86_64.rpm` | `sudo dnf install ./unwritten-*.rpm` |
+| Linux (AppImage) | `unwritten-*-x86_64.AppImage` | `chmod +x unwritten-*.AppImage && ./unwritten-*.AppImage` |
+| Linux (tarball) | `unwritten-*-Linux-x86_64.tar.gz` | Extract and run `bin/unwritten` |
+| Windows (installer) | `unwritten-*-Windows-AMD64.exe` | Run the installer |
+| Windows (portable) | `unwritten-*-Windows-AMD64.zip` | Extract and run `bin\unwritten.exe` |
 
 ## Build
 
