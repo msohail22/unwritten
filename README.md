@@ -1,20 +1,36 @@
-# Unwritten
+<p align="center">
+  <img src="assets/art/ui/title_logo.png" alt="Unwritten" width="520">
+</p>
 
-A desktop, single-player, dark-fantasy game that teaches Vim motions through play.
+<p align="center">
+  <strong>A dark-fantasy game that teaches Vim motions through play.</strong>
+</p>
 
-You wake under the ruins of a fallen kingdom with no memory and no voice. You alone can
-read fragments of an ancient language, **The First Script**, and that language controls how
-the world works. Inscriptions unlock motions; motions open movement, combat and new areas.
+<p align="center">
+  <a href="https://github.com/msohail22/unwritten/releases/latest">
+    <img src="https://img.shields.io/github/v/release/msohail22/unwritten?style=for-the-badge&color=b8864b" alt="Latest release">
+  </a>
+</p>
 
-> Learn the language. Understand the world. Discover who you are.
+<!-- Paste your GitHub-hosted gameplay video URL on the next line -->
 
-**Status:** Floor 1 plays end to end — menus, intro, save slots, `hjkl` movement, lighting,
-combat against thralls, the Iron Seals HUD and the exit.
+## What is Unwritten?
+
+You wake beneath the ruins of a fallen kingdom with no name and no memory. You alone can
+read fragments of an ancient language — **The Black Brand** — and that language controls
+how the world moves.
+
+Every inscription unlocks a new Vim motion. Motions open traversal, combat and deeper
+floors. Learn the language, fight through the ruins, and discover who you are.
+
+**Playable now:** Floor 1 end to end — menus, intro, save slots, `hjkl` movement,
+lighting, combat against Ash Thralls, the Iron Seals HUD and the exit. Built for desktop
+with a physical keyboard.
 
 ## Download
 
-Prebuilt binaries for Linux and Windows are on the
-[latest release](https://github.com/msohail22/unwritten/releases/latest) page:
+Grab the latest build for Linux or Windows from the
+[**Releases page**](https://github.com/msohail22/unwritten/releases/latest):
 
 | Platform | File | Install / Run |
 |---|---|---|
@@ -26,30 +42,9 @@ Prebuilt binaries for Linux and Windows are on the
 | Windows (installer) | `unwritten-*-Windows-AMD64.exe` | Run the installer |
 | Windows (portable) | `unwritten-*-Windows-AMD64.zip` | Extract and run `bin\unwritten.exe` |
 
-## Build
+---
 
-Needs Clang, CMake 3.28+ and Ninja. Dependencies are fetched and built automatically, so
-the first configure takes a few minutes.
+Want to build from source or contribute? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-```bash
-cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang
-cmake --build build
-./build/unwritten
-```
-
-Add `-DUNWRITTEN_PROFILE=ON` to build with the Tracy profiler switched on.
-
-## Stack
-
-C++20 · Clang · CMake + Ninja · [SDL3](https://github.com/libsdl-org/SDL) (window, input,
-audio, GPU) · [Box2D v3](https://github.com/erincatto/box2d) (physics) ·
-[Dear ImGui](https://github.com/ocornut/imgui) (debug panels) ·
-[Tracy](https://github.com/wolfpld/tracy) (profiling). No engine.
-
-Design and budgets: [`docs/requirements.md`](docs/requirements.md). Notes for coding
-agents: [`AGENTS.md`](AGENTS.md).
-
-## Licence
-
-Code: not yet licensed. Placeholder art is CC0; see
+Code is not yet licensed. Placeholder art is CC0; see
 [`assets/art/placeholder/SOURCE.md`](assets/art/placeholder/SOURCE.md).
