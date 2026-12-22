@@ -36,9 +36,13 @@ SDL_FRect slot_confirm_rect();
 
 SDL_FRect slot_cancel_rect();
 
-SDL_FRect settings_row_rect(int row);
+int settings_row_count(int tab);
 
-SDL_FRect settings_bar_rect(int row_index);
+SDL_FRect settings_tab_rect(int tab);
+
+SDL_FRect settings_row_rect(int tab, int row);
+
+SDL_FRect settings_bar_rect(int tab, int row_index);
 
 SDL_FRect pause_row_rect(int row);
 
@@ -55,7 +59,8 @@ void draw_slots_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuSta
                        float mouse_y, float clock);
 
 void draw_settings_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuState& menu,
-                          const Settings& settings);
+                          const Settings& settings, const char* gamepad_name,
+                          bool gamepad_connected);
 
 void draw_pause_screen(SDL_Renderer* renderer, const Atlas& atlas, const MenuState& menu,
                        float clock);

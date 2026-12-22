@@ -8,6 +8,13 @@
 namespace uw {
 
 void App::advance_timers(float dt) {
+    const bool in_menu = menu.screen != Screen::Playing || progress.lives <= 0 || progress.finished;
+    if (in_menu) {
+        const StickDir stick = gamepad.poll_menu_stick(dt, settings.controller_deadzone);
+        if (stick.dx != 0 || stick.dy != 0) {
+            handle_menu_nav(stick.dx, stick.dy, false, false, 0, false);
+        }
+    }
     if (menu.screen == Screen::Splash) {
         menu.splash_t += dt;
         if (menu.splash_exiting) {

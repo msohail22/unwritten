@@ -2,16 +2,30 @@
 
 #include "core/config.hpp"
 #include "render/camera.hpp"
+#include "sys/input.hpp"
 
 #include <algorithm>
 
 namespace uw {
 
 void App::update() {
-    const float time_scale = parser.has_pending() ? kSlowMoScale : 1.0f;
+    const float time_scale =
+        settings.control_mode == ControlMode::Vim && parser.has_pending() ? kSlowMoScale : 1.0f;
     while (accumulator >= kFixedStepSeconds) {
         if (menu.screen == Screen::Playing) {
             const float dt = static_cast<float>(kFixedStepSeconds);
+            if (!freeze_combat_preview && progress.lives > 0 && !progress.finished &&
+                !hero.moving && !hero.attacking) {
+                StickDir held{};
+                if (settings.control_mode == ControlMode::Normal) {
+                    held = keyboard_normal_dir();
+                } else if (settings.control_mode == ControlMode::Controller) {
+                    held = gamepad.held_dir(settings.controller_deadzone);
+                }
+                if (held.dx != 0 || held.dy != 0) {
+                    step_hero_direct(held.dx, held.dy);
+                }
+            }
             const bool on_plate = floor.at(hero.tile_x, hero.tile_y) == Tile::Plate;
             if (on_plate) {
                 progress.gate_timer = kGateGraceSeconds;
@@ -23,9 +37,27 @@ void App::update() {
             hero.arrived = false;
             if (!freeze_combat_preview) {
                 hero.update(dt, floor, progress.gate_timer > 0.0f);
+                const int prev_lives = progress.lives;
+                int prev_enemy_hp = 0;
+                for (const Thrall& thrall : thralls) {
+                    if (!thrall.removed) {
+                        prev_enemy_hp += std::max(0, thrall.hp);
+                    }
+                }
                 bool combat_gameover = false;
                 update_thralls(thralls, hero, progress, floor, audio, dt, time_scale,
                                combat_gameover);
+                int cur_enemy_hp = 0;
+                for (const Thrall& thrall : thralls) {
+                    if (!thrall.removed) {
+                        cur_enemy_hp += std::max(0, thrall.hp);
+                    }
+                }
+                if (progress.lives < prev_lives) {
+                    gamepad.rumble(settings.controller_rumble, 45000, 32000, 220);
+                } else if (cur_enemy_hp < prev_enemy_hp) {
+                    gamepad.rumble(settings.controller_rumble, 16000, 26000, 95);
+                }
                 if (combat_gameover) {
                     menu.gameover_sel = 0;
                     menu.cmd_mode = false;
@@ -63,6 +95,7 @@ void App::update() {
                     progress.seal_crack_t = kSealCrackDuration;
                     progress.damage_flash = 0.65f;
                     audio.play_pit_fall();
+                    gamepad.rumble(settings.controller_rumble, 50000, 36000, 260);
                     if (progress.lives <= 0) {
                         menu.gameover_sel = 0;
                         menu.cmd_mode = false;

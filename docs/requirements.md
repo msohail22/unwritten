@@ -9,12 +9,15 @@ needs a new dated row under Open decisions, with the reason.
 **Desktop only, forever.** Windows, Linux, macOS. No phone, no tablet, no web,
 no console.
 
-The input layer may therefore assume a physical keyboard permanently. This is
-the single biggest simplification in the project: do not write abstractions that
-hedge against a touchscreen.
+The input layer assumes a desktop setup permanently: physical keyboard, mouse,
+and optional standard game controller (SDL3 Gamepad API). No touchscreen or
+console abstractions.
 
-Decided 2026-12-13 — the whole game is keyboard motions. A device without a
-keyboard would need a second control scheme, which is a second game.
+Decided 2026-12-13, updated 2026-12-22 (Decision G) — **Vim** (`hjkl` + The
+Black Brand) remains the default experience and primary design. **Normal**
+(`WASD` + Arrows) and **Controller** (D-pad / left stick) are supported as full
+separate gameplay control modes in Settings that skip or adapt Vim-only
+mechanics across floors. Menus always accept keyboard, mouse, and controller.
 
 ### Order: Linux first
 
@@ -349,6 +352,7 @@ parser and the world never has to know.
 | C | Is the floor count capped? | before floors are authored | **CLOSED 2026-12-19** — no. The cap is removed |
 | E | What is a floor called, and how much does one hold? | before the second floor is authored | **CLOSED 2026-12-19** — "floor". 12 tasks target, 16 cap, ~150 presses |
 | F | Should `:wq` and `:q!` work as save/quit commands? | once save slots exist | **CLOSED 2026-12-20** — yes, as System verbs (`:w`, `:wq`, `:q`, `:q!`), with Auto-Save toggle in Settings |
+| G | Should gameplay support Normal (`WASD`/Arrows) and Controller modes alongside Vim? | before Floor 2 | **CLOSED 2026-12-22** — yes. Full separate gameplay presets (`Vim`, `Normal`, `Controller`) in tabbed Settings; menus always accept keyboard, mouse, and controller |
 
 Decision B, 2026-12-19. The reason: Chapter 1 alone has no text objects, and a
 text object is the one Vim idea that changes how a player thinks. `diw` is not a

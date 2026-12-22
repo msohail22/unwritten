@@ -34,39 +34,48 @@ void draw_hud_sprite(SDL_Renderer* renderer, SDL_Texture* sheet, const HudSprite
 }
 
 void draw_ui(SDL_Renderer* renderer, const Atlas& atlas, const Floor& floor, const Hero& hero,
-             const Progress& progress, const vim::Parser& parser, bool cmd_mode,
-             const std::string& cmd_buf, const std::string& cmd_msg, float cmd_msg_t,
+             const Progress& progress, const vim::Parser& parser, ControlMode control_mode,
+             bool cmd_mode, const std::string& cmd_buf, const std::string& cmd_msg, float cmd_msg_t,
              bool cmd_msg_warn, float clock) {
-    SDL_Texture* box = atlas[kSheetSpellBox];
-    SDL_SetTextureBlendMode(box, SDL_BLENDMODE_BLEND);
-    SDL_SetTextureColorMod(box, 255, 255, 255);
     const SDL_FRect box_dst{(static_cast<float>(kLogicalWidth) - 420.0f) * 0.5f,
                             static_cast<float>(kLogicalHeight) - 68.0f, 420.0f, 60.0f};
-    SDL_RenderTexture(renderer, box, nullptr, &box_dst);
+    if (control_mode == ControlMode::Vim) {
+        SDL_Texture* box = atlas[kSheetSpellBox];
+        SDL_SetTextureBlendMode(box, SDL_BLENDMODE_BLEND);
+        SDL_SetTextureColorMod(box, 255, 255, 255);
+        SDL_RenderTexture(renderer, box, nullptr, &box_dst);
 
-    char pending[32]{};
-    parser.format_pending(pending, sizeof(pending));
-    char line[64]{};
-    if (cmd_mode) {
-        const bool blink = static_cast<int>(clock * 2.4f) % 2 == 0;
-        SDL_snprintf(line, sizeof(line), ":%s%s", cmd_buf.c_str(), blink ? "|" : " ");
-        draw_serif(renderer, atlas, box_dst.x + 36.0f, box_dst.y + 14.0f, line, 0.64f, 246, 214,
-                   189, 255, 1.5f);
+        char pending[32]{};
+        parser.format_pending(pending, sizeof(pending));
+        char line[64]{};
+        if (cmd_mode) {
+            const bool blink = static_cast<int>(clock * 2.4f) % 2 == 0;
+            SDL_snprintf(line, sizeof(line), ":%s%s", cmd_buf.c_str(), blink ? "|" : " ");
+            draw_serif(renderer, atlas, box_dst.x + 36.0f, box_dst.y + 14.0f, line, 0.64f, 246, 214,
+                       189, 255, 1.5f);
+        } else if (cmd_msg_t > 0.0f && !cmd_msg.empty()) {
+            const Uint8 r = cmd_msg_warn ? 236 : 246;
+            const Uint8 g = cmd_msg_warn ? 142 : 214;
+            const Uint8 b = cmd_msg_warn ? 142 : 189;
+            draw_serif_centered(renderer, atlas, box_dst.x + box_dst.w * 0.5f, box_dst.y + 15.0f,
+                                cmd_msg.c_str(), 0.58f, r, g, b, 255, 1.5f);
+        } else if (parser.has_pending()) {
+            SDL_snprintf(line, sizeof(line), "NORMAL  [ %s ]", pending);
+            draw_text(renderer, atlas[kSheetFont],
+                      box_dst.x + (box_dst.w - text_width(line)) * 0.5f, box_dst.y + 20.0f, line,
+                      140, 210, 235, 255);
+        } else {
+            const char* mode_label = "NORMAL";
+            draw_text(renderer, atlas[kSheetFont],
+                      box_dst.x + (box_dst.w - text_width(mode_label)) * 0.5f, box_dst.y + 20.0f,
+                      mode_label, 246, 214, 189, 255);
+        }
     } else if (cmd_msg_t > 0.0f && !cmd_msg.empty()) {
         const Uint8 r = cmd_msg_warn ? 236 : 246;
         const Uint8 g = cmd_msg_warn ? 142 : 214;
         const Uint8 b = cmd_msg_warn ? 142 : 189;
         draw_serif_centered(renderer, atlas, box_dst.x + box_dst.w * 0.5f, box_dst.y + 15.0f,
                             cmd_msg.c_str(), 0.58f, r, g, b, 255, 1.5f);
-    } else if (parser.has_pending()) {
-        SDL_snprintf(line, sizeof(line), "NORMAL  [ %s ]", pending);
-        draw_text(renderer, atlas[kSheetFont], box_dst.x + (box_dst.w - text_width(line)) * 0.5f,
-                  box_dst.y + 20.0f, line, 140, 210, 235, 255);
-    } else {
-        const char* mode_label = "NORMAL";
-        draw_text(renderer, atlas[kSheetFont],
-                  box_dst.x + (box_dst.w - text_width(mode_label)) * 0.5f, box_dst.y + 20.0f,
-                  mode_label, 246, 214, 189, 255);
     }
 
     if (progress.gate_timer > 0.0f && !progress.finished) {

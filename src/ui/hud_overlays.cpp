@@ -114,7 +114,10 @@ void draw_floor_card(SDL_Renderer* renderer, const Atlas& atlas, float timer) {
 }
 
 void draw_hjkl_guide(SDL_Renderer* renderer, const Atlas& atlas, const Progress& progress,
-                     const MenuState& menu, float clock) {
+                     const MenuState& menu, const Settings& settings, float clock) {
+    if (!settings.key_hints) {
+        return;
+    }
     const bool learned = progress.step_learned();
     if (learned && menu.step_learned_t <= 0.0f) {
         return;
@@ -135,12 +138,44 @@ void draw_hjkl_guide(SDL_Renderer* renderer, const Atlas& atlas, const Progress&
         return;
     }
 
+    const Uint8 ua = static_cast<Uint8>(alpha * 255.0f);
+    if (settings.control_mode != ControlMode::Vim) {
+        const float pw = 760.0f;
+        const float ph = 78.0f;
+        const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
+        const float py = static_cast<float>(kLogicalHeight) - 118.0f;
+        const float cx = px + pw * 0.5f;
+
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(renderer, 9, 13, 19, static_cast<Uint8>(218.0f * alpha));
+        const SDL_FRect fill{px, py, pw, ph};
+        SDL_RenderFillRect(renderer, &fill);
+        SDL_SetRenderDrawColor(renderer, 168, 146, 112, static_cast<Uint8>(205.0f * alpha));
+        SDL_RenderRect(renderer, &fill);
+        draw_diamond(renderer, px + 6.0f, py + 6.0f, 3.0f, 212, 182, 138, ua);
+        draw_diamond(renderer, px + pw - 6.0f, py + 6.0f, 3.0f, 212, 182, 138, ua);
+        draw_diamond(renderer, px + 6.0f, py + ph - 6.0f, 3.0f, 212, 182, 138, ua);
+        draw_diamond(renderer, px + pw - 6.0f, py + ph - 6.0f, 3.0f, 212, 182, 138, ua);
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+
+        const char* heading = settings.control_mode == ControlMode::Normal ? "NORMAL CONTROLS"
+                                                                           : "CONTROLLER CONTROLS";
+        const char* prompt =
+            settings.control_mode == ControlMode::Normal
+                ? "WASD / ARROWS  Move    |    SPACE  Attack    |    ESC  Pause"
+                : "STICK / D-PAD  Move    |    A / X / RB  Attack    |    START  Pause";
+        draw_serif_centered(renderer, atlas, cx, py + 10.0f, heading, 0.40f, 206, 178, 142, ua,
+                            3.0f);
+        draw_serif_centered(renderer, atlas, cx, py + 38.0f, prompt, 0.46f, 246, 214, 189, ua,
+                            1.2f);
+        return;
+    }
+
     const float pw = 700.0f;
     const float ph = 128.0f;
     const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
     const float py = static_cast<float>(kLogicalHeight) - 210.0f;
     const float cx = px + pw * 0.5f;
-    const Uint8 ua = static_cast<Uint8>(alpha * 255.0f);
     const float warn_pulse =
         menu.wrong_key_flash > 0.0f ? 0.5f + 0.5f * std::sin(clock * 14.0f) : 0.0f;
 
@@ -250,23 +285,31 @@ bool near_inscription(const Floor& floor, const Hero& hero) {
 }
 
 void draw_inscription_plaque(SDL_Renderer* renderer, const Atlas& atlas, const Floor& floor,
-                             const Hero& hero, const Progress& progress, const MenuState& menu) {
-    if (!near_inscription(floor, hero)) {
+                             const Hero& hero, const Progress& progress, const MenuState& menu,
+                             const Settings& settings) {
+    if (!settings.key_hints || !near_inscription(floor, hero)) {
         return;
     }
     if (!progress.step_learned() || menu.step_learned_t > 0.0f) {
         return;
     }
     const float pw = 680.0f;
-    const float ph = 136.0f;
+    const float ph = settings.control_mode == ControlMode::Vim ? 136.0f : 112.0f;
     const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
-    const float py = static_cast<float>(kLogicalHeight) - 216.0f;
+    const float py = static_cast<float>(kLogicalHeight) - (ph + 80.0f);
     const float cx = px + pw * 0.5f;
     draw_modal_panel(renderer, px, py, pw, ph);
 
     draw_serif_centered(renderer, atlas, cx, py + 16.0f, "CARVED INSCRIPTION  -  STEP", 0.50f, 206,
                         178, 142, 245, 3.5f);
     draw_rule(renderer, cx, py + 50.0f, 210.0f, 206, 176, 134, 165);
+
+    if (settings.control_mode != ControlMode::Vim) {
+        draw_serif_centered(renderer, atlas, cx, py + 66.0f,
+                            "An ancient rune of movement, carved in the Black Brand.", 0.46f, 214,
+                            198, 176, 235, 1.0f);
+        return;
+    }
 
     const char* kh = SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_H, SDL_KMOD_NONE, false));
     const char* kj = SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_J, SDL_KMOD_NONE, false));

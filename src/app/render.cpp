@@ -42,12 +42,13 @@ void App::render() {
         draw_lights(renderer, atlas, floor, hero, progress, cam_x, oy, clock);
         draw_vignette(renderer);
         draw_status_hud(renderer, atlas, progress);
-        draw_ui(renderer, atlas, floor, hero, progress, parser, menu.cmd_mode, menu.cmd_buf,
-                menu.cmd_msg, menu.cmd_msg_t, menu.cmd_msg_warn, clock);
+        draw_ui(renderer, atlas, floor, hero, progress, parser, settings.control_mode,
+                menu.cmd_mode, menu.cmd_buf, menu.cmd_msg, menu.cmd_msg_t, menu.cmd_msg_warn,
+                clock);
         if (menu.screen == Screen::Playing) {
             draw_floor_card(renderer, atlas, menu.floor_card_t);
-            draw_hjkl_guide(renderer, atlas, progress, menu, clock);
-            draw_inscription_plaque(renderer, atlas, floor, hero, progress, menu);
+            draw_hjkl_guide(renderer, atlas, progress, menu, settings, clock);
+            draw_inscription_plaque(renderer, atlas, floor, hero, progress, menu, settings);
             draw_damage_and_gameover(renderer, atlas, progress, menu, mouse_x, mouse_y);
         }
     }
@@ -65,13 +66,21 @@ void App::render() {
         if (menu.settings_return != Screen::Pause) {
             draw_title_backdrop(renderer, atlas, clock);
         }
-        draw_settings_screen(renderer, atlas, menu, settings);
+        draw_settings_screen(renderer, atlas, menu, settings, gamepad.name(), gamepad.connected());
     } else if (menu.screen == Screen::Pause) {
         draw_pause_screen(renderer, atlas, menu, clock);
     }
 
     SDL_SetRenderLogicalPresentation(renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
+    if (!shot_path.empty()) {
+        SDL_Surface* shot = SDL_RenderReadPixels(renderer, nullptr);
+        if (shot != nullptr) {
+            SDL_SavePNG(shot, shot_path.c_str());
+            SDL_DestroySurface(shot);
+        }
+        running = false;
+    }
     SDL_RenderPresent(renderer);
 }
 

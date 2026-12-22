@@ -15,7 +15,7 @@
 namespace uw {
 
 bool App::boot(int argc, char** argv) {
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
         std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         return false;
     }
@@ -75,7 +75,9 @@ bool App::boot(int argc, char** argv) {
     thralls = spawn_thralls(floor);
     audio.init();
     audio.set_volume(settings.master_volume, settings.sfx_volume);
-    apply_screen_arg(argc, argv, menu, progress, hero, thralls, freeze_combat_preview);
+    gamepad.init();
+    apply_screen_arg(argc, argv, menu, settings, progress, hero, thralls, freeze_combat_preview,
+                     shot_path);
 
     video_driver = SDL_GetCurrentVideoDriver();
     perf_freq = static_cast<double>(SDL_GetPerformanceFrequency());
@@ -93,6 +95,7 @@ void App::shutdown() {
     ImGui_ImplSDLRenderer3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
+    gamepad.destroy();
     audio.destroy();
     atlas.destroy();
     SDL_DestroyRenderer(renderer);

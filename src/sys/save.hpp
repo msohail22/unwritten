@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/config.hpp"
+#include "core/controls.hpp"
 #include "core/hero.hpp"
 #include "core/progress.hpp"
 
@@ -22,6 +23,9 @@ struct Settings {
     bool vsync = true;
     bool key_hints = true;
     bool auto_save = false;
+    ControlMode control_mode = ControlMode::Vim;
+    int controller_deadzone = kDefaultDeadzonePct;
+    bool controller_rumble = true;
     int last_slot = -1;
 };
 

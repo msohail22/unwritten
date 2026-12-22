@@ -116,21 +116,42 @@ SDL_FRect slot_cancel_rect() {
     return SDL_FRect{px + pw * 0.5f + 14.0f, py + ph - 76.0f, 172.0f, 44.0f};
 }
 
-SDL_FRect settings_row_rect(int row) {
-    const float pw = 860.0f;
-    const float ph = 568.0f;
-    const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
-    const float py = (static_cast<float>(kLogicalHeight) - ph) * 0.5f;
-    const float ry = py + 114.0f + static_cast<float>(row) * 50.0f + (row >= 3 ? 10.0f : 0.0f) +
-                     (row == 7 ? 14.0f : 0.0f);
-    return SDL_FRect{px + 48.0f, ry - 4.0f, pw - 96.0f, 40.0f};
+int settings_row_count(int tab) {
+    if (tab == 1 || tab == 2) {
+        return 4;
+    }
+    return 3;
 }
 
-SDL_FRect settings_bar_rect(int row_index) {
-    const float pw = 860.0f;
+SDL_FRect settings_tab_rect(int tab) {
+    const float pw = 920.0f;
+    const float ph = 580.0f;
     const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
-    const float val_x = px + pw - 295.0f;
-    const SDL_FRect row = settings_row_rect(row_index);
+    const float py = (static_cast<float>(kLogicalHeight) - ph) * 0.5f;
+    const float margin = 54.0f;
+    const float gap = 12.0f;
+    const float tab_w = (pw - margin * 2.0f - gap * static_cast<float>(kSettingsTabCount - 1)) /
+                        static_cast<float>(kSettingsTabCount);
+    return SDL_FRect{px + margin + static_cast<float>(tab) * (tab_w + gap), py + 100.0f, tab_w,
+                     44.0f};
+}
+
+SDL_FRect settings_row_rect(int tab, int row) {
+    const float pw = 920.0f;
+    const float ph = 580.0f;
+    const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
+    const float py = (static_cast<float>(kLogicalHeight) - ph) * 0.5f;
+    const int last_row = settings_row_count(tab) - 1;
+    const float ry =
+        row == last_row ? (py + ph - 106.0f) : (py + 178.0f + static_cast<float>(row) * 58.0f);
+    return SDL_FRect{px + 54.0f, ry - 4.0f, pw - 108.0f, 44.0f};
+}
+
+SDL_FRect settings_bar_rect(int tab, int row_index) {
+    const float pw = 920.0f;
+    const float px = (static_cast<float>(kLogicalWidth) - pw) * 0.5f;
+    const float val_x = px + pw - 310.0f;
+    const SDL_FRect row = settings_row_rect(tab, row_index);
     return SDL_FRect{val_x - 36.0f, row.y, 180.0f, row.h};
 }
 

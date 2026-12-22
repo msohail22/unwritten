@@ -89,19 +89,30 @@ void load_settings(const std::filesystem::path& dir, Settings& settings) {
     if (parse_kv_int(text, "auto_save", value)) {
         settings.auto_save = value != 0;
     }
+    if (parse_kv_int(text, "control_mode", value)) {
+        settings.control_mode = control_mode_from_int(value);
+    }
+    if (parse_kv_int(text, "deadzone", value)) {
+        settings.controller_deadzone = clamp_deadzone_pct(value);
+    }
+    if (parse_kv_int(text, "rumble", value)) {
+        settings.controller_rumble = value != 0;
+    }
     if (parse_kv_int(text, "last_slot", value)) {
         settings.last_slot = std::clamp(value, -1, kSaveSlotCount - 1);
     }
 }
 
 void save_settings(const std::filesystem::path& dir, const Settings& settings) {
-    char buf[256]{};
+    char buf[320]{};
     SDL_snprintf(buf, sizeof(buf),
                  "version=1\nmaster=%d\nsfx=%d\nmusic=%d\nfullscreen=%d\nvsync=%d\nkey_hints=%d\n"
-                 "auto_save=%d\nlast_slot=%d\n",
+                 "auto_save=%d\ncontrol_mode=%d\ndeadzone=%d\nrumble=%d\nlast_slot=%d\n",
                  settings.master_volume, settings.sfx_volume, settings.music_volume,
                  settings.fullscreen ? 1 : 0, settings.vsync ? 1 : 0, settings.key_hints ? 1 : 0,
-                 settings.auto_save ? 1 : 0, settings.last_slot);
+                 settings.auto_save ? 1 : 0, static_cast<int>(settings.control_mode),
+                 settings.controller_deadzone, settings.controller_rumble ? 1 : 0,
+                 settings.last_slot);
     write_text_atomic(dir / "settings.cfg", buf);
 }
 

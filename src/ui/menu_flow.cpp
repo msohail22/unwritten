@@ -86,6 +86,7 @@ void activate_title_item(const Floor& floor, const std::filesystem::path& save_d
         menu.confirm_delete = false;
         menu.screen = Screen::SaveSlots;
     } else if (chosen == "SETTINGS") {
+        menu.settings_tab = 0;
         menu.settings_sel = 0;
         menu.settings_return = Screen::Title;
         menu.screen = Screen::Settings;
@@ -132,6 +133,7 @@ void activate_pause_item(const Floor& floor, const std::filesystem::path& save_d
         menu.floor_card_t = kFloorCardDuration;
         menu.screen = Screen::Playing;
     } else if (menu.pause_sel == 2) {
+        menu.settings_tab = 0;
         menu.settings_sel = 0;
         menu.settings_return = Screen::Pause;
         menu.screen = Screen::Settings;

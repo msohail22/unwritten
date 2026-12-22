@@ -8,6 +8,7 @@
 #include "render/lighting.hpp"
 #include "render/world.hpp"
 #include "sys/audio.hpp"
+#include "sys/gamepad.hpp"
 #include "sys/save.hpp"
 #include "ui/screen_state.hpp"
 #include "vim_parser.hpp"
@@ -33,6 +34,7 @@ struct App {
     Hero hero{};
     std::vector<Thrall> thralls;
     Audio audio{};
+    Gamepad gamepad{};
     Progress progress{};
     vim::Parser parser{kAbilityBase};
     Lighting lighting{};
@@ -51,6 +53,7 @@ struct App {
     Screen prev_screen = Screen::Splash;
     float mouse_x = -100.0f;
     float mouse_y = -100.0f;
+    std::string shot_path;
     bool running = true;
 
     bool boot(int argc, char** argv);
@@ -60,8 +63,14 @@ struct App {
     void advance_timers(float dt);
     void handle_events();
     bool handle_mouse(const SDL_Event& event);
+    bool handle_gamepad_event(const SDL_Event& event);
+    void handle_menu_nav(int dx, int dy, bool confirm, bool cancel, int tab_delta, bool start_btn);
     void handle_key(const SDL_Event& event);
     void handle_play_key(const SDL_Event& event);
+    void handle_play_gamepad_button(SDL_GamepadButton button);
+    void step_hero_direct(int dx, int dy);
+    void trigger_hero_attack();
+    void sync_control_mode_change();
     void update();
     void render();
 };
