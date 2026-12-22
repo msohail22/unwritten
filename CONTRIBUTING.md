@@ -31,6 +31,12 @@ audio, GPU) · [Box2D v3](https://github.com/erincatto/box2d) (physics) ·
 [Dear ImGui](https://github.com/ocornut/imgui) (debug panels) ·
 [Tracy](https://github.com/wolfpld/tracy) (profiling). No engine.
 
+## Pull requests
+
+1. Fork the repository and create a branch from `main`.
+2. Make your changes and run `just check` — all five gates must pass.
+3. Open a pull request describing what changed and why.
+
 ## Docs
 
 - Scope, platforms and Vim syllabus: [`docs/requirements.md`](docs/requirements.md)

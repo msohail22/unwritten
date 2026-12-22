@@ -30,21 +30,41 @@ with a physical keyboard.
 ## Download
 
 Grab the latest build for Linux or Windows from the
-[**Releases page**](https://github.com/msohail22/unwritten/releases/latest):
+[**Releases page**](https://github.com/msohail22/unwritten/releases/latest), then install or run:
 
-| Platform | File | Install / Run |
-|---|---|---|
-| Arch Linux | `unwritten-*-x86_64.pkg.tar.zst` | `sudo pacman -U unwritten-*.pkg.tar.zst` |
-| Debian / Ubuntu | `unwritten-*-Linux-x86_64.deb` | `sudo apt install ./unwritten-*.deb` |
-| Fedora / RPM | `unwritten-*-Linux-x86_64.rpm` | `sudo dnf install ./unwritten-*.rpm` |
-| Linux (AppImage) | `unwritten-*-x86_64.AppImage` | `chmod +x unwritten-*.AppImage && ./unwritten-*.AppImage` |
-| Linux (tarball) | `unwritten-*-Linux-x86_64.tar.gz` | Extract and run `bin/unwritten` |
-| Windows (installer) | `unwritten-*-Windows-AMD64.exe` | Run the installer |
-| Windows (portable) | `unwritten-*-Windows-AMD64.zip` | Extract and run `bin\unwritten.exe` |
+- **Arch Linux** (`unwritten-*-x86_64.pkg.tar.zst`)
+  ```bash
+  sudo pacman -U unwritten-*.pkg.tar.zst
+  ```
+
+- **Debian / Ubuntu** (`unwritten-*-Linux-x86_64.deb`)
+  ```bash
+  sudo apt install ./unwritten-*.deb
+  ```
+
+- **Fedora / RPM** (`unwritten-*-Linux-x86_64.rpm`)
+  ```bash
+  sudo dnf install ./unwritten-*.rpm
+  ```
+
+- **Linux AppImage** (`unwritten-*-x86_64.AppImage`)
+  ```bash
+  chmod +x unwritten-*.AppImage
+  ./unwritten-*.AppImage
+  ```
+
+- **Linux Tarball** (`unwritten-*-Linux-x86_64.tar.gz`)
+  ```bash
+  tar -xzf unwritten-*-Linux-x86_64.tar.gz
+  ./unwritten-*/bin/unwritten
+  ```
+
+- **Windows Installer** (`unwritten-*-Windows-AMD64.exe`) — download and run the installer.
+
+- **Windows Portable** (`unwritten-*-Windows-AMD64.zip`) — extract and run `bin\unwritten.exe`.
 
 ---
 
 Want to build from source or contribute? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Code is not yet licensed. Placeholder art is CC0; see
-[`assets/art/placeholder/SOURCE.md`](assets/art/placeholder/SOURCE.md).
+Licensed under the [MIT License](LICENSE).
