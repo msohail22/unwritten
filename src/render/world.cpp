@@ -100,16 +100,16 @@ void collect_sprites(const Atlas& atlas, const Floor& floor, const Hero& hero,
                              kHeroAttackCellW, kHeroAttackCellH},
                    1.44f, 0.50f, SDL_FLIP_NONE, 0.0f, 1.0f, hero.hurt_flash_t > 0.0f});
     } else {
-        const bool in_water = floor.at(hero.from_x, hero.from_y) == Tile::Water &&
-                              floor.at(hero.tile_x, hero.tile_y) == Tile::Water;
-        const bool running = hero.moving && !in_water;
-        const int frame = hero.moving ? static_cast<int>(hero.run_phase) % kHeroFrames : 0;
+        const bool animating = hero.animating_move();
+        const bool running = hero.is_running(floor);
+        const int frame_count = running ? kHeroRunFrames : kHeroFrames;
+        const int frame = animating ? static_cast<int>(hero.run_phase) % frame_count : 0;
         SDL_Texture* sheet =
-            hero.moving ? (running ? atlas[kSheetRun] : atlas[kSheetWalk]) : atlas[kSheetIdle];
-        const float cell_w = running ? kHeroRunCellW : kHeroCellW;
+            animating ? (running ? atlas[kSheetRun] : atlas[kSheetWalk]) : atlas[kSheetIdle];
+        const float cell_w = animating ? (running ? kHeroRunCellW : kHeroWalkCellW) : kHeroCellW;
         const int idle_frame = static_cast<int>(hero.anim_time * 2.0f) % 2;
         const int cell_index =
-            hero.moving ? hero.facing * kHeroFrames + frame : idle_frame * 4 + hero.facing;
+            animating ? hero.facing * frame_count + frame : idle_frame * 4 + hero.facing;
         out.push_back(
             Sprite{hero.render_y() + 0.2f, sheet,
                    SDL_FRect{static_cast<float>(cell_index) * cell_w, 0.0f, cell_w, kHeroCellH},

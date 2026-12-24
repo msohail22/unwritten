@@ -8,20 +8,35 @@
 
 namespace uw {
 
+void App::snap_camera() {
+    hero.snap_prev();
+    cam_x = target_cam_x(floor, hero);
+    cam_y = target_cam_y(floor, hero);
+    prev_cam_x = cam_x;
+    prev_cam_y = cam_y;
+}
+
 void App::update() {
     const float time_scale =
         settings.control_mode == ControlMode::Vim && parser.has_pending() ? kSlowMoScale : 1.0f;
     while (accumulator >= kFixedStepSeconds) {
         if (menu.screen == Screen::Playing) {
             const float dt = static_cast<float>(kFixedStepSeconds);
+            hero.snap_prev();
+            prev_cam_x = cam_x;
+            prev_cam_y = cam_y;
+            const auto poll_held = [&]() -> StickDir {
+                if (settings.control_mode == ControlMode::Normal) {
+                    return keyboard_normal_dir();
+                }
+                if (settings.control_mode == ControlMode::Controller) {
+                    return gamepad.held_dir(settings.controller_deadzone);
+                }
+                return StickDir{};
+            };
             if (!freeze_combat_preview && progress.lives > 0 && !progress.finished &&
                 !hero.moving && !hero.attacking) {
-                StickDir held{};
-                if (settings.control_mode == ControlMode::Normal) {
-                    held = keyboard_normal_dir();
-                } else if (settings.control_mode == ControlMode::Controller) {
-                    held = gamepad.held_dir(settings.controller_deadzone);
-                }
+                const StickDir held = poll_held();
                 if (held.dx != 0 || held.dy != 0) {
                     step_hero_direct(held.dx, held.dy);
                 }
@@ -37,6 +52,13 @@ void App::update() {
             hero.arrived = false;
             if (!freeze_combat_preview) {
                 hero.update(dt, floor, progress.gate_timer > 0.0f);
+                if (hero.arrived && !hero.moving && progress.lives > 0 && !progress.finished &&
+                    !hero.attacking) {
+                    const StickDir held = poll_held();
+                    if (held.dx != 0 || held.dy != 0) {
+                        step_hero_direct(held.dx, held.dy);
+                    }
+                }
                 const int prev_lives = progress.lives;
                 int prev_enemy_hp = 0;
                 for (const Thrall& thrall : thralls) {
@@ -104,8 +126,7 @@ void App::update() {
                         hero.queued_steps = 0;
                     } else {
                         hero.spawn(floor);
-                        cam_x = target_cam_x(floor, hero);
-                        cam_y = target_cam_y(floor, hero);
+                        snap_camera();
                     }
                 } else if (here == Tile::Exit) {
                     if (progress.ready()) {
@@ -140,6 +161,11 @@ void App::update() {
             if (progress.clear_flash > 0.0f) {
                 progress.clear_flash = std::max(0.0f, progress.clear_flash - dt);
             }
+            const float desired_cam_x = target_cam_x(floor, hero);
+            const float desired_cam_y = target_cam_y(floor, hero);
+            const float blend = std::min(1.0f, dt * 6.5f);
+            cam_x += (desired_cam_x - cam_x) * blend;
+            cam_y += (desired_cam_y - cam_y) * blend;
         }
         accumulator -= kFixedStepSeconds;
     }

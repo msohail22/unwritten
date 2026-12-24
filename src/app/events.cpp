@@ -285,14 +285,12 @@ bool App::handle_mouse(const SDL_Event& event) {
             if (point_in_rect(mouse_x, mouse_y, gameover_continue_rect())) {
                 bursts.clear();
                 restart_after_death(floor, save_dir, slots, hero, thralls, progress, parser, menu);
-                cam_x = target_cam_x(floor, hero);
-                cam_y = target_cam_y(floor, hero);
+                snap_camera();
             } else if (point_in_rect(mouse_x, mouse_y, gameover_menu_rect())) {
                 load_slots(save_dir, slots);
                 progress = Progress{};
                 hero.spawn(floor);
-                cam_x = target_cam_x(floor, hero);
-                cam_y = target_cam_y(floor, hero);
+                snap_camera();
                 menu.active_slot = -1;
                 menu.title_sel = 0;
                 menu.screen = Screen::Title;

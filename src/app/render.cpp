@@ -11,6 +11,9 @@
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlrenderer3.h>
 
+#include <algorithm>
+#include <cmath>
+
 namespace uw {
 
 void App::render() {
@@ -31,15 +34,24 @@ void App::render() {
         menu.screen == Screen::Playing || menu.screen == Screen::Pause ||
         (menu.screen == Screen::Settings && menu.settings_return == Screen::Pause);
     if (draw_world) {
-        const float oy = -cam_y;
-        lighting.build(floor, hero, cam_x, cam_y, clock);
-        collect_sprites(atlas, floor, hero, thralls, progress, lighting, cam_x, oy, clock, sprites);
-        draw_floor_pass(renderer, atlas, floor, progress, lighting, cam_x, oy, clock);
-        draw_decal_pass(renderer, atlas, floor, lighting, cam_x, oy);
-        draw_overlay_pass(renderer, atlas, floor, hero, cam_x, oy, clock);
+        const float alpha =
+            menu.screen == Screen::Playing && !freeze_combat_preview
+                ? std::clamp(static_cast<float>(accumulator / kFixedStepSeconds), 0.0f, 1.0f)
+                : 1.0f;
+        hero.interp_alpha = alpha;
+        const float view_cam_x = std::round(prev_cam_x + (cam_x - prev_cam_x) * alpha);
+        const float view_cam_y = std::round(prev_cam_y + (cam_y - prev_cam_y) * alpha);
+        const float oy = -view_cam_y;
+        lighting.build(floor, hero, view_cam_x, view_cam_y, clock);
+        collect_sprites(atlas, floor, hero, thralls, progress, lighting, view_cam_x, oy, clock,
+                        sprites);
+        draw_floor_pass(renderer, atlas, floor, progress, lighting, view_cam_x, oy, clock);
+        draw_decal_pass(renderer, atlas, floor, lighting, view_cam_x, oy);
+        draw_overlay_pass(renderer, atlas, floor, hero, view_cam_x, oy, clock);
         draw_sprites(renderer, sprites);
-        draw_coin_bursts(renderer, atlas, bursts, cam_x, oy);
-        draw_lights(renderer, atlas, floor, hero, progress, cam_x, oy, clock);
+        draw_coin_bursts(renderer, atlas, bursts, view_cam_x, oy);
+        draw_lights(renderer, atlas, floor, hero, progress, view_cam_x, oy, clock);
+        hero.interp_alpha = 1.0f;
         draw_vignette(renderer);
         draw_status_hud(renderer, atlas, progress);
         draw_ui(renderer, atlas, floor, hero, progress, parser, settings.control_mode,

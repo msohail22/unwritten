@@ -20,6 +20,10 @@ void App::run() {
 
         advance_timers(clamped_dt);
         handle_events();
+        if (menu.screen == Screen::Playing && prev_screen != Screen::Playing) {
+            snap_camera();
+        }
+        prev_screen = menu.screen;
         update();
         render();
         FrameMark;
