@@ -2,8 +2,49 @@ import sys
 from pathlib import Path
 from PIL import Image
 
-RAW = Path(__file__).resolve().parent.parent / "assets/art/floor01/raw"
-OUT = Path(__file__).resolve().parent.parent / "assets/art/floor01"
+RAW = Path(__file__).resolve().parent.parent / "assets/art/raw/floor01"
+OUT = Path(__file__).resolve().parent.parent / "assets/art"
+OUT_MAP = {
+    "01_floor_flagstone.png": "unused/old_floor_flagstone.png",
+    "02_floor_edge_shadow.png": "floor01/tiles/floor_edge_shadow.png",
+    "03_wall_top.png": "floor01/tiles/wall_top.png",
+    "04_wall_front_face.png": "floor01/tiles/wall_front_face.png",
+    "05_wall_face_base.png": "floor01/tiles/wall_face_base.png",
+    "06_wall_lit_rim.png": "floor01/tiles/wall_lit_rim.png",
+    "07_wall_corners.png": "unused/wall_corners.png",
+    "08_water.png": "floor01/tiles/water.png",
+    "09_pit.png": "floor01/tiles/pit.png",
+    "10_inscription_slab.png": "floor01/props/inscription_slab.png",
+    "11_12_pressure_plate_and_gate.png": "floor01/props/pressure_plate_and_gate.png",
+    "13_14_exit_arch_and_monolith.png": "floor01/props/exit_arch_and_monolith.png",
+    "15_16_17_pillars.png": "floor01/props/pillars.png",
+    "18_19_20_sarcophagus_grave_gargoyle.png": "floor01/props/sarcophagus_grave_gargoyle.png",
+    "21_22_23_24_torch_brazier_alcove_rubble.png": "floor01/props/wall_alcove_props.png",
+    "21_wall_torch_animated.png": "floor01/props/wall_torch.png",
+    "22_floor_brazier_animated.png": "floor01/props/floor_brazier.png",
+    "24_27_rubble_blocks_moss.png": "floor01/props/rubble_scatter.png",
+    "25_stairs.png": "floor01/tiles/stairs.png",
+    "27_moss_tufts.png": "floor01/props/moss_tufts.png",
+    "28_29_30_radial_lights.png": "common/fx/radial_lights.png",
+    "31_32_dust_motes_and_rune_decals.png": "common/fx/dust_motes_and_runes.png",
+    "33_nameless_walk_sheet.png": "common/hero/hero_walk.png",
+    "34_nameless_idle_sheet.png": "common/hero/hero_idle.png",
+    "35_36_37_motion_overlays.png": "common/fx/motion_overlays.png",
+    "38_spell_box_frame.png": "common/ui/spell_box_frame.png",
+    "39_minimap_frame.png": "common/ui/minimap_frame.png",
+    "40_minimap_room_blobs.png": "unused/minimap_room_blobs.png",
+    "41_bitmap_font_sheet.png": "common/ui/bitmap_font.png",
+    "50_side_walls.png": "floor01/tiles/side_walls.png",
+    "50_side_torches_left.png": "floor01/props/side_torches_left.png",
+    "50_side_torches_right.png": "floor01/props/side_torches_right.png",
+    "51_broken_walls_top.png": "floor01/tiles/broken_walls_top.png",
+    "51_cutaway_walls.png": "floor01/tiles/cutaway_walls.png",
+    "51_ruin_rubble.png": "floor01/props/ruin_rubble.png",
+    "52_wall_pilasters.png": "floor01/props/wall_pilasters.png",
+    "53_glowing_rune_exit_arch.png": "floor01/props/glowing_rune_exit_arch.png",
+    "54_seamless_floor_flagstones.png": "floor01/tiles/floor_flagstones.png",
+    "55_gargoyles_side.png": "floor01/props/gargoyles_side.png",
+}
 ALPHA_MIN = 24
 
 
@@ -170,9 +211,10 @@ def strip(cells, tw, th, name, fill=False):
             backing.alpha_composite(fitted)
             fitted = backing
         sheet.paste(fitted, (i * tw, 0))
-    OUT.mkdir(parents=True, exist_ok=True)
-    sheet.save(OUT / name)
-    print(f"{name:44s} {len(cells)} cells  {sheet.width}x{sheet.height}")
+    out_path = OUT / OUT_MAP[name]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    print(f"{OUT_MAP[name]:48s} {len(cells)} cells  {sheet.width}x{sheet.height}")
 
 
 FILL = {
@@ -241,9 +283,10 @@ def strip_uniform(cells, tw, th, name):
         nh = max(1, round(c.height * s))
         small = c.resize((nw, nh), Image.LANCZOS)
         sheet.paste(small, (i * tw + (tw - nw) // 2, th - nh), small)
-    OUT.mkdir(parents=True, exist_ok=True)
-    sheet.save(OUT / name)
-    print(f"{name:44s} {len(tight_cells)} cells  {sheet.width}x{sheet.height}")
+    out_path = OUT / OUT_MAP[name]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    print(f"{OUT_MAP[name]:48s} {len(tight_cells)} cells  {sheet.width}x{sheet.height}")
 
 def strip_hero(cells, tw, th, name):
     tight_cells = [tight(c) for c in cells]
@@ -254,9 +297,10 @@ def strip_hero(cells, tw, th, name):
         nh = max(1, round(c.height * s))
         small = c.resize((nw, nh), Image.LANCZOS)
         sheet.paste(small, (i * tw + (tw - nw) // 2, th - nh), small)
-    OUT.mkdir(parents=True, exist_ok=True)
-    sheet.save(OUT / name)
-    print(f"{name:44s} {len(tight_cells)} cells  {sheet.width}x{sheet.height}")
+    out_path = OUT / OUT_MAP[name]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    print(f"{OUT_MAP[name]:48s} {len(tight_cells)} cells  {sheet.width}x{sheet.height}")
 
 
 if __name__ == "__main__":

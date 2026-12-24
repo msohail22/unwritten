@@ -59,7 +59,7 @@ bool App::boot(int argc, char** argv) {
     ImGui_ImplSDLRenderer3_Init(renderer);
 
     {
-        const std::string cpath = asset_path("assets/art/ui/cursor.png");
+        const std::string cpath = asset_path("assets/art/common/ui/cursor.png");
         SDL_Surface* csurf = SDL_LoadPNG(cpath.c_str());
         if (csurf != nullptr) {
             custom_cursor = SDL_CreateColorCursor(csurf, 3, 3);
