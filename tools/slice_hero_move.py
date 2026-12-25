@@ -3,9 +3,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "assets/art/floor01/raw"
-OUT_WALK = ROOT / "assets/art/floor01/33_nameless_walk_sheet.png"
-OUT_RUN = ROOT / "assets/art/floor01/33_nameless_run_sheet.png"
+RAW = ROOT / "assets/art/raw/floor01"
+OUT_WALK = ROOT / "assets/art/common/hero/hero_walk.png"
+OUT_RUN = ROOT / "assets/art/common/hero/hero_run.png"
 
 
 def key_white_bg(img: Image.Image, thresh: int = 236) -> Image.Image:

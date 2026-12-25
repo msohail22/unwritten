@@ -3,10 +3,10 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "assets/art/floor01/raw/56_run_and_arch_sheet.jpg"
-OUT_RUN = ROOT / "assets/art/floor01/33_nameless_run_sheet.png"
-OUT_ARCH = ROOT / "assets/art/floor01/56_passage_arch.png"
-OUT_EDGES = ROOT / "assets/art/floor01/57_interior_wall_edges.png"
+SRC = ROOT / "assets/art/raw/floor01/56_run_and_arch_sheet.jpg"
+OUT_RUN = ROOT / "assets/art/common/hero/hero_run.png"
+OUT_ARCH = ROOT / "assets/art/floor01/props/passage_arch.png"
+OUT_EDGES = ROOT / "assets/art/floor01/tiles/interior_wall_edges.png"
 PREVIEW = Path(
     "/home/msohail22/.gemini/antigravity-cli/brain/"
     "c019bd6a-119e-49f3-a013-f07b77bf9bdb/scratch/run_and_arch_preview.png"

@@ -159,5 +159,5 @@ for ry, row in enumerate(rows):
             for x in range(16):
                 px[ry * 24 + y][fx * 16 + x] = PAL[f[y][x]]
 
-png("assets/art/hero_nameless.png", W, H, px)
-print("wrote assets/art/hero_nameless.png", W, "x", H)
+png("assets/art/unused/old_pixel_hero_nameless.png", W, H, px)
+print("wrote assets/art/unused/old_pixel_hero_nameless.png", W, "x", H)

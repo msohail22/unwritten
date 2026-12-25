@@ -2,9 +2,13 @@ from collections import deque
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-RAW = Path("assets/art/ui/raw")
-OUT = Path("assets/art/ui")
+RAW = Path("assets/art/raw/ui")
+OUT = Path("assets/art/common/ui")
+OUT_FX = Path("assets/art/common/fx")
+OUT_UNUSED = Path("assets/art/unused")
 OUT.mkdir(parents=True, exist_ok=True)
+OUT_FX.mkdir(parents=True, exist_ok=True)
+OUT_UNUSED.mkdir(parents=True, exist_ok=True)
 
 
 def make_backdrop() -> None:
@@ -246,13 +250,13 @@ def make_coins() -> None:
         strip.save(out_path)
 
     spin_boxes = split_row(44, 166)
-    pack_strip(spin_boxes, 48, 4, OUT / "coin_spin.png")
+    pack_strip(spin_boxes, 48, 4, OUT_FX / "coin_spin.png")
 
     burst_boxes = split_row(524, 666, merge_gap=24)[:5]
-    pack_strip(burst_boxes, 48, 2, OUT / "coin_pickup.png")
+    pack_strip(burst_boxes, 48, 2, OUT_FX / "coin_pickup.png")
 
     pouch_boxes = split_row(364, 498, merge_gap=16)
-    pack_strip([pouch_boxes[3]], 48, 2, OUT / "coin_hud.png")
+    pack_strip([pouch_boxes[3]], 48, 2, OUT_UNUSED / "coin_hud_icon.png")
 
 
 def make_cursor() -> None:
