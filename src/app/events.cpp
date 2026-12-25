@@ -1,5 +1,6 @@
 #include "app/app.hpp"
 
+#include "core/hero_death.hpp"
 #include "render/camera.hpp"
 #include "sys/input.hpp"
 #include "ui/hud.hpp"
@@ -42,9 +43,14 @@ bool App::handle_gamepad_event(const SDL_Event& event) {
         return false;
     }
     const auto button = static_cast<SDL_GamepadButton>(event.gbutton.button);
-    if (menu.screen == Screen::Playing && progress.lives > 0 && !progress.finished) {
-        handle_play_gamepad_button(button);
-        return true;
+    if (menu.screen == Screen::Playing) {
+        if (hero.dying && !hero_death_input_ready(hero)) {
+            return true;
+        }
+        if (progress.lives > 0 && !progress.finished) {
+            handle_play_gamepad_button(button);
+            return true;
+        }
     }
     int dx = 0;
     int dy = 0;
@@ -130,7 +136,8 @@ bool App::handle_mouse(const SDL_Event& event) {
                     }
                 }
             } else if (menu.screen == Screen::Playing &&
-                       (progress.lives <= 0 || progress.finished)) {
+                       (progress.finished ||
+                        (progress.lives <= 0 && hero_death_input_ready(hero)))) {
                 if (point_in_rect(mouse_x, mouse_y, gameover_continue_rect())) {
                     menu.gameover_sel = 0;
                 } else if (point_in_rect(mouse_x, mouse_y, gameover_menu_rect())) {
@@ -192,6 +199,7 @@ bool App::handle_mouse(const SDL_Event& event) {
                     }
                     if (point_in_rect(mouse_x, mouse_y, slot_card_rect(slot))) {
                         menu.slot_sel = slot;
+                        skull_wisps.clear();
                         start_or_load_slot(slot, floor, save_dir, slots, settings, hero, thralls,
                                            progress, parser, menu);
                         break;
@@ -276,17 +284,25 @@ bool App::handle_mouse(const SDL_Event& event) {
             for (int row = 0; row < 5; ++row) {
                 if (point_in_rect(mouse_x, mouse_y, pause_row_rect(row))) {
                     menu.pause_sel = row;
+                    if (row == 1) {
+                        bursts.clear();
+                        skull_wisps.clear();
+                    }
                     activate_pause_item(floor, save_dir, slots, hero, thralls, progress, parser,
                                         menu, running);
                     break;
                 }
             }
-        } else if (menu.screen == Screen::Playing && (progress.lives <= 0 || progress.finished)) {
+        } else if (menu.screen == Screen::Playing &&
+                   (progress.finished || (progress.lives <= 0 && hero_death_input_ready(hero)))) {
             if (point_in_rect(mouse_x, mouse_y, gameover_continue_rect())) {
                 bursts.clear();
+                skull_wisps.clear();
                 restart_after_death(floor, save_dir, slots, hero, thralls, progress, parser, menu);
                 snap_camera();
             } else if (point_in_rect(mouse_x, mouse_y, gameover_menu_rect())) {
+                bursts.clear();
+                skull_wisps.clear();
                 load_slots(save_dir, slots);
                 progress = Progress{};
                 hero.spawn(floor);

@@ -407,12 +407,89 @@ def make_hud_iron_seals() -> None:
         print(f"  {name:18s}: {{{x}.0f, {y}.0f, {rw}.0f, {rh}.0f}}  core_center=({ccx:.1f}, {ccy:.1f})")
 
 
+def make_hud_skull() -> None:
+    skull_raw = Image.open(RAW / "hud_skull_crucible_raw.png").convert("RGBA")
+    sw, sh = skull_raw.size
+    spx = skull_raw.load()
+    for y in range(585, sh):
+        for x in range(sw):
+            spx[x, y] = (0, 0, 0, 0)
+
+    slices = [(0, 284), (284, 546), (546, 808), (808, 1068), (1068, sw)]
+    scale = 0.32
+    pad_l = 20
+    pad_t = 32
+    raw_cell_w = 276
+    raw_cell_h = 448
+    cell_w = int(round(raw_cell_w * scale))
+    cell_h = int(round(raw_cell_h * scale))
+    strip = Image.new("RGBA", (cell_w * len(slices), cell_h), (0, 0, 0, 0))
+
+    for idx, (sx0, sx1) in enumerate(slices):
+        bxs = [x for y in range(320, 410) for x in range(sx0, sx1) if spx[x, y][3] >= 200]
+        cys = [y for y in range(585) for x in range(sx0, sx1) if spx[x, y][3] >= 200]
+        x_ref = max(bxs) - 234
+        y_ref = min(cys)
+        crop_x0 = x_ref - pad_l
+        crop_y0 = y_ref - pad_t
+        frame = Image.new("RGBA", (raw_cell_w, raw_cell_h), (0, 0, 0, 0))
+        src_x0 = max(sx0, crop_x0)
+        src_y0 = max(0, crop_y0)
+        src_x1 = min(sx1, crop_x0 + raw_cell_w)
+        src_y1 = min(585, crop_y0 + raw_cell_h)
+        part = skull_raw.crop((src_x0, src_y0, src_x1, src_y1))
+        frame.paste(part, (src_x0 - crop_x0, src_y0 - crop_y0), part)
+        resized = frame.resize((cell_w, cell_h), Image.Resampling.LANCZOS)
+        strip.paste(resized, (idx * cell_w, 0), resized)
+
+    strip.save(OUT / "hud_skull_crucible.png")
+    print(f"hud_skull_crucible.png: {strip.width}x{strip.height} (5x {cell_w}x{cell_h})")
+
+    vfx_raw = Image.open(RAW / "hud_skull_vfx_raw.png").convert("RGBA")
+    vw, vh = vfx_raw.size
+    vpx = vfx_raw.load()
+    for y in range(585, vh):
+        for x in range(vw):
+            vpx[x, y] = (0, 0, 0, 0)
+
+    vfx_specs = [
+        ("vfx_ash_mote", (0, 210), 0.34),
+        ("vfx_ash_wisp", (210, 628), 0.30),
+        ("vfx_chain_surge", (628, 1028), 0.36),
+        ("vfx_seal_repair", (1028, vw), 0.38),
+    ]
+    vfx_crops: list[tuple[str, Image.Image]] = []
+    for name, (vx0, vx1), vscale in vfx_specs:
+        sub = vfx_raw.crop((vx0, 0, vx1, 585))
+        spx2 = sub.load()
+        xs = [x for y in range(sub.height) for x in range(sub.width) if spx2[x, y][3] >= 8]
+        ys = [y for y in range(sub.height) for x in range(sub.width) if spx2[x, y][3] >= 8]
+        trimmed = sub.crop((min(xs), min(ys), max(xs) + 1, max(ys) + 1))
+        nw = max(1, int(round(trimmed.width * vscale)))
+        nh = max(1, int(round(trimmed.height * vscale)))
+        vfx_crops.append((name, trimmed.resize((nw, nh), Image.Resampling.LANCZOS)))
+
+    pad = 4
+    out_w = sum(img.width for _, img in vfx_crops) + pad * (len(vfx_crops) + 1)
+    out_h = max(img.height for _, img in vfx_crops) + pad * 2
+    vfx_sheet = Image.new("RGBA", (out_w, out_h), (0, 0, 0, 0))
+    cx = pad
+    print(f"hud_skull_vfx.png: {out_w}x{out_h}")
+    for name, img in vfx_crops:
+        cy = (out_h - img.height) // 2
+        vfx_sheet.paste(img, (cx, cy), img)
+        print(f"  {name:18s}: {{{cx}.0f, {cy}.0f, {img.width}.0f, {img.height}.0f}}")
+        cx += img.width + pad
+    vfx_sheet.save(OUT / "hud_skull_vfx.png")
+
+
 if __name__ == "__main__":
     make_backdrop()
     make_intro_slides()
     make_coins()
     make_cursor()
     make_hud_iron_seals()
+    make_hud_skull()
     extract_on_black(
         RAW / "02_title_logo.jpg",
         OUT / "title_logo.png",

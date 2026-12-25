@@ -1,6 +1,7 @@
 #include "app/app.hpp"
 
 #include "core/config.hpp"
+#include "core/hero_death.hpp"
 #include "render/camera.hpp"
 
 #include <algorithm>
@@ -8,7 +9,9 @@
 namespace uw {
 
 void App::advance_timers(float dt) {
-    const bool in_menu = menu.screen != Screen::Playing || progress.lives <= 0 || progress.finished;
+    const bool modal_ready =
+        progress.finished || (progress.lives <= 0 && hero_death_input_ready(hero));
+    const bool in_menu = menu.screen != Screen::Playing || modal_ready;
     if (in_menu) {
         const StickDir stick = gamepad.poll_menu_stick(dt, settings.controller_deadzone);
         if (stick.dx != 0 || stick.dy != 0) {
@@ -55,14 +58,30 @@ void App::advance_timers(float dt) {
         if (menu.cmd_msg_t > 0.0f) {
             menu.cmd_msg_t = std::max(0.0f, menu.cmd_msg_t - dt);
         }
-        if (progress.damage_flash > 0.0f) {
-            progress.damage_flash = std::max(0.0f, progress.damage_flash - dt);
-        }
         if (progress.seal_crack_t > 0.0f) {
             progress.seal_crack_t = std::max(0.0f, progress.seal_crack_t - dt);
         }
         if (progress.coin_glint_t > 0.0f) {
             progress.coin_glint_t = std::max(0.0f, progress.coin_glint_t - dt);
+        }
+        if (!freeze_combat_preview) {
+            progress.tick_skull_fx(dt);
+            const float wisp_total = kSkullWispMoteDuration + kSkullWispFlightDuration;
+            for (SkullWisp& wisp : skull_wisps) {
+                wisp.elapsed += dt;
+                if (!wisp.credited && wisp.elapsed >= wisp_total) {
+                    wisp.credited = true;
+                    progress.add_skull_kill();
+                    gamepad.rumble(settings.controller_rumble, 12000, 22000, 70);
+                    if (settings.auto_save && menu.active_slot >= 0 && progress.lives > 0) {
+                        write_slot(save_dir, menu.active_slot, hero, progress, slots);
+                        progress.dirty = false;
+                    }
+                }
+            }
+            skull_wisps.erase(std::remove_if(skull_wisps.begin(), skull_wisps.end(),
+                                             [](const SkullWisp& wisp) { return wisp.credited; }),
+                              skull_wisps.end());
         }
         for (CoinBurst& b : bursts) {
             b.t += dt;

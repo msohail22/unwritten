@@ -41,6 +41,7 @@ void start_or_load_slot(int idx, const Floor& floor, const std::filesystem::path
         progress.presses = slot.presses;
         progress.falls = slot.falls;
         progress.lives = std::clamp(slot.lives, 1, kMaxLives);
+        progress.skull_kills = std::clamp(slot.skull_kills, 0, kSkullMaxKills);
         progress.coins = slot.coins;
         progress.coin_mask = slot.coin_mask;
         progress.step_mask = slot.step_mask;

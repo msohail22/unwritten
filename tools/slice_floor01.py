@@ -242,8 +242,6 @@ JOBS_ROW = [
     ("10_inscription_slab.png", 4, 64, 54),
     ("11_12_pressure_plate_and_gate.png", 4, 64, 54),
     ("25_stairs.png", 4, 64, 54),
-    ("21_wall_torch_animated.png", 8, 32, 54),
-    ("22_floor_brazier_animated.png", 8, 64, 86),
     ("31_32_dust_motes_and_rune_decals.png", 5, 64, 64),
     ("35_36_37_motion_overlays.png", 5, 64, 54),
     ("40_minimap_room_blobs.png", 4, 32, 32),
@@ -303,7 +301,217 @@ def strip_hero(cells, tw, th, name):
     print(f"{OUT_MAP[name]:48s} {len(tight_cells)} cells  {sheet.width}x{sheet.height}")
 
 
+def shift_img(img, dx, dy):
+    if dx == 0 and dy == 0:
+        return img.copy()
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    out.paste(img, (dx, dy))
+    return out
+
+
+def best_shift(ref, img, box, radius=5):
+    x0, y0, x1, y1 = box
+    pr = ref.load()
+    pi = img.load()
+    w, h = img.size
+    best = (0, 0)
+    best_err = 10**18
+    for dy in range(-radius, radius + 1):
+        for dx in range(-radius, radius + 1):
+            err = 0
+            for y in range(y0, y1, 2):
+                sy = y - dy
+                if sy < 0 or sy >= h:
+                    continue
+                for x in range(x0, x1, 2):
+                    sx = x - dx
+                    if sx < 0 or sx >= w:
+                        continue
+                    r0, g0, b0, a0 = pr[x, y]
+                    r1, g1, b1, a1 = pi[sx, sy]
+                    if a0 < ALPHA_MIN and a1 < ALPHA_MIN:
+                        continue
+                    err += abs(r0 - r1) + abs(g0 - g1) + abs(b0 - b1) + 2 * abs(a0 - a1)
+            if err < best_err:
+                best_err = err
+                best = (dx, dy)
+    return best
+
+
+def is_flame_pixel(px):
+    r, g, b, a = px
+    if a < ALPHA_MIN:
+        return False
+    if r >= 205 and g >= 175 and r >= b + 10:
+        return True
+    if r >= 175 and (r - b) >= 85 and g >= 50:
+        return True
+    if r >= 135 and (r - b) >= 75 and g >= 25 and (r - g) >= 35:
+        return True
+    return False
+
+
+def strip_locked(frames, tw, th, name, static_y0):
+    ux0, uy0, ux1, uy1 = 10**9, 10**9, 0, 0
+    for f in frames:
+        bb = f.getbbox()
+        if bb:
+            ux0 = min(ux0, bb[0])
+            uy0 = min(uy0, bb[1])
+            ux1 = max(ux1, bb[2])
+            uy1 = max(uy1, bb[3])
+    uw, uh = ux1 - ux0, uy1 - uy0
+    s = min(tw / uw, th / uh)
+    nw = max(1, round(uw * s))
+    nh = max(1, round(uh * s))
+    ox = (tw - nw) // 2
+    oy = th - nh
+    sheet = Image.new("RGBA", (tw * len(frames), th), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        sub = f.crop((ux0, uy0, ux1, uy1)).resize((nw, nh), Image.LANCZOS)
+        sheet.paste(sub, (i * tw + ox, oy), sub)
+    ref = sheet.crop((0, 0, tw, th)).load()
+    for i in range(1, len(frames)):
+        cur = sheet.crop((i * tw, 0, (i + 1) * tw, th)).load()
+        for y in range(static_y0, th):
+            for x in range(tw):
+                if ref[x, y] != cur[x, y]:
+                    raise RuntimeError(f"{name}: static hardware moved at frame {i} ({x},{y})")
+    out_path = OUT / OUT_MAP[name]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    print(f"{OUT_MAP[name]:48s} {len(frames)} cells  {sheet.width}x{sheet.height}  locked")
+
+
+def slice_fire_props():
+    raw_b = cells_by_grid(RAW / "22_floor_brazier_animated.png", 8, 1)
+    al_b = [raw_b[0]] + [
+        shift_img(raw_b[i], *best_shift(raw_b[0], raw_b[i], (90, 195, 265, 325)))
+        for i in range(1, 8)
+    ]
+    base_b = al_b[0].copy()
+    pb = base_b.load()
+    pbs = [f.load() for f in al_b[:7]]
+    for y in range(120, 165):
+        for x in range(105, 248):
+            dx = (x - 176.0) / 64.0
+            dy = (y - 160.0) / 32.0
+            if dx * dx + dy * dy > 1.0 and is_flame_pixel(pb[x, y]):
+                cand = [
+                    pbs[k][x, y]
+                    for k in range(1, 7)
+                    if pbs[k][x, y][3] >= ALPHA_MIN and not is_flame_pixel(pbs[k][x, y])
+                ]
+                pb[x, y] = cand[0] if cand else (0, 0, 0, 0)
+    out_b = []
+    for i in range(8):
+        cur = al_b[0].copy()
+        pc = cur.load()
+        pi = al_b[i].load()
+        for y in range(0, 196):
+            for x in range(80, 275):
+                dx = (x - 176.0) / 65.0
+                dy = (y - 160.0) / 33.0
+                if y >= 160 and (dx * dx + dy * dy > 1.0):
+                    continue
+                if dx * dx + dy * dy <= 1.0:
+                    pc[x, y] = pi[x, y]
+                elif y < 160:
+                    if is_flame_pixel(pi[x, y]):
+                        pc[x, y] = pi[x, y]
+                    elif y < 122:
+                        pc[x, y] = pi[x, y] if pi[x, y][3] >= ALPHA_MIN else (0, 0, 0, 0)
+                    else:
+                        pc[x, y] = (0, 0, 0, 0) if is_flame_pixel(pb[x, y]) else pb[x, y]
+        out_b.append(cur)
+    strip_locked(out_b, 64, 86, "22_floor_brazier_animated.png", 52)
+
+    raw_t = cells_by_grid(RAW / "21_wall_torch_animated.png", 8, 1)
+    al_t = [raw_t[0]] + [
+        shift_img(raw_t[i], *best_shift(raw_t[0], raw_t[i], (85, 165, 215, 325)))
+        for i in range(1, 8)
+    ]
+    p0t = al_t[0].load()
+    out_t = []
+    for i in range(8):
+        cur = al_t[0].copy()
+        pc = cur.load()
+        pi = al_t[i].load()
+        for y in range(0, 188):
+            for x in range(135, 245):
+                if y < 144:
+                    pc[x, y] = pi[x, y]
+                elif y < 164:
+                    if p0t[x, y][3] < ALPHA_MIN or is_flame_pixel(p0t[x, y]):
+                        pc[x, y] = (
+                            pi[x, y]
+                            if (is_flame_pixel(pi[x, y]) or pi[x, y][3] < ALPHA_MIN)
+                            else (0, 0, 0, 0)
+                        )
+                else:
+                    if is_flame_pixel(p0t[x, y]) and is_flame_pixel(pi[x, y]):
+                        pc[x, y] = pi[x, y]
+        out_t.append(cur)
+    strip_locked(out_t, 32, 54, "21_wall_torch_animated.png", 32)
+
+    p50 = RAW / "50_side_walls_and_torches.png"
+    im50 = scrub(Image.open(p50).convert("RGBA"), p50)
+    bands = runs(alpha_rows(im50), max(8, im50.height // 80))
+    for band_idx, out_name, is_left in [
+        (1, "50_side_torches_left.png", True),
+        (2, "50_side_torches_right.png", False),
+    ]:
+        y0, y1 = bands[band_idx]
+        row = im50.crop((0, y0, im50.width, y1))
+        spans = runs(alpha_columns(row), max(8, im50.width // 200))
+        spans.sort(key=lambda s: s[1] - s[0], reverse=True)
+        spans = sorted(spans[:5])[1:]
+        mw = max(x1 - x0 for x0, x1 in spans)
+        mh = row.height
+        raw_s = []
+        for x0, x1 in spans:
+            canvas = Image.new("RGBA", (mw, mh), (0, 0, 0, 0))
+            sub = row.crop((x0, 0, x1, mh))
+            ox = 0 if is_left else (mw - sub.width)
+            canvas.paste(sub, (ox, 0))
+            raw_s.append(canvas)
+        al_s = [raw_s[0]] + [
+            shift_img(raw_s[i], *best_shift(raw_s[0], raw_s[i], (0, 65, mw, mh), 4))
+            for i in range(1, 4)
+        ]
+        p0s = al_s[0].load()
+        out_s = []
+        for i in range(4):
+            cur = al_s[0].copy()
+            pc = cur.load()
+            pi = al_s[i].load()
+            for y in range(0, 70):
+                for x in range(mw):
+                    if is_left and x <= 34:
+                        continue
+                    if (not is_left) and x >= mw - 35:
+                        continue
+                    if y < 34:
+                        pc[x, y] = pi[x, y]
+                    elif y < 54:
+                        if p0s[x, y][3] < ALPHA_MIN or is_flame_pixel(p0s[x, y]):
+                            pc[x, y] = (
+                                pi[x, y]
+                                if (is_flame_pixel(pi[x, y]) or pi[x, y][3] < ALPHA_MIN)
+                                else (0, 0, 0, 0)
+                            )
+                    else:
+                        if is_flame_pixel(p0s[x, y]) and is_flame_pixel(pi[x, y]):
+                            pc[x, y] = pi[x, y]
+            out_s.append(cur)
+        strip_locked(out_s, 48, 82, out_name, 42)
+
+
 if __name__ == "__main__":
+    if "--fire-only" in sys.argv:
+        slice_fire_props()
+        sys.exit(0)
+    slice_fire_props()
     for name, n, tw, th in JOBS_ROW + JOBS_PROP:
         p = RAW / name
         if not p.exists():
@@ -341,10 +549,6 @@ if __name__ == "__main__":
     strip_uniform(cells_by_columns(RAW / "15_16_17_pillars.png", 4), 128, 192,
                   "15_16_17_pillars.png")
     strip(side_strips, 52, 108, "50_side_walls.png", "raw")
-    strip(cells_by_row_band(RAW / "50_side_walls_and_torches.png", 1, 5)[1:], 48, 82,
-          "50_side_torches_left.png")
-    strip(cells_by_row_band(RAW / "50_side_walls_and_torches.png", 2, 5)[1:], 48, 82,
-          "50_side_torches_right.png")
 
     strip(cells_by_row_band(RAW / "51_broken_and_cutaway_walls.png", 0, 4), 192, 128,
           "51_broken_walls_top.png")

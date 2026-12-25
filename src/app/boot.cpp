@@ -35,6 +35,13 @@ bool App::boot(int argc, char** argv) {
     SDL_SetRenderVSync(renderer, settings.vsync ? 1 : 0);
     SDL_SetDefaultTextureScaleMode(renderer, SDL_SCALEMODE_NEAREST);
 
+    world_target = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET,
+                                     kLogicalWidth, kLogicalHeight);
+    if (world_target != nullptr) {
+        SDL_SetTextureBlendMode(world_target, SDL_BLENDMODE_NONE);
+        SDL_SetTextureScaleMode(world_target, SDL_SCALEMODE_LINEAR);
+    }
+
     if (!load_floor("assets/floors/floor-01.txt", floor)) {
         std::fprintf(stderr, "could not load assets/floors/floor-01.txt: %s\n", SDL_GetError());
         SDL_DestroyRenderer(renderer);
@@ -76,8 +83,8 @@ bool App::boot(int argc, char** argv) {
     audio.init();
     audio.set_volume(settings.master_volume, settings.sfx_volume);
     gamepad.init();
-    apply_screen_arg(argc, argv, menu, settings, progress, hero, thralls, freeze_combat_preview,
-                     shot_path);
+    apply_screen_arg(argc, argv, menu, settings, progress, hero, thralls, skull_wisps,
+                     freeze_combat_preview, shot_path);
 
     video_driver = SDL_GetCurrentVideoDriver();
     perf_freq = static_cast<double>(SDL_GetPerformanceFrequency());
@@ -97,6 +104,10 @@ void App::shutdown() {
     gamepad.destroy();
     audio.destroy();
     atlas.destroy();
+    if (world_target != nullptr) {
+        SDL_DestroyTexture(world_target);
+        world_target = nullptr;
+    }
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();

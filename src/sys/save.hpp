@@ -37,6 +37,7 @@ struct SaveSlot {
     int presses = 0;
     int falls = 0;
     int lives = kMaxLives;
+    int skull_kills = 0;
     int coins = 0;
     std::uint32_t done_mask = 0;
     std::uint32_t coin_mask = 0;

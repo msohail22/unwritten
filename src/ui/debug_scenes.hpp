@@ -13,6 +13,7 @@ namespace uw {
 
 void apply_screen_arg(int argc, char** argv, MenuState& menu, Settings& settings,
                       Progress& progress, Hero& hero, std::vector<Thrall>& thralls,
-                      bool& freeze_combat_preview, std::string& shot_path);
+                      std::vector<SkullWisp>& skull_wisps, bool& freeze_combat_preview,
+                      std::string& shot_path);
 
 } // namespace uw

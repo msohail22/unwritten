@@ -1,6 +1,7 @@
 #include "app/app.hpp"
 
 #include "core/config.hpp"
+#include "core/hero_death.hpp"
 #include "render/camera.hpp"
 #include "sys/input.hpp"
 #include "ui/menu.hpp"
@@ -73,6 +74,7 @@ void App::handle_menu_nav(int dx, int dy, bool confirm, bool cancel, int tab_del
         } else if (cancel) {
             menu.screen = Screen::Title;
         } else if (confirm || start_btn) {
+            skull_wisps.clear();
             start_or_load_slot(menu.slot_sel, floor, save_dir, slots, settings, hero, thralls,
                                progress, parser, menu);
         }
@@ -162,16 +164,23 @@ void App::handle_menu_nav(int dx, int dy, bool confirm, bool cancel, int tab_del
         } else if (cancel || start_btn) {
             menu.screen = Screen::Playing;
         } else if (confirm) {
+            if (menu.pause_sel == 1) {
+                bursts.clear();
+                skull_wisps.clear();
+            }
             activate_pause_item(floor, save_dir, slots, hero, thralls, progress, parser, menu,
                                 running);
         }
         return;
     }
 
-    if (menu.screen == Screen::Playing && (progress.lives <= 0 || progress.finished)) {
+    if (menu.screen == Screen::Playing &&
+        (progress.finished || (progress.lives <= 0 && hero_death_input_ready(hero)))) {
         if (dx != 0 || dy != 0) {
             menu.gameover_sel = 1 - menu.gameover_sel;
         } else if (cancel) {
+            bursts.clear();
+            skull_wisps.clear();
             load_slots(save_dir, slots);
             progress = Progress{};
             hero.spawn(floor);
@@ -182,9 +191,12 @@ void App::handle_menu_nav(int dx, int dy, bool confirm, bool cancel, int tab_del
         } else if (confirm || start_btn) {
             if (menu.gameover_sel == 0) {
                 bursts.clear();
+                skull_wisps.clear();
                 restart_after_death(floor, save_dir, slots, hero, thralls, progress, parser, menu);
                 snap_camera();
             } else {
+                bursts.clear();
+                skull_wisps.clear();
                 load_slots(save_dir, slots);
                 progress = Progress{};
                 hero.spawn(floor);
@@ -203,7 +215,7 @@ void App::handle_key(const SDL_Event& event) {
         const bool is_vim_move = settings.control_mode == ControlMode::Vim &&
                                  (sc == SDL_SCANCODE_H || sc == SDL_SCANCODE_J ||
                                   sc == SDL_SCANCODE_K || sc == SDL_SCANCODE_L);
-        const bool can_repeat = menu.screen == Screen::Playing && !menu.cmd_mode &&
+        const bool can_repeat = menu.screen == Screen::Playing && !menu.cmd_mode && !hero.dying &&
                                 progress.lives > 0 && !progress.finished && is_vim_move &&
                                 (!hero.moving || hero.queued_steps == 0);
         if (!can_repeat) {
@@ -232,7 +244,12 @@ void App::handle_key(const SDL_Event& event) {
         return;
     }
 
-    const bool in_menu = menu.screen != Screen::Playing || progress.lives <= 0 || progress.finished;
+    if (menu.screen == Screen::Playing && hero.dying && !hero_death_input_ready(hero)) {
+        return;
+    }
+
+    const bool in_menu = menu.screen != Screen::Playing || progress.finished ||
+                         (progress.lives <= 0 && hero_death_input_ready(hero));
     if (in_menu) {
         const int dx = is_nav_right(sc) ? 1 : (is_nav_left(sc) ? -1 : 0);
         const int dy = is_nav_down(sc) ? 1 : (is_nav_up(sc) ? -1 : 0);

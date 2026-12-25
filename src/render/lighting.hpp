@@ -3,6 +3,7 @@
 #include "core/config.hpp"
 #include "core/floor.hpp"
 #include "core/hero.hpp"
+#include "core/hero_death.hpp"
 #include "render/terrain.hpp"
 
 #include <algorithm>
@@ -44,6 +45,8 @@ struct Lighting {
             static_cast<int>(std::ceil((cam_y + static_cast<float>(kLogicalHeight)) / kTileH)) +
                 12);
 
+        const float eclipse = hero_death_eclipse(hero);
+        const float torch_dim = 1.0f - 0.72f * eclipse;
         sources.clear();
         for (int ty = src_min_y; ty <= src_max_y; ++ty) {
             for (int tx = src_min_x; tx <= src_max_x; ++tx) {
@@ -55,15 +58,22 @@ struct Lighting {
                 if (!torch && !brazier && !arch && !insc) {
                     continue;
                 }
+                const float shudder =
+                    eclipse > 0.01f
+                        ? 0.78f + 0.22f * std::sin(pulse * 17.0f + static_cast<float>(tx * 5 + ty))
+                        : 1.0f;
                 const float flicker =
-                    0.90f + 0.10f * std::sin(pulse * 3.1f + static_cast<float>(tx * 7 + ty * 3));
+                    (0.90f + 0.10f * std::sin(pulse * 3.1f + static_cast<float>(tx * 7 + ty * 3))) *
+                    shudder;
                 const float reach =
                     arch ? 5.2f : (insc ? 3.8f : (torch ? kTorchTiles : kTorchTiles * 0.90f));
-                const float power = arch ? 0.78f : (insc ? 0.55f : 1.0f);
+                const float power = (arch ? 0.78f : (insc ? 0.55f : 1.0f)) * torch_dim;
                 sources.push_back(LightPoint{static_cast<float>(tx), static_cast<float>(ty), reach,
                                              flicker * power});
             }
         }
+        const float ambient = 0.42f * (1.0f - 0.68f * eclipse);
+        const float floor_clamp = 0.40f * (1.0f - 0.72f * eclipse);
         const int min_x = std::max(0, static_cast<int>(std::floor(cam_x / kTileW)) - 6);
         const int max_x = std::min(
             floor.cols - 1,
@@ -86,8 +96,8 @@ struct Lighting {
                     }
                     warmth += point_light(dx, dy, src.reach) * src.power;
                 }
-                const float light =
-                    std::clamp(0.42f + 0.22f * lantern(hero, x, y) + 0.24f * warmth, 0.40f, 0.88f);
+                const float light = std::clamp(
+                    ambient + 0.28f * lantern(hero, x, y) + 0.24f * warmth, floor_clamp, 0.88f);
                 value[floor.index(x, y)] = light;
                 warm[floor.index(x, y)] = std::min(0.88f, warmth * 0.65f);
             }

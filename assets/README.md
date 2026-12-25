@@ -12,13 +12,15 @@ Every file under `assets/` is grouped by whether the game loads it and whether i
 - `audio/` — Active sound effects (`.wav`).
 - `floors/` — Active floor layout text maps.
 
-## Actively used (66 files)
+## Actively used (70 files)
 
-### Common — Hero (`art/common/hero/`, 4 files)
+### Common — Hero (`art/common/hero/`, 6 files)
 - `hero_walk.png` — `kSheetWalk`
 - `hero_run.png` — `kSheetRun`
 - `hero_idle.png` — `kSheetIdle`
 - `hero_attack.png` — `kSheetHeroAttack`
+- `hero_death.png` — `kSheetHeroDeath`
+- `hero_pit_fall.png` — `kSheetHeroPitFall`
 
 ### Common — Enemies (`art/common/enemies/`, 3 files)
 - `thrall_walk.png` — `kSheetThrallWalk`
@@ -32,13 +34,15 @@ Every file under `assets/` is grouped by whether the game loads it and whether i
 - `coin_spin.png` — `kSheetCoinSpin`
 - `coin_pickup.png` — `kSheetCoinPickup`
 
-### Common — UI (`art/common/ui/`, 14 files)
+### Common — UI (`art/common/ui/`, 16 files)
 - `title_backdrop.png` — `kSheetTitleBackdrop`
 - `title_logo.png` — `kSheetTitleLogo`
 - `splash_emblem.png` — `kSheetSplashEmblem`
 - `cursor.png` — custom SDL cursor (`src/app/boot.cpp`)
 - `intro_01.png` .. `intro_04.png` — `kSheetIntro01` .. `kSheetIntro04`
 - `hud_iron_seals.png` — `kSheetHudIronSeals`
+- `hud_skull_crucible.png` — `kSheetHudSkullCrucible`
+- `hud_skull_vfx.png` — `kSheetHudSkullVfx`
 - `spell_box_frame.png` — `kSheetSpellBox`
 - `minimap_frame.png` — `kSheetMinimap`
 - `bitmap_font.png` — `kSheetFont`
@@ -98,7 +102,7 @@ None of these files are loaded anywhere in `src/`:
 | `coin_hud_icon.png` | `art/ui/coin_hud.png` | Sliced pouch icon, replaced by `hud_iron_seals.png` |
 | `dealer_01.png` | `art/ui/dealer_01.png` | Unused NPC art (not wired on `main`) |
 
-## Raw source art (`art/raw/`, 59 files)
+## Raw source art (`art/raw/`, 64 files)
 
-- `art/raw/floor01/` — 50 raw environment/character sheets
-- `art/raw/ui/` — 9 raw UI/title/intro sheets
+- `art/raw/floor01/` — 52 raw environment/character sheets
+- `art/raw/ui/` — 12 raw UI/title/intro sheets

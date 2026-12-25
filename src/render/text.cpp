@@ -1,5 +1,6 @@
 #include "render/text.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <string_view>
@@ -112,43 +113,53 @@ void draw_rule(SDL_Renderer* renderer, float cx, float y, float half_w, Uint8 r,
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }
 
-void draw_modal_panel(SDL_Renderer* renderer, float x, float y, float width, float height) {
+void draw_modal_panel(SDL_Renderer* renderer, float x, float y, float width, float height,
+                      float alpha) {
+    const float clamped = std::clamp(alpha, 0.0f, 1.0f);
+    const auto scale_a = [clamped](float base) -> Uint8 {
+        return static_cast<Uint8>(base * clamped);
+    };
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(renderer, 9, 13, 19, 236);
+    SDL_SetRenderDrawColor(renderer, 9, 13, 19, scale_a(236.0f));
     const SDL_FRect fill{x, y, width, height};
     SDL_RenderFillRect(renderer, &fill);
 
-    SDL_SetRenderDrawColor(renderer, 152, 132, 98, 210);
+    SDL_SetRenderDrawColor(renderer, 152, 132, 98, scale_a(210.0f));
     SDL_RenderRect(renderer, &fill);
 
-    SDL_SetRenderDrawColor(renderer, 58, 70, 84, 170);
+    SDL_SetRenderDrawColor(renderer, 58, 70, 84, scale_a(170.0f));
     const SDL_FRect inner{x + 6.0f, y + 6.0f, width - 12.0f, height - 12.0f};
     SDL_RenderRect(renderer, &inner);
 
-    draw_diamond(renderer, x + 6.0f, y + 6.0f, 4.0f, 212, 182, 138, 220);
-    draw_diamond(renderer, x + width - 6.0f, y + 6.0f, 4.0f, 212, 182, 138, 220);
-    draw_diamond(renderer, x + 6.0f, y + height - 6.0f, 4.0f, 212, 182, 138, 220);
-    draw_diamond(renderer, x + width - 6.0f, y + height - 6.0f, 4.0f, 212, 182, 138, 220);
+    const Uint8 corner_a = scale_a(220.0f);
+    draw_diamond(renderer, x + 6.0f, y + 6.0f, 4.0f, 212, 182, 138, corner_a);
+    draw_diamond(renderer, x + width - 6.0f, y + 6.0f, 4.0f, 212, 182, 138, corner_a);
+    draw_diamond(renderer, x + 6.0f, y + height - 6.0f, 4.0f, 212, 182, 138, corner_a);
+    draw_diamond(renderer, x + width - 6.0f, y + height - 6.0f, 4.0f, 212, 182, 138, corner_a);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }
 
 void draw_action_button(SDL_Renderer* renderer, const Atlas& atlas, const SDL_FRect& r,
-                        const char* label, bool hovered, bool danger) {
+                        const char* label, bool hovered, bool danger, float alpha) {
+    const float clamped = std::clamp(alpha, 0.0f, 1.0f);
+    const auto scale_a = [clamped](float base) -> Uint8 {
+        return static_cast<Uint8>(base * clamped);
+    };
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     if (danger) {
         SDL_SetRenderDrawColor(renderer, hovered ? 76 : 44, hovered ? 28 : 19, hovered ? 32 : 24,
-                               230);
+                               scale_a(230.0f));
     } else {
         SDL_SetRenderDrawColor(renderer, hovered ? 38 : 20, hovered ? 46 : 26, hovered ? 56 : 34,
-                               225);
+                               scale_a(225.0f));
     }
     SDL_RenderFillRect(renderer, &r);
     if (danger) {
         SDL_SetRenderDrawColor(renderer, hovered ? 236 : 176, hovered ? 128 : 96,
-                               hovered ? 128 : 98, 225);
+                               hovered ? 128 : 98, scale_a(225.0f));
     } else {
         SDL_SetRenderDrawColor(renderer, hovered ? 228 : 112, hovered ? 196 : 106,
-                               hovered ? 150 : 96, 210);
+                               hovered ? 150 : 96, scale_a(210.0f));
     }
     SDL_RenderRect(renderer, &r);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
@@ -159,7 +170,7 @@ void draw_action_button(SDL_Renderer* renderer, const Atlas& atlas, const SDL_FR
     const Uint8 tb =
         danger ? static_cast<Uint8>(hovered ? 166 : 142) : static_cast<Uint8>(hovered ? 189 : 204);
     draw_serif_centered(renderer, atlas, r.x + r.w * 0.5f, r.y + 8.0f, label, 0.48f, tr, tg, tb,
-                        255, 1.5f);
+                        scale_a(255.0f), 1.5f);
 }
 
 } // namespace uw

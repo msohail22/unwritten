@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/collision.hpp"
 #include "core/config.hpp"
 #include "core/floor.hpp"
 #include "core/hero.hpp"
@@ -41,10 +42,14 @@ int dir_from_vec(float dx, float dy);
 
 bool thrall_can_stand(const Floor& floor, float wx, float wy, bool gate_open);
 
+bool thrall_is_solid(const Thrall& thrall);
+
+void collect_thrall_solids(const std::vector<Thrall>& thralls, std::vector<SolidPoint>& out);
+
 std::vector<Thrall> spawn_thralls(const Floor& floor);
 
 void update_thralls(std::vector<Thrall>& thralls, Hero& hero, Progress& progress,
-                    const Floor& floor, Audio& audio, float dt, float time_scale,
-                    bool& triggered_gameover);
+                    std::vector<SkullWisp>& skull_wisps, const Floor& floor, Audio& audio, float dt,
+                    float time_scale, bool& triggered_gameover);
 
 } // namespace uw

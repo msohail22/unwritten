@@ -58,6 +58,8 @@ add_library(unwritten_game STATIC
     src/game/thrall.cpp
     src/render/atlas.cpp
     src/render/camera.cpp
+    src/render/death_bolts.cpp
+    src/render/death_fx.cpp
     src/render/lighting.cpp
     src/render/terrain.cpp
     src/render/text.cpp
@@ -72,6 +74,7 @@ add_library(unwritten_game STATIC
     src/sys/save.cpp
     src/ui/hud.cpp
     src/ui/hud_overlays.cpp
+    src/ui/hud_skull.cpp
     src/ui/debug_scenes.cpp
     src/ui/menu.cpp
     src/ui/menu_flow.cpp
@@ -112,7 +115,15 @@ add_executable(hero_tests tests/hero_test.cpp)
 target_compile_options(hero_tests PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(hero_tests PRIVATE unwritten_core)
 
-foreach(target IN ITEMS vim_parser_tests floor_tests controls_tests hero_tests)
+add_executable(hero_death_tests tests/hero_death_test.cpp)
+target_compile_options(hero_death_tests PRIVATE ${UNWRITTEN_WARNINGS})
+target_link_libraries(hero_death_tests PRIVATE unwritten_core)
+
+add_executable(skull_crucible_tests tests/skull_crucible_test.cpp)
+target_compile_options(skull_crucible_tests PRIVATE ${UNWRITTEN_WARNINGS})
+target_link_libraries(skull_crucible_tests PRIVATE unwritten_core)
+
+foreach(target IN ITEMS vim_parser_tests floor_tests controls_tests hero_tests hero_death_tests skull_crucible_tests)
     if(MSVC)
         target_compile_options(${target} PRIVATE /UNDEBUG)
     else()
@@ -125,6 +136,8 @@ add_test(NAME vim_parser COMMAND vim_parser_tests)
 add_test(NAME floor COMMAND floor_tests)
 add_test(NAME controls COMMAND controls_tests)
 add_test(NAME hero COMMAND hero_tests)
+add_test(NAME hero_death COMMAND hero_death_tests)
+add_test(NAME skull_crucible COMMAND skull_crucible_tests)
 
 if(APPLE)
     set_target_properties(unwritten PROPERTIES

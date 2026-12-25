@@ -10,7 +10,8 @@ namespace uw {
 
 void apply_screen_arg(int argc, char** argv, MenuState& menu, Settings& settings,
                       Progress& progress, Hero& hero, std::vector<Thrall>& thralls,
-                      bool& freeze_combat_preview, std::string& shot_path) {
+                      std::vector<SkullWisp>& skull_wisps, bool& freeze_combat_preview,
+                      std::string& shot_path) {
     for (int arg_index = 1; arg_index + 1 < argc; ++arg_index) {
         if (std::strcmp(argv[arg_index], "--shot") == 0) {
             shot_path = argv[arg_index + 1];
@@ -104,6 +105,37 @@ void apply_screen_arg(int argc, char** argv, MenuState& menu, Settings& settings
                 progress.seal_crack_idx = 3;
                 progress.seal_crack_t = 2.0f;
                 progress.coin_glint_t = 2.0f;
+            } else if (arg == "skull_stage1" || arg == "skull_stage2" || arg == "skull_ready" ||
+                       arg == "skull_heal" || arg == "skull_wisp") {
+                menu.screen = Screen::Playing;
+                menu.floor_card_t = 0.0f;
+                progress.step_mask = 0x0FU;
+                progress.complete(1);
+                progress.lives = 3;
+                progress.coins = 2;
+                if (arg == "skull_stage1") {
+                    progress.skull_kills = 1;
+                } else if (arg == "skull_stage2") {
+                    progress.skull_kills = 2;
+                } else if (arg == "skull_ready") {
+                    progress.skull_kills = 3;
+                } else if (arg == "skull_heal") {
+                    progress.lives = 4;
+                    progress.skull_kills = 0;
+                    progress.skull_burst_t = 0.14f;
+                    progress.skull_surge_t = 0.13f;
+                    progress.seal_repair_idx = 3;
+                    progress.seal_repair_t = 0.18f;
+                } else {
+                    progress.skull_kills = 1;
+                    hero.tile_x = 33;
+                    hero.tile_y = 11;
+                    hero.from_x = 33;
+                    hero.from_y = 11;
+                    skull_wisps.push_back(SkullWisp{35.2f, 11.2f, 0.34f, false});
+                    skull_wisps.push_back(SkullWisp{38.0f, 10.4f, 0.08f, false});
+                }
+                freeze_combat_preview = true;
             } else if (arg == "screen1") {
                 menu.screen = Screen::Playing;
                 menu.floor_card_t = 0.0f;
@@ -212,6 +244,66 @@ void apply_screen_arg(int argc, char** argv, MenuState& menu, Settings& settings
                 menu.floor_card_t = 0.0f;
                 progress.step_mask = 0x0FU;
                 progress.lives = 0;
+                hero.tile_x = 33;
+                hero.tile_y = 11;
+                hero.from_x = 33;
+                hero.from_y = 11;
+                hero.start_death(HeroDeathKind::Combat, true, -1.0f, 0.0f);
+                hero.death_off_x = -0.32f;
+                hero.death_t = 3.10f;
+                freeze_combat_preview = true;
+            } else if (arg == "death_invert" || arg == "death_strike" || arg == "death_crack" ||
+                       arg == "death_collapse") {
+                menu.screen = Screen::Playing;
+                menu.floor_card_t = 0.0f;
+                progress.step_mask = 0x0FU;
+                progress.lives = 0;
+                progress.coins = 2;
+                hero.tile_x = 33;
+                hero.tile_y = 11;
+                hero.from_x = 33;
+                hero.from_y = 11;
+                hero.start_death(HeroDeathKind::Combat, true, -1.0f, 0.0f);
+                if (arg == "death_invert") {
+                    hero.death_t = 0.04f;
+                    progress.seal_crack_idx = 0;
+                    progress.seal_crack_t = 0.31f;
+                } else if (arg == "death_strike") {
+                    hero.death_t = 0.22f;
+                    hero.death_off_x = -0.14f;
+                    progress.seal_crack_idx = 0;
+                    progress.seal_crack_t = 0.13f;
+                } else if (arg == "death_crack") {
+                    hero.death_t = 0.56f;
+                    hero.death_off_x = -0.30f;
+                } else {
+                    hero.death_t = 1.75f;
+                    hero.death_off_x = -0.32f;
+                }
+                thralls.clear();
+                Thrall thrall{};
+                thrall.x = 34.8f;
+                thrall.y = 11.0f;
+                thrall.home_x = 34.8f;
+                thrall.home_y = 11.0f;
+                thrall.facing = kDirW;
+                thrall.state = ThrallState::Attack;
+                thrall.state_t = kThrallAttackFrameDur * 3.1f;
+                thrall.attack_did_hit = true;
+                thralls.push_back(thrall);
+                freeze_combat_preview = true;
+            } else if (arg == "death_pit") {
+                menu.screen = Screen::Playing;
+                menu.floor_card_t = 0.0f;
+                progress.step_mask = 0x0FU;
+                progress.lives = 3;
+                hero.tile_x = 58;
+                hero.tile_y = 14;
+                hero.from_x = 58;
+                hero.from_y = 13;
+                hero.start_death(HeroDeathKind::Pit, false);
+                hero.death_t = 0.44f;
+                freeze_combat_preview = true;
             } else if (arg == "combat") {
                 menu.screen = Screen::Playing;
                 menu.floor_card_t = 0.0f;

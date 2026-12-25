@@ -1,5 +1,7 @@
 #include "render/lighting.hpp"
 
+#include "core/hero_death.hpp"
+
 namespace uw {
 
 float point_light(float dx, float dy, float reach) {
@@ -8,8 +10,11 @@ float point_light(float dx, float dy, float reach) {
 }
 
 float lantern(const Hero& hero, int x, int y) {
-    return point_light(static_cast<float>(x) - hero.render_x(),
-                       static_cast<float>(y) - hero.render_y(), kLanternTiles);
+    const float dx = static_cast<float>(x) - hero.render_x();
+    const float dy = static_cast<float>(y) - hero.render_y();
+    const float warm_lantern = point_light(dx, dy, kLanternTiles) * hero_death_lantern_scale(hero);
+    const float cold_pool = point_light(dx, dy, 4.2f) * hero_death_strike_pool(hero) * 1.25f;
+    return std::max(warm_lantern, cold_pool);
 }
 
 } // namespace uw

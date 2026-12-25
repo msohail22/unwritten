@@ -18,7 +18,6 @@ constexpr std::array<const char*, 4> kWaterStepPaths = {
     "assets/audio/water_step_04.wav",
 };
 constexpr const char* kCoinPickupPath = "assets/audio/coin_pickup.wav";
-constexpr const char* kPitFallPath = "assets/audio/pit_fall.wav";
 constexpr const char* kChainWhipPath = "assets/audio/chain_whip.wav";
 constexpr const char* kThrallHitPath = "assets/audio/thrall_hit.wav";
 constexpr const char* kThrallDiePath = "assets/audio/thrall_die.wav";
@@ -33,7 +32,6 @@ struct Audio {
     SDL_AudioDeviceID device = 0;
     std::array<SoundClip, kWaterStepPaths.size()> water_steps{};
     SoundClip coin_clip{};
-    SoundClip pit_clip{};
     SoundClip chain_clip{};
     SoundClip thrall_hit_clip{};
     SoundClip thrall_die_clip{};
@@ -73,7 +71,6 @@ struct Audio {
             }
         }
         loaded_any = load_clip(kCoinPickupPath, coin_clip) || loaded_any;
-        loaded_any = load_clip(kPitFallPath, pit_clip) || loaded_any;
         loaded_any = load_clip(kChainWhipPath, chain_clip) || loaded_any;
         loaded_any = load_clip(kThrallHitPath, thrall_hit_clip) || loaded_any;
         loaded_any = load_clip(kThrallDiePath, thrall_die_clip) || loaded_any;
@@ -120,8 +117,6 @@ struct Audio {
         play_clip(coin_clip, kPitches[next_voice % kPitches.size()], 0.95f);
     }
 
-    void play_pit_fall() { play_clip(pit_clip, 1.0f, 1.05f); }
-
     void play_chain_whip() {
         static constexpr std::array<float, 4> kPitches = {0.95f, 1.02f, 0.98f, 1.05f};
         play_clip(chain_clip, kPitches[next_voice % kPitches.size()], 0.95f);
@@ -153,7 +148,6 @@ struct Audio {
             free_clip(clip);
         }
         free_clip(coin_clip);
-        free_clip(pit_clip);
         free_clip(chain_clip);
         free_clip(thrall_hit_clip);
         free_clip(thrall_die_clip);

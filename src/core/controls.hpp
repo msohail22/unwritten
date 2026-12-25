@@ -66,11 +66,11 @@ inline const char* control_mode_label(ControlMode mode) {
 inline const char* control_mode_summary(ControlMode mode) {
     switch (mode) {
     case ControlMode::Vim:
-        return "hjkl Move   |   d+dir or Space Attack   |   :w :wq   |   Esc Pause";
+        return "hjkl Move   |   d+dir / Space Attack   |   :u Heal   |   :w :wq   |   Esc Pause";
     case ControlMode::Normal:
-        return "WASD or Arrows Move   |   Space Attack   |   Esc Pause";
+        return "WASD or Arrows Move   |   Space Attack   |   F Heal   |   Esc Pause";
     case ControlMode::Controller:
-        return "Stick or D-Pad Move   |   A / X / RB Attack   |   Start Pause";
+        return "Stick or D-Pad Move   |   A / X / RB Attack   |   B / LB Heal   |   Start Pause";
     }
     return "";
 }

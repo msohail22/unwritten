@@ -24,6 +24,11 @@ struct Sprite {
     float shadow = 0.0f;
     float alpha = 1.0f;
     bool flash = false;
+    int impact_stage = 0;
+    SDL_Texture* mask_tex = nullptr;
+    double angle = 0.0;
+    bool has_clip = false;
+    SDL_Rect clip{};
 };
 
 void draw_floor_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& floor,
@@ -46,7 +51,7 @@ void draw_sprites(SDL_Renderer* renderer, std::vector<Sprite>& sprites);
 void draw_lights(SDL_Renderer* renderer, const Atlas& atlas, const Floor& floor, const Hero& hero,
                  const Progress& progress, float cam_x, float oy, float pulse);
 
-void draw_vignette(SDL_Renderer* renderer);
+void draw_vignette(SDL_Renderer* renderer, float death_close = 0.0f);
 
 void draw_coin_bursts(SDL_Renderer* renderer, const Atlas& atlas,
                       const std::vector<CoinBurst>& bursts, float cam_x, float oy);

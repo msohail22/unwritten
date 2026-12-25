@@ -1,5 +1,6 @@
 #include "ui/hud.hpp"
 
+#include "core/hero_death.hpp"
 #include "render/text.hpp"
 #include "sys/input.hpp"
 #include "toggles.hpp"
@@ -22,40 +23,65 @@ SDL_FRect gameover_menu_rect() {
     return SDL_FRect{cx + 16.0f, cy + 48.0f, 192.0f, 48.0f};
 }
 
-void draw_damage_and_gameover(SDL_Renderer* renderer, const Atlas& atlas, const Progress& progress,
-                              const MenuState& menu, float mouse_x, float mouse_y) {
-    if (progress.damage_flash > 0.0f) {
-        const float a = std::clamp(progress.damage_flash / 0.65f, 0.0f, 1.0f);
+void draw_damage_and_gameover(SDL_Renderer* renderer, const Atlas& atlas, const Hero& hero,
+                              const Progress& progress, const MenuState& menu, float mouse_x,
+                              float mouse_y) {
+    const float pit_black = hero_death_pit_blackout(hero);
+    if (pit_black > 0.01f) {
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, 152, 42, 48, static_cast<Uint8>(a * 115.0f));
+        SDL_SetRenderDrawColor(renderer, 5, 7, 11, static_cast<Uint8>(pit_black * 255.0f));
         const SDL_FRect full{0.0f, 0.0f, static_cast<float>(kLogicalWidth),
                              static_cast<float>(kLogicalHeight)};
         SDL_RenderFillRect(renderer, &full);
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
     }
     if (progress.lives <= 0) {
-        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, 6, 8, 12, 208);
-        const SDL_FRect full{0.0f, 0.0f, static_cast<float>(kLogicalWidth),
-                             static_cast<float>(kLogicalHeight)};
-        SDL_RenderFillRect(renderer, &full);
-        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
-
+        const float veil = hero.dying ? hero_death_veil_alpha(hero) : 1.0f;
+        if (veil > 0.01f) {
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(renderer, 5, 7, 11, static_cast<Uint8>(veil * 212.0f));
+            const SDL_FRect full{0.0f, 0.0f, static_cast<float>(kLogicalWidth),
+                                 static_cast<float>(kLogicalHeight)};
+            SDL_RenderFillRect(renderer, &full);
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+        }
+        const float modal_a = hero.dying ? hero_death_modal_alpha(hero) : 1.0f;
+        if (modal_a <= 0.01f) {
+            return;
+        }
+        const float modal_start =
+            hero.death_kind == HeroDeathKind::Pit ? kHeroDeathPitModalDelay : kHeroDeathModalDelay;
+        const float title_a =
+            hero.dying ? death_smoothstep(modal_start + 0.08f, modal_start + 0.48f, hero.death_t)
+                       : 1.0f;
+        const float btn_a =
+            hero.dying ? death_smoothstep(modal_start + 0.20f, modal_start + 0.56f, hero.death_t)
+                       : 1.0f;
+        const float inv = 1.0f - modal_a;
+        const float rise = 10.0f * inv * inv * inv;
         const float cx = static_cast<float>(kLogicalWidth) * 0.5f;
-        const float cy = static_cast<float>(kLogicalHeight) * 0.5f;
-        draw_modal_panel(renderer, cx - 300.0f, cy - 122.0f, 600.0f, 250.0f);
+        const float cy = static_cast<float>(kLogicalHeight) * 0.5f + rise;
+        draw_modal_panel(renderer, cx - 300.0f, cy - 122.0f, 600.0f, 250.0f, modal_a);
         draw_serif_centered(renderer, atlas, cx, cy - 84.0f, "OUT OF LIVES", 0.94f, 224, 118, 122,
-                            255, 5.0f);
-        draw_rule(renderer, cx, cy - 22.0f, 190.0f, 196, 116, 118, 190);
+                            static_cast<Uint8>(title_a * 255.0f), 5.0f);
+        draw_rule(renderer, cx, cy - 22.0f, 190.0f, 196, 116, 118,
+                  static_cast<Uint8>(title_a * 190.0f));
         draw_serif_centered(renderer, atlas, cx, cy - 2.0f, "The ruins claim another body.", 0.52f,
-                            196, 184, 174, 235, 1.5f);
+                            196, 184, 174, static_cast<Uint8>(title_a * 235.0f), 1.5f);
 
-        const SDL_FRect cont = gameover_continue_rect();
-        const SDL_FRect home = gameover_menu_rect();
+        const bool ready = hero_death_input_ready(hero);
+        SDL_FRect cont = gameover_continue_rect();
+        SDL_FRect home = gameover_menu_rect();
+        cont.y += rise;
+        home.y += rise;
         draw_action_button(renderer, atlas, cont, "CONTINUE",
-                           menu.gameover_sel == 0 || point_in_rect(mouse_x, mouse_y, cont), false);
+                           ready &&
+                               (menu.gameover_sel == 0 || point_in_rect(mouse_x, mouse_y, cont)),
+                           false, btn_a);
         draw_action_button(renderer, atlas, home, "MAIN MENU",
-                           menu.gameover_sel == 1 || point_in_rect(mouse_x, mouse_y, home), true);
+                           ready &&
+                               (menu.gameover_sel == 1 || point_in_rect(mouse_x, mouse_y, home)),
+                           true, btn_a);
     } else if (progress.finished) {
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
         SDL_SetRenderDrawColor(renderer, 6, 8, 12, 202);

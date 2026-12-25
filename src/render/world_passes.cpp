@@ -271,6 +271,9 @@ void draw_decal_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& fl
 
 void draw_overlay_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& floor,
                        const Hero& hero, float cam_x, float oy, float time) {
+    if (hero.dying) {
+        return;
+    }
     const float rx = hero.render_x();
     const float ry = hero.render_y();
     const int cx_tile = static_cast<int>(std::lround(rx));

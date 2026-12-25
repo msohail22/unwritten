@@ -19,6 +19,9 @@ void App::sync_control_mode_change() {
 }
 
 void App::trigger_hero_attack() {
+    if (hero.dying) {
+        return;
+    }
     freeze_combat_preview = false;
     if (!hero.attacking) {
         ++progress.presses;
@@ -28,7 +31,43 @@ void App::trigger_hero_attack() {
     }
 }
 
+void App::trigger_hero_heal() {
+    if (hero.dying || progress.finished) {
+        return;
+    }
+    if (!progress.skull_ready() && !skull_wisps.empty()) {
+        int pending = 0;
+        for (const SkullWisp& wisp : skull_wisps) {
+            if (!wisp.credited) {
+                ++pending;
+            }
+        }
+        if (progress.skull_kills + pending >= kSkullMaxKills) {
+            for (SkullWisp& wisp : skull_wisps) {
+                if (!wisp.credited) {
+                    wisp.credited = true;
+                    progress.add_skull_kill();
+                }
+            }
+            skull_wisps.clear();
+        }
+    }
+    if (!progress.trigger_skull_heal()) {
+        return;
+    }
+    freeze_combat_preview = false;
+    ++progress.presses;
+    gamepad.rumble(settings.controller_rumble, 24000, 40000, 140);
+    if (settings.auto_save && menu.active_slot >= 0) {
+        write_slot(save_dir, menu.active_slot, hero, progress, slots);
+        progress.dirty = false;
+    }
+}
+
 void App::step_hero_direct(int dx, int dy) {
+    if (hero.dying) {
+        return;
+    }
     vim::Motion motion = vim::Motion::None;
     std::uint8_t bit = 0U;
     int dir = hero.facing;
@@ -53,7 +92,10 @@ void App::step_hero_direct(int dx, int dy) {
     }
 
     const bool gate_open = progress.gate_timer > 0.0f;
-    if (!floor.is_walkable(hero.tile_x + dx, hero.tile_y + dy, gate_open)) {
+    collect_thrall_solids(thralls, solid_enemies);
+    if (!floor.is_walkable(hero.tile_x + dx, hero.tile_y + dy, gate_open) ||
+        step_blocked_by_solid(hero.tile_x, hero.tile_y, hero.tile_x + dx, hero.tile_y + dy,
+                              solid_enemies)) {
         hero.facing = dir;
         return;
     }
@@ -73,7 +115,7 @@ void App::step_hero_direct(int dx, int dy) {
         }
     }
     const vim::Command cmd{1, vim::Operator::None, motion};
-    hero.execute(cmd, floor, gate_open);
+    hero.execute(cmd, floor, gate_open, solid_enemies);
     if (hero.stepped) {
         hero.stepped = false;
         if (floor.at(hero.tile_x, hero.tile_y) == Tile::Water) {
@@ -94,6 +136,10 @@ void App::handle_play_gamepad_button(SDL_GamepadButton button) {
     if (button == SDL_GAMEPAD_BUTTON_SOUTH || button == SDL_GAMEPAD_BUTTON_WEST ||
         button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) {
         trigger_hero_attack();
+        return;
+    }
+    if (button == SDL_GAMEPAD_BUTTON_EAST || button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) {
+        trigger_hero_heal();
         return;
     }
     if (hero.moving || hero.attacking) {
@@ -126,6 +172,7 @@ void App::handle_play_key(const SDL_Event& event) {
         return;
     }
     if (sc == SDL_SCANCODE_F5) {
+        skull_wisps.clear();
         hero.spawn(floor);
         thralls = spawn_thralls(floor);
         snap_camera();
@@ -140,6 +187,10 @@ void App::handle_play_key(const SDL_Event& event) {
         }
         if (sc == SDL_SCANCODE_SPACE) {
             trigger_hero_attack();
+            return;
+        }
+        if (sc == SDL_SCANCODE_F) {
+            trigger_hero_heal();
             return;
         }
         const StickDir dir = scancode_to_normal_dir(sc);
@@ -192,6 +243,27 @@ void App::handle_play_key(const SDL_Event& event) {
                 menu.cmd_msg = "SAVED";
                 menu.cmd_msg_warn = false;
                 menu.cmd_msg_t = 1.8f;
+            } else if (cmd == "u") {
+                if (progress.lives >= kMaxLives) {
+                    menu.cmd_msg = "SEALS FULL";
+                    menu.cmd_msg_warn = false;
+                    menu.cmd_msg_t = 1.6f;
+                } else {
+                    const int prev_lives = progress.lives;
+                    trigger_hero_heal();
+                    if (progress.lives > prev_lives) {
+                        menu.cmd_msg = "SEAL RESTORED";
+                        menu.cmd_msg_warn = false;
+                        menu.cmd_msg_t = 1.6f;
+                    } else {
+                        char msg[32]{};
+                        SDL_snprintf(msg, sizeof(msg), "SKULL %d/%d", progress.skull_kills,
+                                     kSkullMaxKills);
+                        menu.cmd_msg = msg;
+                        menu.cmd_msg_warn = true;
+                        menu.cmd_msg_t = 1.8f;
+                    }
+                }
             } else if (cmd == "q") {
                 if (progress.dirty) {
                     menu.cmd_msg = "USE :wq OR :q!";
@@ -270,7 +342,8 @@ void App::handle_play_key(const SDL_Event& event) {
             }
         }
         const bool was_attacking = hero.attacking;
-        hero.execute(res.command, floor, progress.gate_timer > 0.0f);
+        collect_thrall_solids(thralls, solid_enemies);
+        hero.execute(res.command, floor, progress.gate_timer > 0.0f, solid_enemies);
         if (!was_attacking && hero.attacking) {
             audio.play_chain_whip();
         }

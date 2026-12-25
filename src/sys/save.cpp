@@ -143,6 +143,9 @@ void load_slots(const std::filesystem::path& dir, std::array<SaveSlot, kSaveSlot
         if (parse_kv_int(text, "lives", slot.lives)) {
             slot.lives = std::clamp(slot.lives, 1, kMaxLives);
         }
+        if (parse_kv_int(text, "skull_kills", slot.skull_kills)) {
+            slot.skull_kills = std::clamp(slot.skull_kills, 0, kSkullMaxKills);
+        }
         parse_kv_int(text, "coins", slot.coins);
         int mask = 0;
         if (parse_kv_int(text, "done_mask", mask)) {
@@ -184,19 +187,21 @@ void write_slot(const std::filesystem::path& dir, int idx, const Hero& hero,
     slot.presses = progress.presses;
     slot.falls = progress.falls;
     slot.lives = std::clamp(progress.lives, 1, kMaxLives);
+    slot.skull_kills = std::clamp(progress.skull_kills, 0, kSkullMaxKills);
     slot.coins = progress.coins;
     slot.done_mask = mask;
     slot.coin_mask = progress.coin_mask;
     slot.step_mask = progress.step_mask;
     slot.finished = progress.finished;
 
-    char buf[320]{};
+    char buf[352]{};
     SDL_snprintf(buf, sizeof(buf),
                  "version=1\nfloor=%d\nhero_x=%d\nhero_y=%d\npresses=%d\nfalls=%d\nlives=%d\n"
-                 "coins=%d\ndone_mask=%u\ncoin_mask=%u\nstep_mask=%u\nfinished=%d\n",
+                 "skull_kills=%d\ncoins=%d\ndone_mask=%u\ncoin_mask=%u\nstep_mask=%u\n"
+                 "finished=%d\n",
                  slot.floor_num, slot.hero_x, slot.hero_y, slot.presses, slot.falls, slot.lives,
-                 slot.coins, slot.done_mask, slot.coin_mask, static_cast<unsigned>(slot.step_mask),
-                 slot.finished ? 1 : 0);
+                 slot.skull_kills, slot.coins, slot.done_mask, slot.coin_mask,
+                 static_cast<unsigned>(slot.step_mask), slot.finished ? 1 : 0);
     write_text_atomic(slot_file(dir, idx), buf);
 }
 

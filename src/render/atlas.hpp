@@ -47,6 +47,8 @@ enum Sheet : int {
     kSheetRun,
     kSheetIdle,
     kSheetHeroAttack,
+    kSheetHeroDeath,
+    kSheetHeroPitFall,
     kSheetThrallWalk,
     kSheetThrallAttack,
     kSheetThrallDeath,
@@ -66,6 +68,8 @@ enum Sheet : int {
     kSheetCoinSpin,
     kSheetCoinPickup,
     kSheetHudIronSeals,
+    kSheetHudSkullCrucible,
+    kSheetHudSkullVfx,
     kSheetCount
 };
 
@@ -105,6 +109,8 @@ constexpr std::array<const char*, kSheetCount> kSheetFiles = {
     "assets/art/common/hero/hero_run.png",
     "assets/art/common/hero/hero_idle.png",
     "assets/art/common/hero/hero_attack.png",
+    "assets/art/common/hero/hero_death.png",
+    "assets/art/common/hero/hero_pit_fall.png",
     "assets/art/common/enemies/thrall_walk.png",
     "assets/art/common/enemies/thrall_attack.png",
     "assets/art/common/enemies/thrall_death.png",
@@ -123,7 +129,9 @@ constexpr std::array<const char*, kSheetCount> kSheetFiles = {
     "assets/art/common/ui/intro_04.png",
     "assets/art/common/fx/coin_spin.png",
     "assets/art/common/fx/coin_pickup.png",
-    "assets/art/common/ui/hud_iron_seals.png"};
+    "assets/art/common/ui/hud_iron_seals.png",
+    "assets/art/common/ui/hud_skull_crucible.png",
+    "assets/art/common/ui/hud_skull_vfx.png"};
 
 constexpr int kSerifGlyphCount = 95;
 constexpr int kSerifCols = 16;
@@ -131,6 +139,7 @@ constexpr float kSerifCellW = 48.0f;
 constexpr float kSerifCellH = 64.0f;
 struct Atlas {
     std::array<SDL_Texture*, kSheetCount> tex{};
+    SDL_Texture* hero_death_mask = nullptr;
     std::array<float, kSerifGlyphCount> serif_widths{};
 
     bool load(SDL_Renderer* renderer) {
@@ -144,12 +153,35 @@ struct Atlas {
                 return false;
             }
             tex[static_cast<std::size_t>(sheet)] = SDL_CreateTextureFromSurface(renderer, surface);
+            if (sheet == kSheetHeroDeath) {
+                SDL_Surface* mask = SDL_ConvertSurface(surface, SDL_PIXELFORMAT_RGBA32);
+                if (mask != nullptr) {
+                    auto* pixels = static_cast<Uint8*>(mask->pixels);
+                    for (int row = 0; row < mask->h; ++row) {
+                        Uint8* line = pixels + static_cast<std::ptrdiff_t>(row) *
+                                                   static_cast<std::ptrdiff_t>(mask->pitch);
+                        for (int col = 0; col < mask->w; ++col) {
+                            if (line[col * 4 + 3] > 0) {
+                                line[col * 4 + 0] = 255;
+                                line[col * 4 + 1] = 255;
+                                line[col * 4 + 2] = 255;
+                            }
+                        }
+                    }
+                    hero_death_mask = SDL_CreateTextureFromSurface(renderer, mask);
+                    if (hero_death_mask != nullptr) {
+                        SDL_SetTextureScaleMode(hero_death_mask, SDL_SCALEMODE_NEAREST);
+                    }
+                    SDL_DestroySurface(mask);
+                }
+            }
             SDL_DestroySurface(surface);
             if (tex[static_cast<std::size_t>(sheet)] == nullptr) {
                 return false;
             }
-            const SDL_ScaleMode mode =
-                sheet >= kSheetTitleBackdrop ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST;
+            const SDL_ScaleMode mode = (sheet >= kSheetTitleBackdrop || sheet == kSheetLights)
+                                           ? SDL_SCALEMODE_LINEAR
+                                           : SDL_SCALEMODE_NEAREST;
             SDL_SetTextureScaleMode(tex[static_cast<std::size_t>(sheet)], mode);
         }
         std::size_t wsize = 0;
@@ -181,6 +213,10 @@ struct Atlas {
     }
 
     void destroy() {
+        if (hero_death_mask != nullptr) {
+            SDL_DestroyTexture(hero_death_mask);
+            hero_death_mask = nullptr;
+        }
         for (SDL_Texture* texture : tex) {
             if (texture != nullptr) {
                 SDL_DestroyTexture(texture);

@@ -28,6 +28,7 @@ struct App {
     std::array<SaveSlot, kSaveSlotCount> slots{};
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
+    SDL_Texture* world_target = nullptr;
     SDL_Cursor* custom_cursor = nullptr;
     Floor floor{};
     Atlas atlas{};
@@ -40,6 +41,8 @@ struct App {
     Lighting lighting{};
     std::vector<Sprite> sprites;
     std::vector<CoinBurst> bursts;
+    std::vector<SkullWisp> skull_wisps;
+    std::vector<SolidPoint> solid_enemies;
     MenuState menu{};
     bool freeze_combat_preview = false;
     const char* video_driver = nullptr;
@@ -48,6 +51,7 @@ struct App {
     double accumulator = 0.0;
     double frame_ms = 0.0;
     float clock = 0.0f;
+    float world_clock = 0.0f;
     float cam_x = 0.0f;
     float cam_y = 0.0f;
     float prev_cam_x = 0.0f;
@@ -72,6 +76,7 @@ struct App {
     void handle_play_gamepad_button(SDL_GamepadButton button);
     void step_hero_direct(int dx, int dy);
     void trigger_hero_attack();
+    void trigger_hero_heal();
     void sync_control_mode_change();
     void snap_camera();
     void update();

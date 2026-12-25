@@ -1,6 +1,7 @@
 #include "app/app.hpp"
 
 #include "core/config.hpp"
+#include "core/hero_death.hpp"
 
 #include <tracy/Tracy.hpp>
 
@@ -17,6 +18,8 @@ void App::run() {
         const float clamped_dt = static_cast<float>(std::min(raw_dt, kMaxFrameDeltaSeconds));
         accumulator += std::min(raw_dt, kMaxFrameDeltaSeconds);
         clock += clamped_dt;
+        const float w_scale = menu.screen == Screen::Playing ? hero_death_world_scale(hero) : 1.0f;
+        world_clock += clamped_dt * w_scale;
 
         advance_timers(clamped_dt);
         handle_events();
