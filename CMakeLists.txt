@@ -108,7 +108,11 @@ add_executable(controls_tests tests/controls_test.cpp)
 target_compile_options(controls_tests PRIVATE ${UNWRITTEN_WARNINGS})
 target_link_libraries(controls_tests PRIVATE unwritten_core)
 
-foreach(target IN ITEMS vim_parser_tests floor_tests controls_tests)
+add_executable(hero_tests tests/hero_test.cpp)
+target_compile_options(hero_tests PRIVATE ${UNWRITTEN_WARNINGS})
+target_link_libraries(hero_tests PRIVATE unwritten_core)
+
+foreach(target IN ITEMS vim_parser_tests floor_tests controls_tests hero_tests)
     if(MSVC)
         target_compile_options(${target} PRIVATE /UNDEBUG)
     else()
@@ -120,6 +124,7 @@ enable_testing()
 add_test(NAME vim_parser COMMAND vim_parser_tests)
 add_test(NAME floor COMMAND floor_tests)
 add_test(NAME controls COMMAND controls_tests)
+add_test(NAME hero COMMAND hero_tests)
 
 if(APPLE)
     set_target_properties(unwritten PROPERTIES

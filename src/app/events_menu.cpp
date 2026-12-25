@@ -175,8 +175,7 @@ void App::handle_menu_nav(int dx, int dy, bool confirm, bool cancel, int tab_del
             load_slots(save_dir, slots);
             progress = Progress{};
             hero.spawn(floor);
-            cam_x = target_cam_x(floor, hero);
-            cam_y = target_cam_y(floor, hero);
+            snap_camera();
             menu.active_slot = -1;
             menu.title_sel = 0;
             menu.screen = Screen::Title;
@@ -184,14 +183,12 @@ void App::handle_menu_nav(int dx, int dy, bool confirm, bool cancel, int tab_del
             if (menu.gameover_sel == 0) {
                 bursts.clear();
                 restart_after_death(floor, save_dir, slots, hero, thralls, progress, parser, menu);
-                cam_x = target_cam_x(floor, hero);
-                cam_y = target_cam_y(floor, hero);
+                snap_camera();
             } else {
                 load_slots(save_dir, slots);
                 progress = Progress{};
                 hero.spawn(floor);
-                cam_x = target_cam_x(floor, hero);
-                cam_y = target_cam_y(floor, hero);
+                snap_camera();
                 menu.active_slot = -1;
                 menu.title_sel = 0;
                 menu.screen = Screen::Title;

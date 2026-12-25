@@ -70,18 +70,7 @@ void App::advance_timers(float dt) {
         bursts.erase(std::remove_if(bursts.begin(), bursts.end(),
                                     [](const CoinBurst& b) { return b.t >= kCoinPickupDuration; }),
                      bursts.end());
-        const float desired_cam_x = target_cam_x(floor, hero);
-        const float desired_cam_y = target_cam_y(floor, hero);
-        if (prev_screen != Screen::Playing) {
-            cam_x = desired_cam_x;
-            cam_y = desired_cam_y;
-        } else {
-            const float blend = std::min(1.0f, dt * 6.5f);
-            cam_x += (desired_cam_x - cam_x) * blend;
-            cam_y += (desired_cam_y - cam_y) * blend;
-        }
     }
-    prev_screen = menu.screen;
 }
 
 } // namespace uw

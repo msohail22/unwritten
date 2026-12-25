@@ -50,6 +50,8 @@ struct App {
     float clock = 0.0f;
     float cam_x = 0.0f;
     float cam_y = 0.0f;
+    float prev_cam_x = 0.0f;
+    float prev_cam_y = 0.0f;
     Screen prev_screen = Screen::Splash;
     float mouse_x = -100.0f;
     float mouse_y = -100.0f;
@@ -71,6 +73,7 @@ struct App {
     void step_hero_direct(int dx, int dy);
     void trigger_hero_attack();
     void sync_control_mode_change();
+    void snap_camera();
     void update();
     void render();
 };

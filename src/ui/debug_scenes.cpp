@@ -172,6 +172,7 @@ void apply_screen_arg(int argc, char** argv, MenuState& menu, Settings& settings
                 hero.from_y = 11;
                 hero.facing = kDirE;
                 hero.moving = true;
+                hero.sprinting = true;
                 hero.move_t = 0.45f;
                 hero.run_phase = 1.5f;
                 hero.queued_steps = 30;

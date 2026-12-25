@@ -310,7 +310,8 @@ void draw_overlay_pass(SDL_Renderer* renderer, const Atlas& atlas, const Floor& 
         SDL_SetTextureColorMod(tex, 250, 224, 178);
     }
     SDL_SetTextureAlphaMod(tex, ring_a);
-    const SDL_FRect hero_tile{rx * kTileW - cam_x, oy + ry * kTileH, kTileW, kTileH};
+    const SDL_FRect hero_tile{std::round(rx * kTileW - cam_x), std::round(oy + ry * kTileH), kTileW,
+                              kTileH};
     blit(renderer, tex, 4, kTileW, kTileH, hero_tile);
     SDL_SetTextureColorMod(tex, 255, 255, 255);
     SDL_SetTextureAlphaMod(tex, 255);

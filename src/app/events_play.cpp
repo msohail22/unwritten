@@ -128,8 +128,7 @@ void App::handle_play_key(const SDL_Event& event) {
     if (sc == SDL_SCANCODE_F5) {
         hero.spawn(floor);
         thralls = spawn_thralls(floor);
-        cam_x = target_cam_x(floor, hero);
-        cam_y = target_cam_y(floor, hero);
+        snap_camera();
         return;
     }
 

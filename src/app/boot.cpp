@@ -82,8 +82,7 @@ bool App::boot(int argc, char** argv) {
     video_driver = SDL_GetCurrentVideoDriver();
     perf_freq = static_cast<double>(SDL_GetPerformanceFrequency());
     prev_counter = SDL_GetPerformanceCounter();
-    cam_x = target_cam_x(floor, hero);
-    cam_y = target_cam_y(floor, hero);
+    snap_camera();
     prev_screen = menu.screen;
     return true;
 }
