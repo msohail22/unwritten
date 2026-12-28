@@ -22,10 +22,12 @@ Every file under `assets/` is grouped by whether the game loads it and whether i
 - `hero_death.png` — `kSheetHeroDeath`
 - `hero_pit_fall.png` — `kSheetHeroPitFall`
 
-### Common — Enemies (`art/common/enemies/`, 3 files)
+### Common — Enemies (`art/common/enemies/`, 7 files)
 - `thrall_walk.png` — `kSheetThrallWalk`
 - `thrall_attack.png` — `kSheetThrallAttack`
 - `thrall_death.png` — `kSheetThrallDeath`
+- `boss_carno_idle.png` / `boss_carno_idle_emissive.png` — Sword-Crowned Obsidian Carnotaurus idle (`6×4`, `360×256`, foot `180,224`)
+- `boss_carno_wake.png` / `boss_carno_wake_emissive.png` — Sword-Crowned Obsidian Carnotaurus wake-up (`8×1` South, `360×256`, foot `180,224`)
 
 ### Common — FX (`art/common/fx/`, 5 files)
 - `radial_lights.png` — `kSheetLights`
@@ -83,8 +85,8 @@ Every file under `assets/` is grouped by whether the game loads it and whether i
 - `glowing_rune_exit_arch.png` — `kSheetGlowArch`
 - `passage_arch.png` — `kSheetPassageArch`
 
-### Audio (`audio/`, 9 files) & Floors (`floors/`, 1 file)
-- `audio/`: `chain_whip.wav`, `coin_pickup.wav`, `pit_fall.wav`, `thrall_die.wav`, `thrall_hit.wav`, `water_step_01.wav` .. `water_step_04.wav`
+### Audio (`audio/`, 25 files) & Floors (`floors/`, 1 file)
+- `audio/`: `chain_whip.wav`, `coin_pickup.wav`, `pit_fall.wav`, `thrall_die.wav`, `thrall_hit.wav`, `water_step_01.wav` .. `water_step_04.wav`, `boss_carno_stomp_01..03.wav`, `boss_carno_blade_drag_01..02.wav`, `boss_carno_wake.wav`, `boss_carno_charge.wav`, `boss_carno_bite_telegraph.wav`, `boss_carno_bite_snap.wav`, `boss_carno_tail_telegraph.wav`, `boss_carno_tail_cleave.wav`, `boss_carno_roar.wav`, `boss_carno_hit.wav`, `boss_carno_stagger.wav`, `boss_carno_death.wav`, `boss_carno_tamed_charge.wav`
 - `floors/`: `floor-01.txt`
 
 ## Unused (`art/unused/`, 8 files)
@@ -102,7 +104,8 @@ None of these files are loaded anywhere in `src/`:
 | `coin_hud_icon.png` | `art/ui/coin_hud.png` | Sliced pouch icon, replaced by `hud_iron_seals.png` |
 | `dealer_01.png` | `art/ui/dealer_01.png` | Unused NPC art (not wired on `main`) |
 
-## Raw source art (`art/raw/`, 64 files)
+## Raw source art (`art/raw/`, 67 files)
 
+- `art/raw/boss_carno/` — 3 raw Sword-Crowned Obsidian Carnotaurus sheets (`00_carno_turnaround_raw.png`, `01_carno_idle_raw.png`, `02_carno_wake_raw.png`)
 - `art/raw/floor01/` — 52 raw environment/character sheets
 - `art/raw/ui/` — 12 raw UI/title/intro sheets
