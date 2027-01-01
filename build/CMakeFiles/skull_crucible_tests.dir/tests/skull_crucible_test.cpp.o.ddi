@@ -1,0 +1,9 @@
+{
+  "revision": 0,
+  "rules": [
+    {
+      "primary-output": "CMakeFiles/skull_crucible_tests.dir/tests/skull_crucible_test.cpp.o"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,45 @@
+[0/2] Re-checking globbed directories...
+[1/64] Generating CXX dyndep file CMakeFiles/vim_parser_tests.dir/CXX.dd
+[2/63] Generating CXX dyndep file CMakeFiles/controls_tests.dir/CXX.dd
+[3/62] Generating CXX dyndep file CMakeFiles/unwritten.dir/CXX.dd
+[4/62] Generating CXX dyndep file CMakeFiles/floor_tests.dir/CXX.dd
+[5/61] Generating CXX dyndep file CMakeFiles/thrall_tests.dir/CXX.dd
+[6/61] Generating CXX dyndep file CMakeFiles/hero_death_tests.dir/CXX.dd
+[7/61] Generating CXX dyndep file CMakeFiles/hero_tests.dir/CXX.dd
+[8/61] Generating CXX dyndep file CMakeFiles/skull_crucible_tests.dir/CXX.dd
+[9/61] Scanning /home/msohail22/Github/unwritten/src/render/motion.cpp for CXX dependencies
+[10/61] Generating CXX dyndep file CMakeFiles/unwritten_game.dir/CXX.dd
+[11/45] Building CXX object CMakeFiles/unwritten_game.dir/src/render/motion.cpp.o
+[12/45] Building CXX object CMakeFiles/unwritten.dir/src/main.cpp.o
+[13/45] Building CXX object CMakeFiles/unwritten.dir/src/app/events_play.cpp.o
+[14/45] Building CXX object CMakeFiles/unwritten.dir/src/app/events.cpp.o
+[15/45] Building CXX object CMakeFiles/unwritten.dir/src/app/events_menu.cpp.o
+[16/45] Building CXX object CMakeFiles/unwritten_game.dir/src/sys/input.cpp.o
+[17/45] Building CXX object CMakeFiles/unwritten.dir/src/app/boot.cpp.o
+[18/45] Building CXX object CMakeFiles/unwritten_game.dir/src/sys/save.cpp.o
+[19/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/hud_overlays.cpp.o
+[20/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/hud_skull.cpp.o
+[21/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/menu.cpp.o
+[22/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/hud.cpp.o
+[23/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/debug_scenes.cpp.o
+[24/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/panel.cpp.o
+[25/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/menu_flow.cpp.o
+[26/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/menu_slots.cpp.o
+[27/45] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/menu_intro.cpp.o
+[28/45] Linking CXX static library libunwritten_game.a
+[29/45] Building CXX object CMakeFiles/unwritten.dir/src/app/render.cpp.o
+[30/45] Building CXX object CMakeFiles/unwritten.dir/src/app/run.cpp.o
+[31/45] Building CXX object CMakeFiles/thrall_tests.dir/tests/thrall_test.cpp.o
+[32/45] Linking CXX executable vim_parser_tests
+[33/45] Building CXX object CMakeFiles/skull_crucible_tests.dir/tests/skull_crucible_test.cpp.o
+[34/45] Linking CXX executable floor_tests
+[35/45] Linking CXX executable controls_tests
+[36/45] Building CXX object CMakeFiles/unwritten.dir/src/app/timers.cpp.o
+[37/45] Linking CXX executable thrall_tests
+[38/45] Building CXX object CMakeFiles/hero_tests.dir/tests/hero_test.cpp.o
+[39/45] Linking CXX executable skull_crucible_tests
+[40/45] Linking CXX executable hero_tests
+[41/45] Building CXX object CMakeFiles/hero_death_tests.dir/tests/hero_death_test.cpp.o
+[42/45] Linking CXX executable hero_death_tests
+[43/45] Building CXX object CMakeFiles/unwritten.dir/src/app/update.cpp.o
+[44/45] Linking CXX executable unwritten

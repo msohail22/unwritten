@@ -1,0 +1,55 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/unwritten_game.dir/src/toggles.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/game/thrall.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/atlas.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/camera.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/death_bolts.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/death_fx.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/lighting.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/terrain.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/text.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/world.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/world_lights.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/world_passes.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/world_props.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/render/world_walls.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/sys/assets.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/sys/gamepad.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/sys/input.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/sys/save.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/hud.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/hud_overlays.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/hud_skull.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/debug_scenes.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/menu.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/menu_flow.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/menu_intro.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/menu_slots.cpp.o: dyndep
+
+build CMakeFiles/unwritten_game.dir/src/ui/panel.cpp.o: dyndep
+

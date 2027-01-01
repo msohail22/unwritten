@@ -1,0 +1,9 @@
+{
+  "revision": 0,
+  "rules": [
+    {
+      "primary-output": "CMakeFiles/controls_tests.dir/tests/controls_test.cpp.o"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,61 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "Clang",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-cur-src" : "/home/msohail22/Github/unwritten",
+	"dir-top-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-top-src" : "/home/msohail22/Github/unwritten",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"_deps/sdl3-build/include-revision",
+		"_deps/sdl3-src/include",
+		"_deps/imgui-src",
+		"_deps/imgui-src/backends"
+	],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/build/CMakeFiles/@cmake_cxx_std@synth_0.dir"
+	],
+	"module-dir" : "/home/msohail22/Github/unwritten/build/CMakeFiles/imgui.dir",
+	"sources" : 
+	{
+		"CMakeFiles/imgui.dir/_deps/imgui-src/backends/imgui_impl_sdl3.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/build/_deps/imgui-src/backends/imgui_impl_sdl3.cpp"
+		},
+		"CMakeFiles/imgui.dir/_deps/imgui-src/backends/imgui_impl_sdlrenderer3.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/build/_deps/imgui-src/backends/imgui_impl_sdlrenderer3.cpp"
+		},
+		"CMakeFiles/imgui.dir/_deps/imgui-src/imgui.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/build/_deps/imgui-src/imgui.cpp"
+		},
+		"CMakeFiles/imgui.dir/_deps/imgui-src/imgui_draw.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/build/_deps/imgui-src/imgui_draw.cpp"
+		},
+		"CMakeFiles/imgui.dir/_deps/imgui-src/imgui_tables.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/build/_deps/imgui-src/imgui_tables.cpp"
+		},
+		"CMakeFiles/imgui.dir/_deps/imgui-src/imgui_widgets.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/build/_deps/imgui-src/imgui_widgets.cpp"
+		}
+	}
+}

@@ -1,0 +1,28 @@
+105 warnings generated.
+/home/msohail22/Github/unwritten/src/render/motion.cpp:29:14: error: loop variable name 'i' is too short, expected at least 2 characters [readability-identifier-length,-warnings-as-errors]
+   29 |     for (int i = 0; i < 13; ++i) {
+      |              ^
+/home/msohail22/Github/unwritten/src/render/motion.cpp:51:14: error: loop variable name 'i' is too short, expected at least 2 characters [readability-identifier-length,-warnings-as-errors]
+   51 |     for (int i = 0; i < 54; ++i) {
+      |              ^
+/home/msohail22/Github/unwritten/src/render/motion.cpp:52:21: error: variable name 'u' is too short, expected at least 2 characters [readability-identifier-length,-warnings-as-errors]
+   52 |         const float u = static_cast<float>(i) / 54.f;
+      |                     ^
+/home/msohail22/Github/unwritten/src/render/motion.cpp:54:21: error: variable name 'c' is too short, expected at least 2 characters [readability-identifier-length,-warnings-as-errors]
+   54 |         const float c = std::cos(angle);
+      |                     ^
+/home/msohail22/Github/unwritten/src/render/motion.cpp:55:21: error: variable name 's' is too short, expected at least 2 characters [readability-identifier-length,-warnings-as-errors]
+   55 |         const float s = std::sin(angle);
+      |                     ^
+/home/msohail22/Github/unwritten/src/render/motion.cpp:99:21: error: variable name 't' is too short, expected at least 2 characters [readability-identifier-length,-warnings-as-errors]
+   99 |         const float t = thrall.state_t / kThrallWindup;
+      |                     ^
+/home/msohail22/Github/unwritten/src/render/motion.cpp:119:14: error: loop variable name 'i' is too short, expected at least 2 characters [readability-identifier-length,-warnings-as-errors]
+  119 |     for (int i = 0; i < (running ? 9 : 5); ++i) {
+      |              ^
+/home/msohail22/Github/unwritten/src/render/motion.cpp:143:14: error: loop variable name 'i' is too short, expected at least 2 characters [readability-identifier-length,-warnings-as-errors]
+  143 |     for (int i = 0; i < 7; ++i) {
+      |              ^
+Suppressed 97 warnings (97 in non-user code).
+Use -header-filter=.* or leave it as default to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.
+8 warnings treated as errors

@@ -1,0 +1,14 @@
+{
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "libresprite"
+  ],
+  "enabledPlugins": {
+    "game-design@gamedev-claude-plugins": true,
+    "art@gamedev-claude-plugins": true,
+    "ui-ux@gamedev-claude-plugins": true,
+    "juice@gamedev-claude-plugins": true,
+    "level-design@gamedev-claude-plugins": true,
+    "accessibility@gamedev-claude-plugins": true
+  }
+}

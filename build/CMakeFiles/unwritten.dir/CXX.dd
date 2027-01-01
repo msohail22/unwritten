@@ -1,0 +1,19 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/unwritten.dir/src/main.cpp.o: dyndep
+
+build CMakeFiles/unwritten.dir/src/app/boot.cpp.o: dyndep
+
+build CMakeFiles/unwritten.dir/src/app/events.cpp.o: dyndep
+
+build CMakeFiles/unwritten.dir/src/app/events_menu.cpp.o: dyndep
+
+build CMakeFiles/unwritten.dir/src/app/events_play.cpp.o: dyndep
+
+build CMakeFiles/unwritten.dir/src/app/render.cpp.o: dyndep
+
+build CMakeFiles/unwritten.dir/src/app/run.cpp.o: dyndep
+
+build CMakeFiles/unwritten.dir/src/app/timers.cpp.o: dyndep
+
+build CMakeFiles/unwritten.dir/src/app/update.cpp.o: dyndep
+

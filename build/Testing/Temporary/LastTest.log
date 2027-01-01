@@ -1,0 +1,93 @@
+Start testing: Jan 01 21:15 IST
+----------------------------------------------------------
+1/6 Testing: vim_parser
+1/6 Test: vim_parser
+Command: "/home/msohail22/Github/unwritten/build/vim_parser_tests"
+Directory: /home/msohail22/Github/unwritten/build
+"vim_parser" start time: Jan 01 21:15 IST
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"vim_parser" end time: Jan 01 21:15 IST
+"vim_parser" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/6 Testing: floor
+2/6 Test: floor
+Command: "/home/msohail22/Github/unwritten/build/floor_tests"
+Directory: /home/msohail22/Github/unwritten/build
+"floor" start time: Jan 01 21:15 IST
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"floor" end time: Jan 01 21:15 IST
+"floor" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/6 Testing: controls
+3/6 Test: controls
+Command: "/home/msohail22/Github/unwritten/build/controls_tests"
+Directory: /home/msohail22/Github/unwritten/build
+"controls" start time: Jan 01 21:15 IST
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"controls" end time: Jan 01 21:15 IST
+"controls" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/6 Testing: hero
+4/6 Test: hero
+Command: "/home/msohail22/Github/unwritten/build/hero_tests"
+Directory: /home/msohail22/Github/unwritten/build
+"hero" start time: Jan 01 21:15 IST
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"hero" end time: Jan 01 21:15 IST
+"hero" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/6 Testing: hero_death
+5/6 Test: hero_death
+Command: "/home/msohail22/Github/unwritten/build/hero_death_tests"
+Directory: /home/msohail22/Github/unwritten/build
+"hero_death" start time: Jan 01 21:15 IST
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"hero_death" end time: Jan 01 21:15 IST
+"hero_death" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/6 Testing: skull_crucible
+6/6 Test: skull_crucible
+Command: "/home/msohail22/Github/unwritten/build/skull_crucible_tests"
+Directory: /home/msohail22/Github/unwritten/build
+"skull_crucible" start time: Jan 01 21:15 IST
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"skull_crucible" end time: Jan 01 21:15 IST
+"skull_crucible" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Jan 01 21:15 IST

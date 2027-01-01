@@ -1,0 +1,9 @@
+{
+  "revision": 0,
+  "rules": [
+    {
+      "primary-output": "CMakeFiles/vim_parser_tests.dir/tests/vim_parser_test.cpp.o"
+    }
+  ],
+  "version": 1
+}

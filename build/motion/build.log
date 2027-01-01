@@ -1,0 +1,98 @@
+[0/2] Re-checking globbed directories...
+[1/102] Scanning /home/msohail22/Github/unwritten/src/core/floor.cpp for CXX dependencies
+[2/102] Scanning /home/msohail22/Github/unwritten/src/core/hero.cpp for CXX dependencies
+[3/102] Scanning /home/msohail22/Github/unwritten/src/render/camera.cpp for CXX dependencies
+[4/102] Scanning /home/msohail22/Github/unwritten/src/render/atlas.cpp for CXX dependencies
+[5/102] Scanning /home/msohail22/Github/unwritten/src/render/death_bolts.cpp for CXX dependencies
+[6/102] Generating CXX dyndep file CMakeFiles/unwritten_core.dir/CXX.dd
+[7/101] Scanning /home/msohail22/Github/unwritten/src/game/thrall.cpp for CXX dependencies
+[8/101] Scanning /home/msohail22/Github/unwritten/src/render/terrain.cpp for CXX dependencies
+[9/101] Scanning /home/msohail22/Github/unwritten/src/render/lighting.cpp for CXX dependencies
+[10/101] Scanning /home/msohail22/Github/unwritten/src/render/death_fx.cpp for CXX dependencies
+[11/101] Scanning /home/msohail22/Github/unwritten/src/render/text.cpp for CXX dependencies
+[12/101] Scanning /home/msohail22/Github/unwritten/src/render/motion.cpp for CXX dependencies
+[13/101] Scanning /home/msohail22/Github/unwritten/src/render/world.cpp for CXX dependencies
+[14/101] Scanning /home/msohail22/Github/unwritten/src/render/world_lights.cpp for CXX dependencies
+[15/101] Scanning /home/msohail22/Github/unwritten/src/render/world_passes.cpp for CXX dependencies
+[16/101] Scanning /home/msohail22/Github/unwritten/src/sys/input.cpp for CXX dependencies
+[17/101] Scanning /home/msohail22/Github/unwritten/src/render/world_walls.cpp for CXX dependencies
+[18/101] Scanning /home/msohail22/Github/unwritten/src/render/world_props.cpp for CXX dependencies
+[19/101] Scanning /home/msohail22/Github/unwritten/src/sys/save.cpp for CXX dependencies
+[20/101] Scanning /home/msohail22/Github/unwritten/src/ui/hud.cpp for CXX dependencies
+[21/101] Scanning /home/msohail22/Github/unwritten/src/ui/hud_overlays.cpp for CXX dependencies
+[22/101] Scanning /home/msohail22/Github/unwritten/src/ui/hud_skull.cpp for CXX dependencies
+[23/101] Scanning /home/msohail22/Github/unwritten/src/ui/debug_scenes.cpp for CXX dependencies
+[24/101] Scanning /home/msohail22/Github/unwritten/src/ui/menu.cpp for CXX dependencies
+[25/101] Scanning /home/msohail22/Github/unwritten/src/ui/menu_flow.cpp for CXX dependencies
+[26/101] Scanning /home/msohail22/Github/unwritten/src/ui/panel.cpp for CXX dependencies
+[27/101] Scanning /home/msohail22/Github/unwritten/src/ui/menu_slots.cpp for CXX dependencies
+[28/101] Scanning /home/msohail22/Github/unwritten/src/ui/menu_intro.cpp for CXX dependencies
+[29/101] Generating CXX dyndep file CMakeFiles/unwritten_game.dir/CXX.dd
+[30/98] Scanning /home/msohail22/Github/unwritten/src/main.cpp for CXX dependencies
+[31/98] Scanning /home/msohail22/Github/unwritten/src/app/boot.cpp for CXX dependencies
+[32/98] Scanning /home/msohail22/Github/unwritten/src/app/events.cpp for CXX dependencies
+[33/98] Scanning /home/msohail22/Github/unwritten/src/app/events_menu.cpp for CXX dependencies
+[34/98] Scanning /home/msohail22/Github/unwritten/src/app/events_play.cpp for CXX dependencies
+[35/98] Scanning /home/msohail22/Github/unwritten/src/app/render.cpp for CXX dependencies
+[36/98] Scanning /home/msohail22/Github/unwritten/src/app/run.cpp for CXX dependencies
+[37/98] Scanning /home/msohail22/Github/unwritten/tests/thrall_test.cpp for CXX dependencies
+[38/98] Scanning /home/msohail22/Github/unwritten/src/app/timers.cpp for CXX dependencies
+[39/98] Scanning /home/msohail22/Github/unwritten/src/app/update.cpp for CXX dependencies
+[40/98] Scanning /home/msohail22/Github/unwritten/tests/hero_test.cpp for CXX dependencies
+[41/98] Scanning /home/msohail22/Github/unwritten/tests/hero_death_test.cpp for CXX dependencies
+[42/98] Scanning /home/msohail22/Github/unwritten/tests/skull_crucible_test.cpp for CXX dependencies
+[43/98] Building CXX object CMakeFiles/unwritten_core.dir/src/core/hero.cpp.o
+[44/98] Building CXX object CMakeFiles/unwritten_core.dir/src/core/floor.cpp.o
+[45/98] Linking CXX static library libunwritten_core.a
+[46/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/camera.cpp.o
+[47/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/atlas.cpp.o
+[48/98] Building CXX object CMakeFiles/unwritten_game.dir/src/game/thrall.cpp.o
+[49/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/death_bolts.cpp.o
+[50/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/terrain.cpp.o
+[51/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/lighting.cpp.o
+[52/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/death_fx.cpp.o
+[53/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/text.cpp.o
+[54/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/motion.cpp.o
+[55/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world_lights.cpp.o
+[56/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world.cpp.o
+[57/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world_passes.cpp.o
+[58/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world_props.cpp.o
+[59/98] Building CXX object CMakeFiles/unwritten_game.dir/src/sys/input.cpp.o
+[60/98] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world_walls.cpp.o
+[61/98] Building CXX object CMakeFiles/unwritten_game.dir/src/sys/save.cpp.o
+[62/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/hud.cpp.o
+[63/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/hud_overlays.cpp.o
+[64/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/hud_skull.cpp.o
+[65/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/debug_scenes.cpp.o
+[66/98] Generating CXX dyndep file CMakeFiles/unwritten.dir/CXX.dd
+[67/98] Generating CXX dyndep file CMakeFiles/thrall_tests.dir/CXX.dd
+[68/98] Generating CXX dyndep file CMakeFiles/hero_tests.dir/CXX.dd
+[69/98] Generating CXX dyndep file CMakeFiles/hero_death_tests.dir/CXX.dd
+[70/98] Generating CXX dyndep file CMakeFiles/skull_crucible_tests.dir/CXX.dd
+[71/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/menu.cpp.o
+[72/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/panel.cpp.o
+[73/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/menu_flow.cpp.o
+[74/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/menu_intro.cpp.o
+[75/98] Building CXX object CMakeFiles/unwritten_game.dir/src/ui/menu_slots.cpp.o
+[76/98] Linking CXX static library libunwritten_game.a
+[77/98] Building CXX object CMakeFiles/unwritten.dir/src/main.cpp.o
+[78/98] Building CXX object CMakeFiles/unwritten.dir/src/app/boot.cpp.o
+[79/98] Building CXX object CMakeFiles/unwritten.dir/src/app/events.cpp.o
+[80/98] Building CXX object CMakeFiles/unwritten.dir/src/app/events_menu.cpp.o
+[81/98] Building CXX object CMakeFiles/unwritten.dir/src/app/events_play.cpp.o
+[82/98] Building CXX object CMakeFiles/unwritten.dir/src/app/render.cpp.o
+[83/98] Building CXX object CMakeFiles/thrall_tests.dir/tests/thrall_test.cpp.o
+[84/98] Building CXX object CMakeFiles/unwritten.dir/src/app/run.cpp.o
+[85/98] Building CXX object CMakeFiles/unwritten.dir/src/app/timers.cpp.o
+[86/98] Building CXX object CMakeFiles/skull_crucible_tests.dir/tests/skull_crucible_test.cpp.o
+[87/98] Linking CXX executable vim_parser_tests
+[88/98] Linking CXX executable controls_tests
+[89/98] Linking CXX executable floor_tests
+[90/98] Linking CXX executable thrall_tests
+[91/98] Linking CXX executable skull_crucible_tests
+[92/98] Building CXX object CMakeFiles/hero_death_tests.dir/tests/hero_death_test.cpp.o
+[93/98] Building CXX object CMakeFiles/hero_tests.dir/tests/hero_test.cpp.o
+[94/98] Linking CXX executable hero_death_tests
+[95/98] Linking CXX executable hero_tests
+[96/98] Building CXX object CMakeFiles/unwritten.dir/src/app/update.cpp.o
+[97/98] Linking CXX executable unwritten

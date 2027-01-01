@@ -1,0 +1,33 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "Clang",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-cur-src" : "/home/msohail22/Github/unwritten",
+	"dir-top-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-top-src" : "/home/msohail22/Github/unwritten",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/src"
+	],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/build/CMakeFiles/@cmake_cxx_std@synth_0.dir"
+	],
+	"module-dir" : "/home/msohail22/Github/unwritten/build/CMakeFiles/floor_tests.dir",
+	"sources" : 
+	{
+		"CMakeFiles/floor_tests.dir/tests/floor_test.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/tests/floor_test.cpp"
+		}
+	}
+}

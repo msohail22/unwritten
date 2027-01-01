@@ -1,0 +1,16 @@
+[0/2] Re-checking globbed directories...
+[1/38] Scanning /home/msohail22/Github/unwritten/src/render/motion.cpp for CXX dependencies
+[2/38] Scanning /home/msohail22/Github/unwritten/src/render/world_passes.cpp for CXX dependencies
+[3/38] Scanning /home/msohail22/Github/unwritten/src/render/world_props.cpp for CXX dependencies
+[4/38] Scanning /home/msohail22/Github/unwritten/src/render/world.cpp for CXX dependencies
+[5/38] Scanning /home/msohail22/Github/unwritten/src/render/world_lights.cpp for CXX dependencies
+[6/38] Scanning /home/msohail22/Github/unwritten/src/render/world_walls.cpp for CXX dependencies
+[7/38] Generating CXX dyndep file CMakeFiles/unwritten_game.dir/CXX.dd
+[8/16] Building CXX object CMakeFiles/unwritten_game.dir/src/render/motion.cpp.o
+[9/16] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world_lights.cpp.o
+[10/16] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world_passes.cpp.o
+[11/16] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world_props.cpp.o
+[12/16] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world.cpp.o
+[13/16] Building CXX object CMakeFiles/unwritten_game.dir/src/render/world_walls.cpp.o
+[14/16] Linking CXX static library libunwritten_game.a
+[15/16] Linking CXX executable unwritten

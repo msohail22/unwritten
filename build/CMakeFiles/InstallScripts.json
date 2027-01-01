@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/msohail22/Github/unwritten/build/cmake_install.cmake",
+		"/home/msohail22/Github/unwritten/build/_deps/sdl3-build/cmake_install.cmake",
+		"/home/msohail22/Github/unwritten/build/_deps/box2d-build/cmake_install.cmake",
+		"/home/msohail22/Github/unwritten/build/_deps/box2d-build/src/cmake_install.cmake",
+		"/home/msohail22/Github/unwritten/build/_deps/tracy-build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

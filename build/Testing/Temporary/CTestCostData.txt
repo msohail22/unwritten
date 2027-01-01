@@ -1,0 +1,8 @@
+vim_parser 35 9.96678e-05
+floor 35 7.94435e-05
+controls 35 7.2455e-05
+hero 34 6.5775e-05
+hero_death 25 6.97466e-05
+skull_crucible 22 7.53384e-05
+thrall 12 0.000206432
+---

@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/msohail22/Github/unwritten/build/_deps/sdl3-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

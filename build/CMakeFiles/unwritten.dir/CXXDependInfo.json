@@ -1,0 +1,80 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "Clang",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-cur-src" : "/home/msohail22/Github/unwritten",
+	"dir-top-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-top-src" : "/home/msohail22/Github/unwritten",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/src",
+		"_deps/sdl3-build/include-revision",
+		"_deps/sdl3-src/include",
+		"_deps/box2d-src/src/../include",
+		"_deps/box2d-build/src",
+		"_deps/imgui-src",
+		"_deps/imgui-src/backends",
+		"_deps/tracy-src/public"
+	],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/build/CMakeFiles/@cmake_cxx_std@synth_0.dir"
+	],
+	"module-dir" : "/home/msohail22/Github/unwritten/build/CMakeFiles/unwritten.dir",
+	"sources" : 
+	{
+		"CMakeFiles/unwritten.dir/src/app/boot.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/app/boot.cpp"
+		},
+		"CMakeFiles/unwritten.dir/src/app/events.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/app/events.cpp"
+		},
+		"CMakeFiles/unwritten.dir/src/app/events_menu.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/app/events_menu.cpp"
+		},
+		"CMakeFiles/unwritten.dir/src/app/events_play.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/app/events_play.cpp"
+		},
+		"CMakeFiles/unwritten.dir/src/app/render.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/app/render.cpp"
+		},
+		"CMakeFiles/unwritten.dir/src/app/run.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/app/run.cpp"
+		},
+		"CMakeFiles/unwritten.dir/src/app/timers.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/app/timers.cpp"
+		},
+		"CMakeFiles/unwritten.dir/src/app/update.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/app/update.cpp"
+		},
+		"CMakeFiles/unwritten.dir/src/main.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/main.cpp"
+		}
+	}
+}

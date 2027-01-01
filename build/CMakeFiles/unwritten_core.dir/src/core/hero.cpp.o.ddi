@@ -1,0 +1,9 @@
+{
+  "revision": 0,
+  "rules": [
+    {
+      "primary-output": "CMakeFiles/unwritten_core.dir/src/core/hero.cpp.o"
+    }
+  ],
+  "version": 1
+}

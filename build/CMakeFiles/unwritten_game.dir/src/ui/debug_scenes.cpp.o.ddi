@@ -1,0 +1,9 @@
+{
+  "revision": 0,
+  "rules": [
+    {
+      "primary-output": "CMakeFiles/unwritten_game.dir/src/ui/debug_scenes.cpp.o"
+    }
+  ],
+  "version": 1
+}

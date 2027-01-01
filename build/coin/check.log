@@ -1,0 +1,368 @@
+cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang
+-- dynamic libasound -> libasound.so.2
+-- Checking for module 'jack'
+--   Found jack, version 3.1612.0
+-- dynamic libjack -> libjack.so.0
+-- Checking for module 'libpipewire-0.3>=0.3.44'
+--   Found libpipewire-0.3, version 1.6.12
+-- dynamic libpipewire-0.3 -> libpipewire-0.3.so.0
+-- Checking for module 'libpulse>=0.9.15'
+--   Found libpulse, version 17.0-134-g77d25
+-- dynamic libpulse -> libpulse.so.0
+-- Checking for module 'sndio'
+--   Found sndio, version 1.10.0
+-- dynamic libsndio -> libsndio.so.9
+-- dynamic libX11 -> libX11.so.6
+-- dynamic libXext -> libXext.so.6
+-- dynamic libXcursor -> libXcursor.so.1
+-- dynamic libXi -> libXi.so.6
+-- dynamic libXfixes -> libXfixes.so.3
+-- dynamic libXrandr -> libXrandr.so.2
+-- dynamic libXrender -> libXrender.so.1
+-- dynamic libXss -> libXss.so.1
+-- dynamic libXtst -> libXtst.so.6
+-- Checking for module 'fribidi'
+--   Found fribidi, version 1.0.18
+-- dynamic libfribidi -> libfribidi.so.0
+-- Checking for module 'libthai'
+--   Found libthai, version 0.1.30
+-- dynamic libthai -> libthai.so.0
+-- Checking for module 'libdrm'
+--   Found libdrm, version 2.4.134
+-- Checking for module 'gbm'
+--   Found gbm, version 26.3.1-arch1.3
+-- dynamic libdrm -> libdrm.so.2
+-- dynamic libgbm -> libgbm.so.1
+-- Checking for modules 'wayland-client>=1.18;wayland-egl;wayland-cursor;egl;xkbcommon>=0.5.0'
+--   Found wayland-client, version 1.26.0
+--   Found wayland-egl, version 18.1.0
+--   Found wayland-cursor, version 1.26.0
+--   Found egl, version 1.5
+--   Found xkbcommon, version 1.13.2
+-- dynamic libwayland-client -> libwayland-client.so.0
+-- dynamic libwayland-egl -> libwayland-egl.so.1
+-- dynamic libwayland-cursor -> libwayland-cursor.so.0
+-- dynamic libxkbcommon -> libxkbcommon.so.0
+-- dynamic libdecor-0 -> libdecor-0.so.0
+-- dynamic libudev -> libudev.so.1
+-- Checking for one of the modules 'ibus-1.0;ibus'
+-- 
+-- SDL3 was configured with the following options:
+-- 
+-- Platform: Linux-7.3.10-4-omarchy
+-- 64-bit:   TRUE
+-- Compiler: /usr/bin/clang
+-- Revision: SDL-3.4.22-release-3.4.22
+-- Vendor:   
+-- 
+-- Subsystems:
+--   Audio:    ON
+--   Video:    ON
+--   GPU:      ON
+--   Render:   ON
+--   Camera:   ON
+--   Joystick: ON
+--   Haptic:   ON
+--   Hidapi:   ON
+--   Power:    ON
+--   Sensor:   ON
+--   Dialog:   ON
+--   Tray:     ON
+-- 
+-- Options:
+--   SDL_ALSA                    (Wanted: ON): ON
+--   SDL_ALSA_SHARED             (Wanted: ON): ON
+--   SDL_ALTIVEC                 (Wanted: OFF): OFF
+--   SDL_ARMNEON                 (Wanted: OFF): OFF
+--   SDL_ASAN                    (Wanted: OFF): OFF
+--   SDL_ASSEMBLY                (Wanted: ON): ON
+--   SDL_ASSERTIONS              (Wanted: auto): auto
+--   SDL_AVX                     (Wanted: ON): ON
+--   SDL_AVX2                    (Wanted: ON): ON
+--   SDL_AVX512F                 (Wanted: ON): ON
+--   SDL_BACKGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_CCACHE                  (Wanted: OFF): OFF
+--   SDL_CLANG_TIDY              (Wanted: OFF): OFF
+--   SDL_CLOCK_GETTIME           (Wanted: ON): ON
+--   SDL_COCOA                   (Wanted: OFF): OFF
+--   SDL_DBUS                    (Wanted: ON): ON
+--   SDL_DEPS_SHARED             (Wanted: ON): OFF
+--   SDL_DIRECTX                 (Wanted: OFF): OFF
+--   SDL_DISKAUDIO               (Wanted: ON): ON
+--   SDL_DLOPEN_NOTES            (Wanted: ON): ON
+--   SDL_DUMMYAUDIO              (Wanted: ON): ON
+--   SDL_DUMMYCAMERA             (Wanted: ON): ON
+--   SDL_DUMMYVIDEO              (Wanted: ON): ON
+--   SDL_EXAMPLES                (Wanted: OFF): OFF
+--   SDL_EXAMPLES_LINK_SHARED    (Wanted: OFF): OFF
+--   SDL_FOREGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_FRIBIDI                 (Wanted: ON): ON
+--   SDL_FRIBIDI_SHARED          (Wanted: ON): ON
+--   SDL_GCC_ATOMICS             (Wanted: ON): ON
+--   SDL_HIDAPI                  (Wanted: ON): ON
+--   SDL_HIDAPI_JOYSTICK         (Wanted: ON): ON
+--   SDL_HIDAPI_LIBUSB           (Wanted: ON): ON
+--   SDL_HIDAPI_LIBUSB_SHARED    (Wanted: ON): ON
+--   SDL_IBUS                    (Wanted: ON): OFF
+--   SDL_INSTALL                 (Wanted: OFF): OFF
+--   SDL_INSTALL_TESTS           (Wanted: OFF): OFF
+--   SDL_JACK                    (Wanted: ON): ON
+--   SDL_JACK_SHARED             (Wanted: ON): ON
+--   SDL_KMSDRM                  (Wanted: ON): ON
+--   SDL_KMSDRM_SHARED           (Wanted: ON): ON
+--   SDL_LASX                    (Wanted: OFF): OFF
+--   SDL_LIBC                    (Wanted: ON): ON
+--   SDL_LIBICONV                (Wanted: OFF): OFF
+--   SDL_LIBTHAI                 (Wanted: ON): ON
+--   SDL_LIBTHAI_SHARED          (Wanted: ON): ON
+--   SDL_LIBUDEV                 (Wanted: ON): ON
+--   SDL_LIBURING                (Wanted: ON): ON
+--   SDL_LSX                     (Wanted: OFF): OFF
+--   SDL_METAL                   (Wanted: OFF): OFF
+--   SDL_MMX                     (Wanted: ON): ON
+--   SDL_OFFSCREEN               (Wanted: ON): ON
+--   SDL_OPENGL                  (Wanted: ON): ON
+--   SDL_OPENGLES                (Wanted: ON): ON
+--   SDL_OPENVR                  (Wanted: OFF): OFF
+--   SDL_OSS                     (Wanted: OFF): OFF
+--   SDL_PIPEWIRE                (Wanted: ON): ON
+--   SDL_PIPEWIRE_SHARED         (Wanted: ON): ON
+--   SDL_PTHREADS                (Wanted: ON): ON
+--   SDL_PTHREADS_SEM            (Wanted: ON): ON
+--   SDL_PULSEAUDIO              (Wanted: ON): ON
+--   SDL_PULSEAUDIO_SHARED       (Wanted: ON): ON
+--   SDL_RENDER_D3D              (Wanted: OFF): OFF
+--   SDL_RENDER_D3D11            (Wanted: OFF): OFF
+--   SDL_RENDER_D3D12            (Wanted: OFF): OFF
+--   SDL_RENDER_GPU              (Wanted: ON): ON
+--   SDL_RENDER_METAL            (Wanted: OFF): OFF
+--   SDL_RENDER_VULKAN           (Wanted: ON): ON
+--   SDL_ROCKCHIP                (Wanted: OFF): OFF
+--   SDL_RPATH                   (Wanted: ON): OFF
+--   SDL_RPI                     (Wanted: OFF): OFF
+--   SDL_SNDIO                   (Wanted: ON): ON
+--   SDL_SNDIO_SHARED            (Wanted: ON): ON
+--   SDL_SSE                     (Wanted: ON): ON
+--   SDL_SSE2                    (Wanted: ON): ON
+--   SDL_SSE3                    (Wanted: ON): ON
+--   SDL_SSE4_1                  (Wanted: ON): ON
+--   SDL_SSE4_2                  (Wanted: ON): ON
+--   SDL_SYSTEM_ICONV            (Wanted: ON): ON
+--   SDL_TESTS                   (Wanted: OFF): OFF
+--   SDL_TESTS_LINK_SHARED       (Wanted: OFF): OFF
+--   SDL_UNINSTALL               (Wanted: OFF): OFF
+--   SDL_VIRTUAL_JOYSTICK        (Wanted: ON): ON
+--   SDL_VIVANTE                 (Wanted: OFF): OFF
+--   SDL_VULKAN                  (Wanted: ON): ON
+--   SDL_WASAPI                  (Wanted: OFF): OFF
+--   SDL_WAYLAND                 (Wanted: ON): ON
+--   SDL_WAYLAND_LIBDECOR        (Wanted: ON): ON
+--   SDL_WAYLAND_LIBDECOR_SHARED (Wanted: ON): ON
+--   SDL_WAYLAND_SHARED          (Wanted: ON): ON
+--   SDL_X11                     (Wanted: ON): ON
+--   SDL_X11_SHARED              (Wanted: ON): ON
+--   SDL_X11_XCURSOR             (Wanted: ON): ON
+--   SDL_X11_XDBE                (Wanted: ON): ON
+--   SDL_X11_XFIXES              (Wanted: ON): ON
+--   SDL_X11_XINPUT              (Wanted: ON): ON
+--   SDL_X11_XRANDR              (Wanted: ON): ON
+--   SDL_X11_XSCRNSAVER          (Wanted: ON): ON
+--   SDL_X11_XSHAPE              (Wanted: ON): ON
+--   SDL_X11_XSYNC               (Wanted: ON): ON
+--   SDL_X11_XTEST               (Wanted: ON): ON
+--   SDL_XINPUT                  (Wanted: OFF): OFF
+-- 
+--  Build Shared Library: OFF
+--  Build Static Library: ON
+-- 
+-- Enabled backends:
+--   Video drivers: dummy kmsdrm(dynamic) offscreen wayland(dynamic) x11(dynamic)
+--   X11 libraries: xcursor xdbe xfixes xinput2 xrandr xscrnsaver xshape xsync xtest
+--   Render drivers: gpu ogl ogl_es2 vulkan
+--   GPU drivers: vulkan
+--   Audio drivers: alsa(dynamic) disk dummy jack(dynamic) pipewire(dynamic) pulseaudio(dynamic) sndio(dynamic)
+--   Joystick drivers: hidapi linux virtual
+--   Camera drivers: dummy pipewire(dynamic) v4l2
+-- 
+-- If something was not detected, although the libraries
+-- were installed, then make sure you have set the
+-- CMAKE_C_FLAGS and CMAKE_PREFIX_PATH CMake variables correctly.
+-- 
+-- CMake C compiler: Clang
+-- CMake C++ compiler: Clang
+-- CMake system name: Linux
+-- CMake host system processor: x86_64
+-- Box2D using Unix
+Parsing public/common/TracyVersion.hpp file
+VERSION 0.15.0
+-- Could NOT find rocprofiler-sdk (missing: rocprofiler-sdk_DIR)
+-- TRACY_ENABLE: OFF
+-- TRACY_ON_DEMAND: ON
+-- TRACY_CALLSTACK: (not set)
+-- TRACY_PLATFORM_HEADER: (not set)
+-- TRACY_NO_CALLSTACK: OFF
+-- TRACY_NO_CALLSTACK_INLINES: OFF
+-- TRACY_ONLY_LOCALHOST: OFF
+-- TRACY_NO_BROADCAST: OFF
+-- TRACY_ONLY_IPV4: OFF
+-- TRACY_NO_CODE_TRANSFER: OFF
+-- TRACY_NO_CONTEXT_SWITCH: OFF
+-- TRACY_NO_EXIT: OFF
+-- TRACY_NO_SAMPLING: OFF
+-- TRACY_NO_WAIT_STACKS: OFF
+-- TRACY_NO_VERIFY: OFF
+-- TRACY_NO_VSYNC_CAPTURE: OFF
+-- TRACY_NO_FRAME_IMAGE: OFF
+-- TRACY_NO_SYSTEM_TRACING: OFF
+-- TRACY_PATCHABLE_NOPSLEDS: OFF
+-- TRACY_MANUAL_LIFETIME: OFF
+-- TRACY_FIBERS: OFF
+-- TRACY_NO_CRASH_HANDLER: OFF
+-- TRACY_TIMER_FALLBACK: OFF
+-- TRACY_DISALLOW_HW_TIMER: OFF
+-- TRACY_LIBUNWIND_BACKTRACE: OFF
+-- TRACY_SYMBOL_OFFLINE_RESOLVE: OFF
+-- TRACY_LIBBACKTRACE_ELF_DYNLOAD_SUPPORT: OFF
+-- TRACY_DEBUGINFOD: OFF
+-- TRACY_IGNORE_MEMORY_FAULTS: OFF
+-- TRACY_OPENGL_AUTO_CALIBRATION: OFF
+-- TRACY_VERBOSE: OFF
+-- TRACY_NO_INTERNAL_MESSAGE: OFF
+-- TRACY_DEMANGLE: OFF
+-- Configuring done (1.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/msohail22/Github/unwritten/build
+cmake --build build
+[0/2] Re-checking globbed directories...
+[1/77] Generating CXX dyndep file 'CMakeFiles/@cmake_cxx_std@synth_0.dir/CXX.dd'
+[2/77] Generating CXX dyndep file CMakeFiles/floor_tests.dir/CXX.dd
+[3/76] Generating CXX dyndep file CMakeFiles/controls_tests.dir/CXX.dd
+[4/75] Generating CXX dyndep file CMakeFiles/unwritten_core.dir/CXX.dd
+[5/69] Generating CXX dyndep file CMakeFiles/imgui.dir/CXX.dd
+[6/62] Generating CXX dyndep file CMakeFiles/vim_parser_tests.dir/CXX.dd
+[7/60] Generating CXX dyndep file CMakeFiles/unwritten.dir/CXX.dd
+[8/51] Generating CXX dyndep file CMakeFiles/hero_death_tests.dir/CXX.dd
+[9/49] Generating CXX dyndep file CMakeFiles/skull_crucible_tests.dir/CXX.dd
+[10/47] Generating CXX dyndep file CMakeFiles/thrall_tests.dir/CXX.dd
+[11/45] Generating CXX dyndep file CMakeFiles/hero_tests.dir/CXX.dd
+[12/43] Generating CXX dyndep file CMakeFiles/unwritten_game.dir/CXX.dd
+ctest --test-dir build --output-on-failure
+Test project /home/msohail22/Github/unwritten/build
+    Start 1: vim_parser
+1/7 Test #1: vim_parser .......................   Passed    0.00 sec
+    Start 2: floor
+2/7 Test #2: floor ............................   Passed    0.00 sec
+    Start 3: controls
+3/7 Test #3: controls .........................   Passed    0.00 sec
+    Start 4: thrall
+4/7 Test #4: thrall ...........................   Passed    0.00 sec
+    Start 5: hero
+5/7 Test #5: hero .............................   Passed    0.00 sec
+    Start 6: hero_death
+6/7 Test #6: hero_death .......................   Passed    0.00 sec
+    Start 7: skull_crucible
+7/7 Test #7: skull_crucible ...................   Passed    0.00 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   0.02 sec
+tokei src tests --output json | jq -e '[.[] | select(type == "object") | .comments // 0] | add == 0'
+true
+clang-format --dry-run --Werror $(fd -e cpp -e hpp . src tests)
+clang-tidy -p build $(fd -e cpp . src tests)
+[1/47] Processing file /home/msohail22/Github/unwritten/src/app/boot.cpp.
+105 warnings generated.
+[2/47] Processing file /home/msohail22/Github/unwritten/src/app/events.cpp.
+210 warnings generated.
+[3/47] Processing file /home/msohail22/Github/unwritten/src/app/events_menu.cpp.
+313 warnings generated.
+[4/47] Processing file /home/msohail22/Github/unwritten/src/app/events_play.cpp.
+416 warnings generated.
+[5/47] Processing file /home/msohail22/Github/unwritten/src/app/render.cpp.
+521 warnings generated.
+[6/47] Processing file /home/msohail22/Github/unwritten/src/app/run.cpp.
+624 warnings generated.
+[7/47] Processing file /home/msohail22/Github/unwritten/src/app/timers.cpp.
+727 warnings generated.
+[8/47] Processing file /home/msohail22/Github/unwritten/src/app/update.cpp.
+830 warnings generated.
+[9/47] Processing file /home/msohail22/Github/unwritten/src/core/floor.cpp.
+857 warnings generated.
+[10/47] Processing file /home/msohail22/Github/unwritten/src/core/hero.cpp.
+883 warnings generated.
+[11/47] Processing file /home/msohail22/Github/unwritten/src/game/thrall.cpp.
+980 warnings generated.
+[12/47] Processing file /home/msohail22/Github/unwritten/src/main.cpp.
+1083 warnings generated.
+[13/47] Processing file /home/msohail22/Github/unwritten/src/render/atlas.cpp.
+1180 warnings generated.
+[14/47] Processing file /home/msohail22/Github/unwritten/src/render/camera.cpp.
+1276 warnings generated.
+[15/47] Processing file /home/msohail22/Github/unwritten/src/render/death_bolts.cpp.
+1373 warnings generated.
+[16/47] Processing file /home/msohail22/Github/unwritten/src/render/death_fx.cpp.
+1470 warnings generated.
+[17/47] Processing file /home/msohail22/Github/unwritten/src/render/lighting.cpp.
+1496 warnings generated.
+[18/47] Processing file /home/msohail22/Github/unwritten/src/render/motion.cpp.
+1593 warnings generated.
+[19/47] Processing file /home/msohail22/Github/unwritten/src/render/terrain.cpp.
+1619 warnings generated.
+[20/47] Processing file /home/msohail22/Github/unwritten/src/render/text.cpp.
+1716 warnings generated.
+[21/47] Processing file /home/msohail22/Github/unwritten/src/render/world.cpp.
+1813 warnings generated.
+[22/47] Processing file /home/msohail22/Github/unwritten/src/render/world_lights.cpp.
+1910 warnings generated.
+[23/47] Processing file /home/msohail22/Github/unwritten/src/render/world_passes.cpp.
+2007 warnings generated.
+[24/47] Processing file /home/msohail22/Github/unwritten/src/render/world_props.cpp.
+2104 warnings generated.
+[25/47] Processing file /home/msohail22/Github/unwritten/src/render/world_walls.cpp.
+2201 warnings generated.
+[26/47] Processing file /home/msohail22/Github/unwritten/src/sys/assets.cpp.
+2304 warnings generated.
+[27/47] Processing file /home/msohail22/Github/unwritten/src/sys/gamepad.cpp.
+2388 warnings generated.
+[28/47] Processing file /home/msohail22/Github/unwritten/src/sys/input.cpp.
+2484 warnings generated.
+[29/47] Processing file /home/msohail22/Github/unwritten/src/sys/save.cpp.
+2587 warnings generated.
+[30/47] Processing file /home/msohail22/Github/unwritten/src/toggles.cpp.
+2587 warnings generated.
+[31/47] Processing file /home/msohail22/Github/unwritten/src/ui/debug_scenes.cpp.
+2690 warnings generated.
+[32/47] Processing file /home/msohail22/Github/unwritten/src/ui/hud.cpp.
+2793 warnings generated.
+[33/47] Processing file /home/msohail22/Github/unwritten/src/ui/hud_overlays.cpp.
+2896 warnings generated.
+[34/47] Processing file /home/msohail22/Github/unwritten/src/ui/hud_skull.cpp.
+2999 warnings generated.
+[35/47] Processing file /home/msohail22/Github/unwritten/src/ui/menu.cpp.
+3102 warnings generated.
+[36/47] Processing file /home/msohail22/Github/unwritten/src/ui/menu_flow.cpp.
+3205 warnings generated.
+[37/47] Processing file /home/msohail22/Github/unwritten/src/ui/menu_intro.cpp.
+3308 warnings generated.
+[38/47] Processing file /home/msohail22/Github/unwritten/src/ui/menu_slots.cpp.
+3411 warnings generated.
+[39/47] Processing file /home/msohail22/Github/unwritten/src/ui/panel.cpp.
+3439 warnings generated.
+[40/47] Processing file /home/msohail22/Github/unwritten/src/vim_parser.cpp.
+3465 warnings generated.
+[41/47] Processing file /home/msohail22/Github/unwritten/tests/controls_test.cpp.
+3491 warnings generated.
+[42/47] Processing file /home/msohail22/Github/unwritten/tests/floor_test.cpp.
+3517 warnings generated.
+[43/47] Processing file /home/msohail22/Github/unwritten/tests/hero_death_test.cpp.
+3543 warnings generated.
+[44/47] Processing file /home/msohail22/Github/unwritten/tests/hero_test.cpp.
+3569 warnings generated.
+[45/47] Processing file /home/msohail22/Github/unwritten/tests/skull_crucible_test.cpp.
+3595 warnings generated.
+[46/47] Processing file /home/msohail22/Github/unwritten/tests/thrall_test.cpp.
+3621 warnings generated.
+[47/47] Processing file /home/msohail22/Github/unwritten/tests/vim_parser_test.cpp.
+3625 warnings generated.
+Suppressed 3625 warnings (3625 in non-user code).
+Use -header-filter=.* or leave it as default to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.

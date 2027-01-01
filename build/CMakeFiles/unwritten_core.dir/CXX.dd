@@ -1,0 +1,5 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/unwritten_core.dir/src/vim_parser.cpp.o: dyndep
+
+build CMakeFiles/unwritten_core.dir/src/core/floor.cpp.o: dyndep
+

@@ -1,0 +1,38 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "Clang",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-cur-src" : "/home/msohail22/Github/unwritten",
+	"dir-top-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-top-src" : "/home/msohail22/Github/unwritten",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/src"
+	],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/build/CMakeFiles/@cmake_cxx_std@synth_0.dir"
+	],
+	"module-dir" : "/home/msohail22/Github/unwritten/build/CMakeFiles/unwritten_core.dir",
+	"sources" : 
+	{
+		"CMakeFiles/unwritten_core.dir/src/core/floor.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/core/floor.cpp"
+		},
+		"CMakeFiles/unwritten_core.dir/src/vim_parser.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/vim_parser.cpp"
+		}
+	}
+}

@@ -1,0 +1,167 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "Clang",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-cur-src" : "/home/msohail22/Github/unwritten",
+	"dir-top-bld" : "/home/msohail22/Github/unwritten/build",
+	"dir-top-src" : "/home/msohail22/Github/unwritten",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/src",
+		"_deps/sdl3-build/include-revision",
+		"_deps/sdl3-src/include",
+		"_deps/imgui-src",
+		"_deps/imgui-src/backends"
+	],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/home/msohail22/Github/unwritten/build/CMakeFiles/@cmake_cxx_std@synth_0.dir"
+	],
+	"module-dir" : "/home/msohail22/Github/unwritten/build/CMakeFiles/unwritten_game.dir",
+	"sources" : 
+	{
+		"CMakeFiles/unwritten_game.dir/src/game/thrall.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/game/thrall.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/atlas.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/atlas.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/camera.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/camera.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/death_bolts.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/death_bolts.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/death_fx.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/death_fx.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/lighting.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/lighting.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/terrain.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/terrain.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/text.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/text.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/world.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/world.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/world_lights.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/world_lights.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/world_passes.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/world_passes.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/world_props.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/world_props.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/render/world_walls.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/render/world_walls.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/sys/assets.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/sys/assets.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/sys/gamepad.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/sys/gamepad.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/sys/input.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/sys/input.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/sys/save.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/sys/save.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/toggles.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/toggles.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/debug_scenes.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/debug_scenes.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/hud.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/hud.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/hud_overlays.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/hud_overlays.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/hud_skull.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/hud_skull.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/menu.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/menu.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/menu_flow.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/menu_flow.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/menu_intro.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/menu_intro.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/menu_slots.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/menu_slots.cpp"
+		},
+		"CMakeFiles/unwritten_game.dir/src/ui/panel.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/msohail22/Github/unwritten/src/ui/panel.cpp"
+		}
+	}
+}
